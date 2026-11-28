@@ -3284,6 +3284,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.scope.build_account_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_account_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3336,10 +3347,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.ProviderRegistryService.visible_placement" class="md-nav__link">
+  <a href="#msflib.ai_core.services.ProviderRegistryService.narrow_to_visible_scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        visible_placement
+        narrow_to_visible_scope
       
     </span>
   </a>
@@ -4182,10 +4193,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.visible_placement" class="md-nav__link">
+  <a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.narrow_to_visible_scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        visible_placement
+        narrow_to_visible_scope
       
     </span>
   </a>
@@ -4213,17 +4224,6 @@
   
     <nav class="md-nav" aria-label="reach">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.reach.build_account_placement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        build_account_placement
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#msflib.ai_core.services.reach.build_reach" class="md-nav__link">
@@ -7039,6 +7039,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.scope.build_account_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_account_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -7091,10 +7102,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.ProviderRegistryService.visible_placement" class="md-nav__link">
+  <a href="#msflib.ai_core.services.ProviderRegistryService.narrow_to_visible_scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        visible_placement
+        narrow_to_visible_scope
       
     </span>
   </a>
@@ -7937,10 +7948,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.visible_placement" class="md-nav__link">
+  <a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.narrow_to_visible_scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        visible_placement
+        narrow_to_visible_scope
       
     </span>
   </a>
@@ -7968,17 +7979,6 @@
   
     <nav class="md-nav" aria-label="reach">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_core.services.reach.build_account_placement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        build_account_placement
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#msflib.ai_core.services.reach.build_reach" class="md-nav__link">
@@ -9497,9 +9497,8 @@ checked here: pass an account that a router has already checked (see
             <td>
               <div class="doc-md-description">
                 <ul>
-<li><code>get_account_placement</code> / <code>get_workspace_placement</code> — the
-  request's AccountPlacement in the caller's own space (with the current
-  account), and in the workspace (without one).</li>
+<li><code>get_account_scope</code> / <code>get_workspace_scope</code> — the
+  request's AccountScope, with and without the account.</li>
 <li><code>get_resolved_ai_settings</code> — AICoreSettings resolved for the
   request's tenant/workspace/account tiers.</li>
 <li><code>get_workspace_ai_settings</code> — same with the user/account
@@ -9577,10 +9576,10 @@ between.</p>
             <td>
               <div class="doc-md-description">
                 <ul>
-<li><code>get_account_placement</code> — the request's AccountPlacement in the caller's
-  own space: its tenant, workspace and the current account. Store lookups
-  and their settings ignore the account, since a store is shared.</li>
-<li><code>get_workspace_placement</code> — tenant and workspace only: for the
+<li><code>get_account_scope</code> — the request's AccountScope: its tenant,
+  workspace and account. The account identifies the caller only: store
+  lookups and their settings ignore it, since a store is shared.</li>
+<li><code>get_workspace_scope</code> — tenant and workspace only: for the
   /manage listing.</li>
 <li><code>get_registry_service</code> / <code>get_workspace_registry_service</code> —
   VectorStoreRegistryService with settings resolved for the tenant and
@@ -10882,7 +10881,7 @@ any tier for operational support.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Typed reach of the AI resources that a registry holds: providers and vector stores.</p>
+        <p>Where a request uses AI (an <code>AccountScope</code>) and where a profile applies (its reach).</p>
 
 
 
@@ -10924,7 +10923,7 @@ any tier for operational support.</p>
         <p>Where a provider or vector-store profile row applies: the ids its tier fills.</p>
 <p>A tenant profile fills the tenant, a workspace profile the workspace, a user profile the
 workspace and account, and a platform profile none: it applies everywhere. That is why every
-id is optional. What a profile is resolved for is an <code>AccountPlacement</code> (<code>msflib.scope</code>),
+id is optional. What a profile is resolved for is an <code>AccountScope</code> (<code>msflib.scope</code>),
 not a reach.</p>
 
 
@@ -10956,6 +10955,29 @@ not a reach.</p>
 
 </div>
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.ai_core.scope.build_account_scope" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_account_scope</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountScope</span></code>
+
+<a href="#msflib.ai_core.scope.build_account_scope" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where a request uses AI: its scope's tenant, workspace and account.</p>
+<p>The account is set when the request runs in an account's own space (its scope is an
+<code>AccountScope</code>); who is calling does not place anything.</p>
+<p>The tenant is a resolved real id (a <code>get_current_tenant</code>-backed dependency fills it at
+the endpoint boundary) and is never defaulted here. Raises :exc:<code>ValueError</code> for an
+envelope the <code>aicore.caller</code> profile rejects, such as one without a tenant.</p>
+
+
+    </div>
+
+</div>
 
 
 
@@ -11080,14 +11102,14 @@ per-workspace or per-user <code>TASK_PROFILES</code> bindings take effect.</p>
 
 
 <h4 id="msflib.ai_core.services.ProviderRegistryService.create_profile" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">AIProviderProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIProviderProfile</span></code>
+            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">AIProviderProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIProviderProfile</span></code>
 
 <a href="#msflib.ai_core.services.ProviderRegistryService.create_profile" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Create a profile; <code>placement</code> is where it is created; a platform one needs none.</p>
+        <p>Create a profile; <code>scope</code> is where it is created; a platform one needs none.</p>
 
 
     </div>
@@ -11097,15 +11119,15 @@ per-workspace or per-user <code>TASK_PROFILES</code> bindings take effect.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="msflib.ai_core.services.ProviderRegistryService.visible_placement" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">visible_placement</span><span class="p">(</span><span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span><span class="p">,</span> <span class="n">usage_kind</span><span class="p">:</span> <span class="n">ProviderUsageKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountPlacement</span></code>
+<h4 id="msflib.ai_core.services.ProviderRegistryService.narrow_to_visible_scope" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">narrow_to_visible_scope</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span><span class="p">,</span> <span class="n">usage_kind</span><span class="p">:</span> <span class="n">ProviderUsageKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountScope</span></code>
 
-<a href="#msflib.ai_core.services.ProviderRegistryService.visible_placement" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#msflib.ai_core.services.ProviderRegistryService.narrow_to_visible_scope" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p><code>placement</code> without its account where no personal profile applies.</p>
+        <p><code>scope</code> without its account where no personal profile applies.</p>
 <p>That is when BYO user profiles are disabled (pre-existing user profiles must
 not keep winning after USER_PROVIDER_PROFILES_ENABLED is turned off), and for
 a lookup that may serve embeddings (<code>embedding</code> or <code>both</code>): writers and
@@ -12650,7 +12672,7 @@ future caller) share one implementation instead of drifting.</p>
 
 
 <h4 id="msflib.ai_core.services.memory_store_policy.MemoryNamespace" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">MemoryNamespace</span><span class="p">(</span><span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">MemoryNamespace</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -12663,8 +12685,8 @@ future caller) share one implementation instead of drifting.</p>
 
 
 
-        <p>Validates and produces the LangGraph namespace keys of the memories at <code>placement</code>.</p>
-<p><code>placement</code> is where the memories live and whose they are: a request's tenant,
+        <p>Validates and produces the LangGraph namespace keys of the memories at <code>scope</code>.</p>
+<p><code>scope</code> is where the memories live and whose they are: a request's tenant,
 workspace and caller, or a record's. Memory-type routing (semantic, episodic, etc.)
 is supplied at namespace-construction time via :meth:<code>scoped_namespace</code>.</p>
 
@@ -12765,7 +12787,7 @@ is supplied at namespace-construction time via :meth:<code>scoped_namespace</cod
 
     <div class="doc doc-contents ">
 
-        <p>Raise if <em>namespace</em> does not fall within this placement's base prefix.</p>
+        <p>Raise if <em>namespace</em> does not fall within this scope's base prefix.</p>
 
 
     </div>
@@ -13301,14 +13323,14 @@ per-workspace or per-user <code>TASK_PROFILES</code> bindings take effect.</p>
 
 
 <h5 id="msflib.ai_core.services.provider_registry.ProviderRegistryService.create_profile" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">AIProviderProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIProviderProfile</span></code>
+            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">AIProviderProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIProviderProfile</span></code>
 
 <a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.create_profile" class="headerlink" title="Permanent link">&para;</a></h5>
 
 
     <div class="doc doc-contents ">
 
-        <p>Create a profile; <code>placement</code> is where it is created; a platform one needs none.</p>
+        <p>Create a profile; <code>scope</code> is where it is created; a platform one needs none.</p>
 
 
     </div>
@@ -13318,15 +13340,15 @@ per-workspace or per-user <code>TASK_PROFILES</code> bindings take effect.</p>
 <div class="doc doc-object doc-function">
 
 
-<h5 id="msflib.ai_core.services.provider_registry.ProviderRegistryService.visible_placement" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">visible_placement</span><span class="p">(</span><span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span><span class="p">,</span> <span class="n">usage_kind</span><span class="p">:</span> <span class="n">ProviderUsageKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountPlacement</span></code>
+<h5 id="msflib.ai_core.services.provider_registry.ProviderRegistryService.narrow_to_visible_scope" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">narrow_to_visible_scope</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span><span class="p">,</span> <span class="n">usage_kind</span><span class="p">:</span> <span class="n">ProviderUsageKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountScope</span></code>
 
-<a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.visible_placement" class="headerlink" title="Permanent link">&para;</a></h5>
+<a href="#msflib.ai_core.services.provider_registry.ProviderRegistryService.narrow_to_visible_scope" class="headerlink" title="Permanent link">&para;</a></h5>
 
 
     <div class="doc doc-contents ">
 
-        <p><code>placement</code> without its account where no personal profile applies.</p>
+        <p><code>scope</code> without its account where no personal profile applies.</p>
 <p>That is when BYO user profiles are disabled (pre-existing user profiles must
 not keep winning after USER_PROVIDER_PROFILES_ENABLED is turned off), and for
 a lookup that may serve embeddings (<code>embedding</code> or <code>both</code>): writers and
@@ -13389,40 +13411,17 @@ readers of an index share one model.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="msflib.ai_core.services.reach.build_account_placement" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_account_placement</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccountPlacement</span></code>
-
-<a href="#msflib.ai_core.services.reach.build_account_placement" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Where a request uses AI: its scope's tenant, workspace and account.</p>
-<p>The account is set when the request runs in an account's own space (its scope is an
-<code>AccountScope</code>); who is calling does not place anything.</p>
-<p>The tenant is a resolved real id (a <code>get_current_tenant</code>-backed dependency fills it at
-the endpoint boundary) and is never defaulted here. Raises :exc:<code>ValueError</code> for an
-envelope the <code>aicore.caller</code> profile rejects, such as one without a tenant.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h4 id="msflib.ai_core.services.reach.build_reach" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_reach</span><span class="p">(</span><span class="n">tier</span><span class="p">:</span> <span class="n">ProviderTier</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIResourceReach</span></code>
+            <code class="highlight language-python"><span class="n">build_reach</span><span class="p">(</span><span class="n">tier</span><span class="p">:</span> <span class="n">ProviderTier</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AIResourceReach</span></code>
 
 <a href="#msflib.ai_core.services.reach.build_reach" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Return the reach of a profile of <code>tier</code> created at <code>placement</code>.</p>
+        <p>Return the reach of a profile of <code>tier</code> created at <code>scope</code>.</p>
 <p>Only the profile's own tier fills its ids (mirrors ScopedConfigEntry). A platform profile
-applies everywhere, so it needs no placement. Raises :exc:<code>ValueError</code> when another tier
+applies everywhere, so it needs no scope. Raises :exc:<code>ValueError</code> when another tier
 is requested without one, or a workspace or user tier without the workspace (and, for
 user tier, the account).</p>
 
@@ -13745,14 +13744,14 @@ separate code path — both go through the same <code>list_tools(context=)</code
 
 
 <h5 id="msflib.ai_core.services.vector_store_registry.VectorStoreRegistryService.create_profile" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">VectorStoreProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorStoreProfile</span></code>
+            <code class="highlight language-python"><span class="n">create_profile</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">VectorStoreProfileCreate</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorStoreProfile</span></code>
 
 <a href="#msflib.ai_core.services.vector_store_registry.VectorStoreRegistryService.create_profile" class="headerlink" title="Permanent link">&para;</a></h5>
 
 
     <div class="doc doc-contents ">
 
-        <p>Create a profile; <code>placement</code> is where it is created; a platform one needs none.</p>
+        <p>Create a profile; <code>scope</code> is where it is created; a platform one needs none.</p>
 
 
     </div>
@@ -13763,7 +13762,7 @@ separate code path — both go through the same <code>list_tools(context=)</code
 
 
 <h5 id="msflib.ai_core.services.vector_store_registry.VectorStoreRegistryService.resolve_embeddings" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_embeddings</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">AccountPlacement</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span></code>
+            <code class="highlight language-python"><span class="n">resolve_embeddings</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">AccountScope</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span></code>
 
 <a href="#msflib.ai_core.services.vector_store_registry.VectorStoreRegistryService.resolve_embeddings" class="headerlink" title="Permanent link">&para;</a></h5>
 
