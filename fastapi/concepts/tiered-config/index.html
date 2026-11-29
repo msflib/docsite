@@ -3892,17 +3892,22 @@
 <p>A host <code>AppSettings</code> can also override a module default at code level by declaring a root field with the same bare name (e.g. <code>ENABLE_X: bool = True</code>). <code>scope("NAMESPACE").ENABLE_X</code> will then return the root field's value rather than the module's default. This lets a host pin a value in code rather than through an environment variable.</p>
 <p><code>CoreSettings</code> is the same kind of class with namespace <code>CORE</code>. The other modules follow the same pattern, for example <code>TENANCY</code>, <code>WORKSPACE_CONFIG</code> and <code>AI_CORE</code>.</p>
 <h2 id="resolving-without-a-database">Resolving without a database<a class="headerlink" href="#resolving-without-a-database" title="Permanent link">&para;</a></h2>
-<p><code>resolve_tiered</code> merges layers you already hold and returns a new, validated instance of the same class. It does not touch the database.</p>
-<div class="highlight"><pre><span></span><code><span class="n">base</span> <span class="o">=</span> <span class="n">ChatSettings</span><span class="p">()</span>
+<p><code>resolve_settings</code> from <code>msflib.core.config</code> merges layers you already hold. It returns a new, validated instance of the same class and the layer that set each field. It does not touch the database.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigLayer</span><span class="p">,</span> <span class="n">SettingsLayer</span><span class="p">,</span> <span class="n">resolve_settings</span>
 
-<span class="n">resolved</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">resolve_tiered</span><span class="p">(</span>
-    <span class="n">tenant_config</span><span class="o">=</span><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"MODEL"</span><span class="p">:</span> <span class="s2">"tenant-model"</span><span class="p">},</span>
-    <span class="n">user_config</span><span class="o">=</span><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">3000</span><span class="p">},</span>
+<span class="n">tenant_values</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"MODEL"</span><span class="p">:</span> <span class="s2">"tenant-model"</span><span class="p">}</span>
+<span class="n">resolved</span> <span class="o">=</span> <span class="n">resolve_settings</span><span class="p">(</span>
+    <span class="n">ChatSettings</span><span class="p">(),</span>
+    <span class="p">[</span>
+        <span class="n">SettingsLayer</span><span class="p">(</span><span class="n">ConfigLayer</span><span class="o">.</span><span class="n">tenant</span><span class="p">,</span> <span class="n">tenant_values</span><span class="p">),</span>
+        <span class="n">SettingsLayer</span><span class="p">(</span><span class="n">ConfigLayer</span><span class="o">.</span><span class="n">user</span><span class="p">,</span> <span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">3000</span><span class="p">}),</span>
+    <span class="p">],</span>
     <span class="n">request_override</span><span class="o">=</span><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">50</span><span class="p">},</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">resolved</span><span class="o">.</span><span class="n">MAX_TOKENS</span><span class="p">,</span> <span class="n">resolved</span><span class="o">.</span><span class="n">MODEL</span><span class="p">)</span>  <span class="c1"># 50 tenant-model</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">resolved</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">MAX_TOKENS</span><span class="p">,</span> <span class="n">resolved</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">MODEL</span><span class="p">)</span>  <span class="c1"># 50 tenant-model</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">resolved</span><span class="o">.</span><span class="n">winning_layers</span><span class="p">[</span><span class="s2">"MODEL"</span><span class="p">])</span>  <span class="c1"># tenant</span>
 </code></pre></div>
-<p>There is no separate workspace parameter. Callers fold workspace values into <code>tenant_config</code> first (workspace wins over tenant). <code>merge_config_layers</code> is the underlying function if you need all four layers separately.</p>
+<p>The layers are the stored values, lowest precedence first: a later layer wins over an earlier one, and the request override wins over them all. The settings instance already holds the defaults and the environment, so a layer named <code>default</code>, <code>environment</code> or <code>request</code> raises <code>ValueError</code>.</p>
 <h2 id="resolving-from-stored-values">Resolving from stored values<a class="headerlink" href="#resolving-from-stored-values" title="Permanent link">&para;</a></h2>
 <p><code>ScopedConfigService</code> from <code>msflib.workspace_config.services</code> stores one JSON mapping per namespace per scope, and resolves a module's settings from them.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountScope</span>
@@ -3953,27 +3958,22 @@
 </tr>
 </tbody>
 </table>
-<p>Every call takes a <code>scope</code>: a <code>msflib.scope.AccountScope</code> holding the tenant, the workspace and, for the user tier, the account the settings are resolved for. A request in the caller's own space builds it by extending its envelope with the current account (<code>get_account_scope</code> in ai_core); background work builds it from the record it runs for, so both resolve the same settings. Each tier reads only the ids it needs: a tenant row ignores the workspace, and the workspace and user rows ignore the tenant, so the stored keys do not change with the scope that addressed them. A user-tier row belongs to a user inside a workspace. <code>resolve_module_settings</code> skips the workspace and user tiers when <code>scope.workspace_id</code> is <code>None</code>, and the user tier when it has no <code>account_id</code>.</p>
+<p>Every call takes a <code>scope</code>: a <code>msflib.scope.AccountScope</code> holding the tenant, the workspace and, for the user tier, the account the settings are resolved for. A request in the caller's own space builds it by extending its envelope with the current account (<code>get_account_scope</code> in ai_core); background work today builds it from the record it runs for, and will restore the envelope the request saved with the work (<code>StoredEnvelope</code>, #435), so both resolve the same settings. Each tier reads only the ids it needs: a tenant row ignores the workspace, and the workspace and user rows ignore the tenant, so the stored keys do not change with the scope that addressed them. A user-tier row belongs to a user inside a workspace. <code>resolve_module_settings</code> skips the workspace and user tiers when <code>scope.workspace_id</code> is <code>None</code>, and the user tier when it has no <code>account_id</code>.</p>
 <p>Rows are stored with a key of the form <code>tier:NAMESPACE:tenant:workspace:account</code>, with <code>-</code> for an empty position (for example <code>tenant:CHAT:1:-:-</code>). The <code>ScopedConfigEntry</code> table has foreign keys to the tenant, workspace and account tables, so those modules' models must be imported before you create the table.</p>
 <h2 id="request-overrides">Request overrides<a class="headerlink" href="#request-overrides" title="Permanent link">&para;</a></h2>
-<p>A request override is a last, per-call layer. It comes in two accepted shapes, which <code>normalize_request_override</code> flattens:</p>
+<p>A request override is a last, per-call layer. It comes in two accepted shapes:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">50</span><span class="p">}</span>
 <span class="p">{</span><span class="s2">"overrides"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">50</span><span class="p">}}</span>
 </code></pre></div>
 <p>An envelope with any key other than <code>overrides</code> raises <code>ValueError</code>.</p>
-<p>Because overrides often originate from client input, restrict them. Set <code>request_override_allowlist</code> (a <code>set[str]</code>) on the settings class. When it is <code>None</code>, which is the default, every key is allowed. When set, <code>ScopedConfigService.resolve_module_settings</code> raises <code>ValueError("Unsupported request override keys: ...")</code> for anything outside it. Keep secrets and security-sensitive keys out of the allowlist.</p>
+<p>Because overrides often originate from client input, restrict them. Set <code>request_override_allowlist</code> (a <code>set[str]</code>) on the settings class. When it is <code>None</code>, which is the default, every key is allowed. When set, every resolver (<code>resolve_settings</code>, <code>ScopedConfigService.resolve_module_settings</code> and <code>PolicyResolutionService</code>) raises <code>RequestOverrideError("Unsupported request override keys: ...")</code>, a <code>ValueError</code> whose <code>keys</code> lists them, for anything outside it. Keep secrets and security-sensitive keys out of the allowlist.</p>
 <h2 id="pitfalls">Pitfalls<a class="headerlink" href="#pitfalls" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>ModuleSettingsBase.resolve_tiered</code> does not normalize the override envelope or check the allowlist; see the known issue below.</li>
 <li>The allowlist is only enforced for the request tier. Tenant, workspace and user values are trusted, so check who is allowed to write them in your admin endpoints.</li>
 <li>Resolution validates the merged result against the settings class. A stored value of the wrong type fails at resolve time, not when it is stored.</li>
 <li><code>SettingsBase</code> reads environment variables when the settings object is created. Tiered values are read from the database on each resolve.</li>
 <li>Resolve per request, with the caller's ids. Do not cache a resolved settings instance across tenants.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Known issue (<a href="https://github.com/msflib/fastapi/issues/276">#276</a>)</p>
-<p><code>ModuleSettingsBase.resolve_tiered</code> does not normalize the <code>{"overrides": ...}</code> envelope and does not check the allowlist. Passing the envelope shape directly to it silently drops the override (the <code>overrides</code> key is just an unknown field). Call <code>normalize_request_override</code> and <code>validate_request_override_allowlist</code> yourself, or go through <code>ScopedConfigService</code> or <a href="../policy/"><code>PolicyResolutionService</code></a>, which do both.</p>
-</div>
 
 
 

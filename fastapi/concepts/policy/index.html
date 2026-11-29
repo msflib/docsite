@@ -3774,7 +3774,7 @@
 
 <h1 id="policy">Policy<a class="headerlink" href="#policy" title="Permanent link">&para;</a></h1>
 <p><code>msflib.policy</code> builds on <a href="../tiered-config/">tiered configuration</a>. Where tiered config answers "what is the effective value", policy adds "which tier decided it, which request overrides were refused, and can I log that". It is meant for structured settings such as model routing, chunking or retrieval rules, where an operator needs to audit why a request behaved as it did.</p>
-<p>Everything below is exported from <code>msflib.policy</code>.</p>
+<p>Everything below is exported from <code>msflib.policy</code>, except <code>ConfigLayer</code>, which comes from <code>msflib.core.config</code>.</p>
 <h2 id="what-it-provides">What it provides<a class="headerlink" href="#what-it-provides" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3790,15 +3790,15 @@
 </tr>
 <tr>
 <td><code>PolicyResolutionTrace</code></td>
-<td>Per key, which <code>PolicyLayer</code> won, plus the request overrides that were rejected.</td>
+<td>Per key, which <code>msflib.core.config.ConfigLayer</code> won. <code>rejected_overrides</code> is empty until admin locks exist.</td>
 </tr>
 <tr>
-<td><code>PolicyLayer</code></td>
-<td>Enum: <code>default</code>, <code>environment</code>, <code>tenant</code>, <code>workspace</code>, <code>user</code>, <code>request</code>.</td>
+<td><code>ConfigLayer</code></td>
+<td>From <code>msflib.core.config</code>. Enum: <code>default</code>, <code>environment</code>, <code>tenant</code>, <code>workspace</code>, <code>user</code>, <code>request</code>.</td>
 </tr>
 <tr>
-<td><code>PolicyScopedConfigStore</code></td>
-<td>Protocol the service uses to read tenant, workspace and user values.</td>
+<td><code>TierValuesReader</code></td>
+<td>Protocol the service uses to read the stored layers for a scope in one call, lowest precedence first.</td>
 </tr>
 <tr>
 <td><code>PolicyEnvelope</code></td>
@@ -3823,17 +3823,14 @@
 </tbody>
 </table>
 <h2 id="resolving">Resolving<a class="headerlink" href="#resolving" title="Permanent link">&para;</a></h2>
-<p>The service takes a store for the persisted tiers and an optional decision logger. <code>ScopedConfigPolicyStoreAdapter</code> from <code>msflib.workspace_config.services</code> is the store backed by <a href="../../modules/workspace-config/">workspace-config</a>. Any object with the three <code>get_*_namespace_values</code> methods (each takes <code>scope=</code>, a <code>msflib.scope.AccountScope</code>) satisfies the protocol, so you can also back it with something else.</p>
+<p>The service takes a store for the persisted tiers and an optional decision logger. <code>ScopedConfigService</code> from <code>msflib.workspace_config.services</code> is the store backed by <a href="../../modules/workspace-config/">workspace-config</a>. Any object with <code>read_tier_values(session, namespace, *, scope)</code> returning a sequence of <code>msflib.core.config.SettingsLayer</code>, lowest precedence first, satisfies the protocol, so you can also back it with something else.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.policy</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryPolicyDecisionLogger</span><span class="p">,</span> <span class="n">PolicyResolutionService</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountScope</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspace_config.services</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">ScopedConfigPolicyStoreAdapter</span><span class="p">,</span>
-    <span class="n">ScopedConfigService</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspace_config.services</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScopedConfigService</span>
 
 <span class="n">decisions</span> <span class="o">=</span> <span class="n">InMemoryPolicyDecisionLogger</span><span class="p">()</span>
 <span class="n">policy_service</span> <span class="o">=</span> <span class="n">PolicyResolutionService</span><span class="p">(</span>
-    <span class="n">scoped_config_store</span><span class="o">=</span><span class="n">ScopedConfigPolicyStoreAdapter</span><span class="p">(</span><span class="n">ScopedConfigService</span><span class="p">()),</span>
+    <span class="n">tier_reader</span><span class="o">=</span><span class="n">ScopedConfigService</span><span class="p">(),</span>
     <span class="n">decision_logger</span><span class="o">=</span><span class="n">decisions</span><span class="p">,</span>
 <span class="p">)</span>
 
@@ -3841,21 +3838,20 @@
     <span class="n">ChatSettings</span><span class="p">(),</span>            <span class="c1"># a ModuleSettingsBase subclass instance</span>
     <span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">,</span>
     <span class="n">scope</span><span class="o">=</span><span class="n">AccountScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">account_id</span><span class="o">=</span><span class="mi">25</span><span class="p">),</span>
-    <span class="n">request_override</span><span class="o">=</span><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"MODEL"</span><span class="p">:</span> <span class="s2">"other"</span><span class="p">},</span>
+    <span class="n">request_override</span><span class="o">=</span><span class="p">{</span><span class="s2">"MAX_TOKENS"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span>
     <span class="n">trace_policy_field</span><span class="o">=</span><span class="s2">"MODEL"</span><span class="p">,</span>
     <span class="n">request_id</span><span class="o">=</span><span class="s2">"req-1"</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">trace</span><span class="o">.</span><span class="n">winning_layers</span><span class="p">[</span><span class="s2">"MAX_TOKENS"</span><span class="p">]</span>  <span class="c1"># PolicyLayer.request</span>
-<span class="n">trace</span><span class="o">.</span><span class="n">rejected_overrides</span>  <span class="c1"># [RejectedOverride(... key='MODEL',</span>
-                          <span class="c1">#     reason='Not in allowlist')]</span>
+<span class="n">trace</span><span class="o">.</span><span class="n">winning_layers</span><span class="p">[</span><span class="s2">"MAX_TOKENS"</span><span class="p">]</span>  <span class="c1"># ConfigLayer.request</span>
 <span class="n">decisions</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">winning_layers</span>  <span class="c1"># {'MODEL': 'tenant'}</span>
 </code></pre></div>
 <p>(<code>ChatSettings</code> is the class from <a href="../tiered-config/">tiered configuration</a>, with <code>MAX_TOKENS</code> in its allowlist and <code>MODEL</code> not.)</p>
 <p>Behavior to rely on:</p>
 <ul>
-<li>Resolution order is default, environment, tenant, workspace, user, request. The service reads the namespace's environment variables itself on each call, trying <code>NS__KEY</code> first and then the flat <code>KEY</code> as a fallback, and merges them over the instance's own values, so the trace can report <code>environment</code> as a winner.</li>
-<li>Request overrides are normalized and checked against <code>request_override_allowlist</code>. Rejected keys do not raise. They are dropped from the merge and listed in <code>trace.rejected_overrides</code>, which differs from <code>ScopedConfigService.resolve_module_settings</code>, which raises.</li>
+<li>Resolution order is default, environment, tenant, workspace, user, request. The merge is <code>msflib.core.config.resolve_settings</code>, the same one <code>ScopedConfigService.resolve_module_settings</code> uses; the policy service adds the trace and the decision record.</li>
+<li>The environment is applied once, by the settings loader. The trace reports <code>environment</code> for the fields the loader read from it when the settings were built (<code>settings.scope("NS")</code>). Nothing reads the process environment per call, so a value the host passed explicitly wins over the environment, and a settings instance built directly (<code>ChatSettings()</code>) has no environment layer.</li>
+<li>Request overrides are normalized and checked against <code>request_override_allowlist</code>. A key a request may not set raises <code>RequestOverrideError</code> (a <code>ValueError</code>, mapped to 422) naming the keys.</li>
 <li>A decision record is only appended when a decision logger is configured and <code>trace_policy_field</code> is set. That field must exist on the settings class, otherwise <code>ValueError</code>.</li>
 <li>If a store is configured, <code>session</code> is required (<code>ValueError</code> otherwise). With no store, only defaults, environment and request override apply.</li>
 <li>Stored values are deep-merged into the current settings, so a tenant can override one key of a nested policy and keep the rest.</li>

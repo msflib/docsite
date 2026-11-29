@@ -722,10 +722,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#policy-layer-adapter" class="md-nav__link">
+  <a href="#policy-layer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Policy layer adapter
+        Policy layer
       
     </span>
   </a>
@@ -3934,10 +3934,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#policy-layer-adapter" class="md-nav__link">
+  <a href="#policy-layer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Policy layer adapter
+        Policy layer
       
     </span>
   </a>
@@ -4177,7 +4177,7 @@
 <li><code>request_override</code>, either a plain mapping or <code>{"overrides": {...}}</code>.</li>
 </ol>
 <p>A tier is skipped if its ids are not given (the user tier needs both <code>workspace_id</code> and <code>account_id</code>).</p>
-<p>If the settings class defines <code>request_override_allowlist</code> (a <code>set[str]</code> class variable), request overrides may only touch those keys; anything else raises <code>ValueError("Unsupported request override keys: ...")</code>. Use it to keep secrets out of reach of per-request overrides. Without an allowlist, every key is accepted.</p>
+<p>If the settings class defines <code>request_override_allowlist</code> (a <code>set[str]</code> class variable), request overrides may only touch those keys; anything else raises <code>RequestOverrideError("Unsupported request override keys: ...")</code>, a <code>ValueError</code> whose <code>keys</code> lists them. Use it to keep secrets out of reach of per-request overrides. Without an allowlist, every key is accepted.</p>
 <h3 id="reading-and-writing-values">Reading and writing values<a class="headerlink" href="#reading-and-writing-values" title="Permanent link">&para;</a></h3>
 <p><code>ScopedConfigService</code> methods all take a session, a <code>ConfigTier</code>, a namespace, and <code>scope=</code>, a <code>msflib.scope.AccountScope</code> (tenant, workspace and, for the user tier, the account):</p>
 <table>
@@ -4201,14 +4201,18 @@
 <td>Remove one key. Removing the last key deletes the entry and returns <code>None</code>.</td>
 </tr>
 <tr>
+<td><code>read_tier_values</code></td>
+<td>The layers stored for a namespace at each tier a scope reaches, as a tuple of <code>SettingsLayer</code>, tenant first. A tier the scope does not reach has no layer.</td>
+</tr>
+<tr>
 <td><code>resolve_module_settings</code></td>
-<td>The merge described above.</td>
+<td><code>read_tier_values</code>, then core's <code>resolve_settings</code>: the merge described above.</td>
 </tr>
 </tbody>
 </table>
 <p>Pass <code>ScopedConfigService(action=...)</code> to use a subclass of <code>ScopedConfigAction</code>.</p>
-<h3 id="policy-layer-adapter">Policy layer adapter<a class="headerlink" href="#policy-layer-adapter" title="Permanent link">&para;</a></h3>
-<p><code>ScopedConfigPolicyStoreAdapter(service)</code> implements the core <code>PolicyScopedConfigStore</code> protocol (<code>get_tenant_namespace_values</code>, <code>get_workspace_namespace_values</code>, <code>get_user_namespace_values</code>). Hand it to <code>msflib.policy</code>'s resolution service to resolve effective policy from stored values and record decision traces.</p>
+<h3 id="policy-layer">Policy layer<a class="headerlink" href="#policy-layer" title="Permanent link">&para;</a></h3>
+<p><code>ScopedConfigService</code> implements core's <code>TierValuesReader</code> protocol through <code>read_tier_values</code>. Pass the service itself to <code>msflib.policy</code>'s <code>PolicyResolutionService(tier_reader=...)</code> to resolve effective policy from stored values and record decision traces.</p>
 <h3 id="categories">Categories<a class="headerlink" href="#categories" title="Permanent link">&para;</a></h3>
 <p><code>WorkspaceCategory</code> and <code>Tag</code> are two tables with the same shape (<code>name</code>, <code>title</code>, <code>description</code>, <code>tags</code>, <code>order</code>, <code>workspace_id</code>) and a unique <code>(name, workspace_id)</code> constraint. <code>WorkspaceCategoryAction</code> and <code>TagAction</code> are the matching actions; the router uses <code>WorkspaceCategoryAction</code> unless you pass <code>category_action=</code>, and accepts <code>category_create_type=</code> and <code>category_update_type=</code> to swap the request schemas.</p>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -4288,7 +4292,11 @@
     <span class="n">resolved</span> <span class="o">=</span> <span class="n">config_service</span><span class="o">.</span><span class="n">resolve_module_settings</span><span class="p">(</span>
         <span class="n">session</span><span class="p">,</span>
         <span class="n">DemoSettings</span><span class="p">(),</span>
-        <span class="n">scope</span><span class="o">=</span><span class="n">AccountScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="n">workspace</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="n">workspace</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">account_id</span><span class="o">=</span><span class="n">account</span><span class="o">.</span><span class="n">id</span><span class="p">),</span>
+        <span class="n">scope</span><span class="o">=</span><span class="n">AccountScope</span><span class="p">(</span>
+            <span class="n">tenant_id</span><span class="o">=</span><span class="n">workspace</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span>
+            <span class="n">workspace_id</span><span class="o">=</span><span class="n">workspace</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+            <span class="n">account_id</span><span class="o">=</span><span class="n">account</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="p">),</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"limit"</span><span class="p">:</span> <span class="n">resolved</span><span class="o">.</span><span class="n">LIMIT</span><span class="p">}</span>
 </code></pre></div>

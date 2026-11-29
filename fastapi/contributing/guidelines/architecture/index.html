@@ -3280,28 +3280,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SCP-6 · Authorization is a scope decision
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SCP-7 · Membership is a scope constraint
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3994,28 +3972,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SCP-6 · Authorization is a scope decision
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SCP-7 · Membership is a scope constraint
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -4336,16 +4292,21 @@ layers until it reaches the point that filters with it, usually an action. So
 before a function takes an envelope, ask what its final filter is for:</p>
 <ul>
 <li>It limits what <strong>this request</strong> may see or do: thread the envelope to it.</li>
-<li>It finds the rows that apply to <strong>a resource</strong>, the same way whether a
-  request or a queued job asks: it takes that resource's placement. A request
-  builds the placement at its boundary; a job builds it from its record.</li>
+<li>It finds the rows or configuration that apply to <strong>where the work runs</strong>, the
+  same way whether a request or a queued job asks: it takes a typed scope
+  (<code>AccountScope</code>). A request builds it from its envelope at its boundary; a job
+  restores the envelope the request saved with it,
+  <code>StoredEnvelope.load(text).restore(ScopeType)</code>; the stored-envelope column on jobs
+  and records is planned (#435).</li>
 </ul>
 <p>An envelope that is unpacked into a few ids just before the filter, or built
 from a row so a job can call a function, is a sign the function wanted a
-placement.</p>
+scope.</p>
 <p>A worker or an event handler has no request, so it has no envelope: it reads the
 placement of the row it acts for (<code>msflib.core.records.PlacementReader</code> reads one
-off any row). Two sites that handed ai_core's registry an envelope built from a
+off any row). Once jobs and records have the stored-envelope column (planned,</p>
+<h1 id="435-it-restores-the-envelope-the-request-saved-with-the-work-instead">435), it restores the envelope the request saved with the work instead<a class="headerlink" href="#435-it-restores-the-envelope-the-request-saved-with-the-work-instead" title="Permanent link">&para;</a></h1>
+<p>(<code>StoredEnvelope</code>). Two sites that handed ai_core's registry an envelope built from a
 record were removed in #401.</p>
 <p>Don't add core types for stored grants, or module types that duplicate
 authz's. A module may still define its own <code>*Reach</code> for reach it derives
@@ -4354,8 +4315,8 @@ itself, such as <code>KnowledgeReach</code> from memberships (planned in #403) o
 <ul>
 <li>Name a tier enum, column or parameter <code>*Tier</code> or <code>tier</code>, never <code>*Scope</code> or
   <code>scope_type</code>. Parameters follow the type: <code>reach=RoleAssignmentReach()</code>,
-  <code>placement=TenantPlacement(...)</code>, <code>scope=AccountScope(...)</code>. A reach or a
-  placement is never passed as <code>scope=</code>.</li>
+  <code>placement=TenantPlacement(...)</code>, <code>tier=...</code>, <code>scope=AccountScope(...)</code>. A reach
+  or a placement is never passed as <code>scope=</code>.</li>
 <li><code>scope</code> names only the typed scope, which is <code>envelope.scope</code>, and a
   <code>ScopeEnvelope</code> is named <code>envelope</code>, in variables, parameters and
   dependencies, whether or not the code holds both. A dependency or builder is
