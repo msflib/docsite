@@ -3872,6 +3872,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.parse_facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_facets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.read_facets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5714,6 +5725,17 @@
     <span class="md-ellipsis">
       
         read_facets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.rows.parse_facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_facets
       
     </span>
   </a>
@@ -9206,6 +9228,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.parse_facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_facets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.read_facets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11048,6 +11081,17 @@
     <span class="md-ellipsis">
       
         read_facets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.rows.parse_facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_facets
       
     </span>
   </a>
@@ -15785,11 +15829,12 @@ envelope = StoredEnvelope.load(row.stored_envelope).restore(FacetScope)  # in th
 </code></pre></div>
 
 <p>It has the envelope's shape, less what only the request needs. <code>scope</code> holds every
-field of the scope, with the facets nested under their field as the scope holds
-them. <code>principal</code> holds who queued the work and the request it came from. Roles,
-claims, attributes and metadata are not kept: access was decided when the work was
-queued, and a job that checks again reads the roles of the time. It is built only
-from an envelope, never from a row's columns.</p>
+field of the scope, with the facets nested under their field in the text form a
+facet row stores (<code>StoredFacets</code>): a row-id facet is its digits. <code>principal</code>
+holds who queued the work and the request it came from. Roles, claims, attributes
+and metadata are not kept: access was decided when the work was queued, and a job
+that checks again reads the roles of the time. It is built only from an envelope,
+never from a row's columns.</p>
 
 
 
@@ -15890,8 +15935,9 @@ version.</p>
         <p>An envelope over a <code>scope_class</code> holding the stored scope, with the caller.</p>
 <p>The caller has no roles. Facets move into the class's <code>Facets</code> field when it
 has one. Raises <code>ScopeValidationError</code> for a stored field or facet
-<code>scope_class</code> has no field for, a value of the wrong type or a field with no
-value: nothing is dropped silently.</p>
+<code>scope_class</code> has no field for, a facet that is not registered in this
+process, a value of the wrong type or a field with no value: nothing is dropped
+silently.</p>
 
 
     </div>
@@ -16455,6 +16501,26 @@ caller's mistake (<code>"tenant_id"</code>, a typo) is never read as "nothing to
         <p><code>facets</code> as a facet row stores them, each checked against its dimension.</p>
 <p>Raises <code>ValueError</code> for a name that is not a registered facet or a value its
 dimension rejects, so no row is placed where no read can find it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.scope.parse_facets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse_facets</span><span class="p">(</span><span class="n">facets</span><span class="p">:</span> <span class="n">StoredFacets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Facets</span></code>
+
+<a href="#msflib.scope.parse_facets" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The stored <code>facets</code> as typed values; a <code>row_id</code> facet is read back as its int.</p>
+<p>Raises <code>ValueError</code> for a facet that is not registered in this process, for one
+with no value, and for a value its dimension rejects.</p>
 
 
     </div>
@@ -22007,6 +22073,26 @@ bound or not: ignoring it would place the row as general.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="msflib.scope.rows.parse_facets" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse_facets</span><span class="p">(</span><span class="n">facets</span><span class="p">:</span> <span class="n">StoredFacets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Facets</span></code>
+
+<a href="#msflib.scope.rows.parse_facets" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The stored <code>facets</code> as typed values; a <code>row_id</code> facet is read back as its int.</p>
+<p>Raises <code>ValueError</code> for a facet that is not registered in this process, for one
+with no value, and for a value its dimension rejects.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="msflib.scope.rows.normalize_facets" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">normalize_facets</span><span class="p">(</span><span class="n">facets</span><span class="p">:</span> <span class="n">StoredFacets</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span></code>
 
@@ -22354,11 +22440,12 @@ envelope = StoredEnvelope.load(row.stored_envelope).restore(FacetScope)  # in th
 </code></pre></div>
 
 <p>It has the envelope's shape, less what only the request needs. <code>scope</code> holds every
-field of the scope, with the facets nested under their field as the scope holds
-them. <code>principal</code> holds who queued the work and the request it came from. Roles,
-claims, attributes and metadata are not kept: access was decided when the work was
-queued, and a job that checks again reads the roles of the time. It is built only
-from an envelope, never from a row's columns.</p>
+field of the scope, with the facets nested under their field in the text form a
+facet row stores (<code>StoredFacets</code>): a row-id facet is its digits. <code>principal</code>
+holds who queued the work and the request it came from. Roles, claims, attributes
+and metadata are not kept: access was decided when the work was queued, and a job
+that checks again reads the roles of the time. It is built only from an envelope,
+never from a row's columns.</p>
 
 
 
@@ -22459,8 +22546,9 @@ version.</p>
         <p>An envelope over a <code>scope_class</code> holding the stored scope, with the caller.</p>
 <p>The caller has no roles. Facets move into the class's <code>Facets</code> field when it
 has one. Raises <code>ScopeValidationError</code> for a stored field or facet
-<code>scope_class</code> has no field for, a value of the wrong type or a field with no
-value: nothing is dropped silently.</p>
+<code>scope_class</code> has no field for, a facet that is not registered in this
+process, a value of the wrong type or a field with no value: nothing is dropped
+silently.</p>
 
 
     </div>
