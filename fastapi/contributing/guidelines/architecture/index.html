@@ -2784,6 +2784,95 @@
       
   
   
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../upgrading/0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.2 to 0.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -2802,10 +2891,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
@@ -2823,8 +2912,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2993,10 +3082,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
             
   
   
@@ -3014,8 +3103,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_7_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4140,8 +4229,8 @@ scope has an <code>account_id</code> field only where code filters or keys on it
 equality or hierarchical match belongs to the action method.
 A dimension is described once, by its <code>DimensionSpec</code>, and registered in
 <code>msflib.scope.DIMENSION_REGISTRY</code>: core registers the built-ins, and a module or a
-host app registers its own at import or startup (knowledge registers
-<code>project_id</code>).</p>
+host app registers its own at import or startup (a host's <code>project_id</code>, for
+one).</p>
 <p>A module registers its dimensions at module scope in its <code>scope_profiles.py</code>,
 beside its profiles. A package's <code>__init__.py</code> is lazy (MOD-2), so importing the
 package registers nothing: the dimensions appear when <code>scope_profiles</code> is first
@@ -4192,8 +4281,8 @@ out-of-range id for one is rejected when it is built, and <code>PrincipalContext
 checks its <code>account_id</code> the same way. A registry that has no spec for a
 dimension checks its values with <code>DIMENSION_REGISTRY</code>'s spec, so a row-id
 dimension is a row id everywhere, and a module does not repeat that check.
-Reference: <code>knowledge/planner/scope_rewriter.py</code> with <code>contracts.KnowledgeScope</code>,
-and <code>ai_core/services/scope_metadata.py</code>.</p>
+Reference: <code>knowledge/planner/scope_rewriter.py</code>, which extends the envelope to
+<code>FacetScope</code>, and <code>ai_core/services/scope_metadata.py</code>.</p>
 <h3 id="scp-5-scope-placement-and-reach-tiers-and-facets">SCP-5 · Scope, placement and reach; tiers and facets<a class="headerlink" href="#scp-5-scope-placement-and-reach-tiers-and-facets" title="Permanent link">&para;</a></h3>
 <div class="admonition note">
 <p class="admonition-title">Target design (msflib/fastapi#403)</p>
@@ -4223,7 +4312,7 @@ existing filters were written before this rule and differ from one another: know
 <td><code>*Placement</code></td>
 <td>a resource</td>
 <td>Where the resource lives. Set on write; changed only by promotion or a move.</td>
-<td><code>TenantPlacement</code>, <code>RecordPlacement</code>, <code>DocumentPlacement</code></td>
+<td><code>TenantPlacement</code>, <code>FacetPlacement</code>, <code>DocumentPlacement</code></td>
 </tr>
 <tr>
 <td><code>*Reach</code></td>
@@ -4303,7 +4392,7 @@ before a function takes an envelope, ask what its final filter is for:</p>
 from a row so a job can call a function, is a sign the function wanted a
 scope.</p>
 <p>A worker or an event handler has no request, so it has no envelope: it reads the
-placement of the row it acts for (<code>msflib.core.records.PlacementReader</code> reads one
+placement of the row it acts for (<code>msflib.scope.PlacementReader</code> reads one
 off any row). Once jobs and records have the stored-envelope column (planned,</p>
 <h1 id="435-it-restores-the-envelope-the-request-saved-with-the-work-instead">435), it restores the envelope the request saved with the work instead<a class="headerlink" href="#435-it-restores-the-envelope-the-request-saved-with-the-work-instead" title="Permanent link">&para;</a></h1>
 <p>(<code>StoredEnvelope</code>). Two sites that handed ai_core's registry an envelope built from a

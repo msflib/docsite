@@ -3058,7 +3058,7 @@
   <span class="md-ellipsis">
     
   
-    Contributing
+    Upgrading
   
 
     
@@ -3071,6 +3071,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../upgrading/0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.2 to 0.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3239,10 +3328,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_6" >
         
           
-          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
             
   
   
@@ -3260,8 +3349,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4239,9 +4328,24 @@
 <p>Retry and backoff limits for extraction and record jobs come from <code>INGESTION.*</code>, not from this namespace.</p>
 <h2 id="key-concepts">Key concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
 <p><strong>Canonical model.</strong> Three tables hold the facts: entities, relations and observations (<code>KnowledgeEntity</code>, <code>KnowledgeRelation</code>, <code>KnowledgeObservation</code>, accessed through <code>KnowledgeEntityAction</code>, <code>KnowledgeRelationAction</code> and <code>KnowledgeObservationAction</code>). Each row carries a type and properties, scope columns, a lifecycle (<code>draft</code>, <code>approved</code>, <code>archived</code>) and provenance (<code>source_id</code>, <code>source_type</code>, <code>extracted_by</code>, <code>confidence</code>). The graph and vector stores are projections of this data; you never write to them directly.</p>
-<p><strong>Knowledge IR and ingest.</strong> Parsers and mappers produce a <code>KnowledgeFragment</code> (from <code>msflib.knowledge.ir</code>) holding <code>EntitySpec</code>, <code>RelationSpec</code> and <code>ObservationSpec</code> items plus a <code>Provenance</code>. <code>KnowledgeEngine.ingest(session, fragment, placement=..., commit=True, supersede_source=False)</code> compiles it and persists it in one transaction. <code>placement</code> is a <code>RecordPlacement</code> (<code>msflib.core.records</code>): where the rows are written. A request builds it with <code>write_placement(envelope)</code>. Entities that match an existing row (same placement, type and case-insensitive name) are resolved instead of duplicated. <code>commit=False</code> joins the caller's transaction. <code>supersede_source=True</code> first supersedes every live relation and observation from the same <code>source_id</code>. <code>archive_source(...)</code> does just that supersession; entities are never archived because other sources may rely on them.</p>
+<p><strong>Knowledge IR and ingest.</strong> Parsers and mappers produce a <code>KnowledgeFragment</code> (from <code>msflib.knowledge.ir</code>) holding <code>EntitySpec</code>, <code>RelationSpec</code> and <code>ObservationSpec</code> items plus a <code>Provenance</code>. <code>KnowledgeEngine.ingest(session, fragment, placement=..., commit=True, supersede_source=False)</code> compiles it and persists it in one transaction. <code>placement</code> is a <code>TenantPlacement</code> (<code>msflib.scope</code>), usually a <code>FacetPlacement</code>: where the rows are written, including the facets they are placed on (<code>placement.facets</code>). A request builds it with <code>write_placement(envelope)</code>. Entities that match an existing row (same placement, type and case-insensitive name) are resolved instead of duplicated. <code>commit=False</code> joins the caller's transaction. <code>supersede_source=True</code> first supersedes every live relation and observation from the same <code>source_id</code>. <code>archive_source(...)</code> does just that supersession; entities are never archived because other sources may rely on them.</p>
 <p><strong>Lifecycle.</strong> LLM fragments below the compiler's draft confidence threshold (<code>0.7</code> by default) become <code>draft</code>. Parser and human fragments are trusted and land <code>approved</code>. Draft facts are hidden from queries unless <code>include_drafts=True</code>.</p>
-<p><strong>Scope.</strong> Every read goes through a scope rewriter. Scope is a <code>ScopeEnvelope</code> with <code>tenant_id</code> and <code>workspace_id</code> dimensions, plus optional <code>project_id</code>, <code>conversation_id</code> and <code>sub_thread_id</code>. <code>project_id</code> is knowledge's own dimension: core has none, so <code>msflib.knowledge.scope_profiles</code> registers it in <code>msflib.scope.DIMENSION_REGISTRY</code>, and the host supplies its value. That module loads with the engine and the planner, not with <code>import msflib.knowledge</code>, which is lazy. A host that builds its own <code>DimensionCompiler</code> or the facet classes at startup imports <code>msflib.knowledge.scope_profiles</code> first, as for any module that registers a dimension (<a href="../../contributing/guidelines/architecture/">SCP-4</a>). The last three are read hierarchically: a row with no <code>project_id</code> is visible to everyone in the workspace, a row with one is visible only to callers carrying the same value. <code>workspace_id=None</code> means the workspace-less bucket, not a wildcard. See <a href="../../concepts/scopes-tenancy-workspaces/">Scopes, tenancy and workspaces</a>.</p>
+<p><strong>Scope.</strong> Every read goes through a scope rewriter. Scope is a <code>ScopeEnvelope</code> with <code>tenant_id</code> and <code>workspace_id</code>, plus whichever facets the request holds. <code>workspace_id=None</code> means the workspace-less bucket, not a wildcard. See <a href="../../concepts/scopes-tenancy-workspaces/">Scopes, tenancy and workspaces</a>.</p>
+<p><strong>Facets.</strong> A facet is a dimension rows are placed on, registered in <code>msflib.scope.DIMENSION_REGISTRY</code> with <code>is_facet=True</code>: <code>conversation_id</code> and <code>sub_thread_id</code> are built in, and a host app registers its own (a project, a case, a site). Knowledge names none of them. It stores only <code>tenant_id</code> and <code>workspace_id</code> as columns; each facet a row is placed on is a <code>knowledge_facet</code> row, so a new facet needs no schema change.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIMENSION_REGISTRY</span><span class="p">,</span> <span class="n">DimensionSpec</span><span class="p">,</span> <span class="n">NullMatch</span>
+
+<span class="c1"># At import or startup, before the first request.</span>
+<span class="n">DIMENSION_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="n">DimensionSpec</span><span class="p">(</span>
+        <span class="n">canonical_key</span><span class="o">=</span><span class="s2">"project_id"</span><span class="p">,</span> <span class="n">null_match</span><span class="o">=</span><span class="n">NullMatch</span><span class="o">.</span><span class="n">wildcard</span><span class="p">,</span> <span class="n">is_facet</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># Per request: add the facet to the envelope, then call knowledge as usual.</span>
+<span class="n">envelope</span> <span class="o">=</span> <span class="n">envelope</span><span class="o">.</span><span class="n">with_facets</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="s2">"apollo"</span><span class="p">)</span>
+</code></pre></div>
+<p>A row is read by a request that holds the row's value on every facet the row is placed on. A row not placed on a facet is general there and read by every request in the workspace, unless the facet's <code>null_match</code> is <code>exact</code>. So a request with no <code>project_id</code> reads workspace-general knowledge only, never a project's private facts. <code>promote(session, row=row, dimension="conversation_id")</code> on the entity, relation and observation actions takes a row off that facet and the facets nested under it (<code>DimensionSpec.parent_key</code>), and keeps the rest. <code>dimension</code> must be a registered facet: <code>promote(..., dimension="tenant_id")</code> or a typo raises <code>ScopeValidationError</code>. <code>promote</code> changes the rows and their facet rows only; it refreshes no graph or vector copy. Facet rows are written only through the owner's action: <code>create</code> adds those on the schema (<code>facets</code>) with the new row, and <code>place</code> and <code>promote</code> replace them after locking the owner row, so two writers cannot each keep what the other removed. <code>KnowledgeFacetAction</code> has no public write. <code>facet_key</code> is derived from the facet rows: <code>update</code> on these actions raises <code>ValueError</code> for an <code>update=</code> that sets it.</p>
+<p>Knowledge reads every facet in the request's <code>FacetScope.facets</code>. A module's own scope that holds a facet as a field (<code>conversation_id</code> on a conversation scope) carries it over when knowledge extends the envelope to <code>FacetScope</code>. A name that is no registered facet is never read: <code>with_facets</code> rejects it.</p>
 <p><strong>Queries.</strong> <code>msflib.knowledge.queries</code> defines <code>FindEntity</code>, <code>FindNeighbors</code>, <code>FindPath</code>, <code>Traverse</code>, <code>SearchConcepts</code>, <code>FindEvidence</code> and <code>ResolveAliases</code>. <code>engine.query(query, envelope=..., include_drafts=False)</code> returns a <code>QueryResult</code> with <code>items</code>, <code>evidence</code> and <code>metadata</code>. A query is routed to a projection that supports its capability: entity lookup, evidence and alias resolution run on the canonical projection; neighbor, path and traversal queries need the AGE graph; <code>SearchConcepts</code> needs the vector store. <code>engine.supports_capability(...)</code> tells you what your wiring offers.</p>
 <p><strong>Ontology.</strong> An <code>OntologyRegistry</code> defines entity and relation types. The built-in <code>rag_default</code> pack provides entity types <code>Document</code>, <code>Concept</code>, <code>Entity</code> and <code>Chunk</code>, and relation types <code>MENTIONS</code>, <code>PART_OF</code>, <code>RELATED_TO</code>, <code>DERIVED_FROM</code> and <code>POSSIBLE_DUPLICATE_OF</code>. Add your own types with <code>register_entity_type</code> and <code>register_relation_type</code>, or ship a pack module exposing <code>register(registry)</code> and load it with <code>additional_ontology_pack_namespaces</code>.</p>
 <p><strong>Pluggable content extractors.</strong> <code>register_extractor(...)</code> in <code>msflib.knowledge.integrations.extractors</code> registers a <code>ContentExtractor</code> that sniffs raw bytes and, when it claims a document, replaces the LLM pass for it. Selection is first-match-wins by priority and the stage overrides the returned fragment's provenance, so an extractor cannot misattribute facts.</p>
@@ -4280,12 +4384,11 @@
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">msflib.knowledge.models</span>  <span class="c1"># noqa: F401  (registers the tables)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreSettings</span><span class="p">,</span> <span class="n">SettingsBase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">KnowledgeSettings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.contracts</span><span class="w"> </span><span class="kn">import</span> <span class="n">KnowledgeScope</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_placement</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_knowledge_dependencies</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.ir</span><span class="w"> </span><span class="kn">import</span> <span class="n">EntitySpec</span><span class="p">,</span> <span class="n">KnowledgeFragment</span><span class="p">,</span> <span class="n">Provenance</span><span class="p">,</span> <span class="n">RelationSpec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.queries</span><span class="w"> </span><span class="kn">import</span> <span class="n">FindEntity</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScopeEnvelope</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="n">TenantScope</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenantAction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenancySettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenantCreate</span><span class="p">,</span> <span class="n">TenantUpdate</span>
@@ -4313,7 +4416,7 @@
     <span class="n">settings</span><span class="p">,</span> <span class="n">session_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
 <span class="p">)</span><span class="o">.</span><span class="n">get_knowledge_engine</span><span class="p">()</span>
 
-<span class="n">envelope</span> <span class="o">=</span> <span class="n">ScopeEnvelope</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="n">KnowledgeScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="mi">7</span><span class="p">))</span>
+<span class="n">envelope</span> <span class="o">=</span> <span class="n">ScopeEnvelope</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="n">TenantScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="mi">7</span><span class="p">))</span>
 <span class="n">fragment</span> <span class="o">=</span> <span class="n">KnowledgeFragment</span><span class="p">(</span>
     <span class="n">provenance</span><span class="o">=</span><span class="n">Provenance</span><span class="p">(</span><span class="n">source_id</span><span class="o">=</span><span class="s2">"doc-42"</span><span class="p">,</span> <span class="n">source_type</span><span class="o">=</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">extracted_by</span><span class="o">=</span><span class="s2">"llm"</span><span class="p">),</span>
     <span class="n">entities</span><span class="o">=</span><span class="p">[</span>
@@ -4355,9 +4458,8 @@
     <span class="n">RecordSourceRegistry</span><span class="p">,</span>
     <span class="n">make_knowledge_record_stage</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.contracts</span><span class="w"> </span><span class="kn">import</span> <span class="n">KnowledgeScope</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.knowledge.planner</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_placement</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScopeEnvelope</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="n">TenantScope</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenantAction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenancySettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">TenantCreate</span><span class="p">,</span> <span class="n">TenantUpdate</span>
@@ -4416,7 +4518,7 @@
 <span class="p">)</span>
 <span class="n">stage</span> <span class="o">=</span> <span class="n">make_knowledge_record_stage</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">knowledge</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="n">sources</span><span class="p">,</span> <span class="n">mappers</span><span class="o">=</span><span class="n">mappers</span><span class="p">)</span>
 
-<span class="n">envelope</span> <span class="o">=</span> <span class="n">ScopeEnvelope</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="n">KnowledgeScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="mi">7</span><span class="p">))</span>
+<span class="n">envelope</span> <span class="o">=</span> <span class="n">ScopeEnvelope</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="n">TenantScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workspace_id</span><span class="o">=</span><span class="mi">7</span><span class="p">))</span>
 <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
     <span class="n">records</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
         <span class="n">session</span><span class="p">,</span>
@@ -4533,6 +4635,7 @@
 <p>See the generated <a href="../../reference/knowledge/">API reference for <code>msflib.knowledge</code></a>. <code>modules/knowledge/README.md</code> and <code>modules/knowledge/STRUCTURED_RECORDS.md</code> in the repository hold the detailed notes, including source subclassing (<code>BaseRecordSource</code>, <code>@record_source</code>), mapper and source testing (<code>check_record_source</code>), and the <code>knowledge-record-processed</code> event payload.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../upgrading/0.3/">Upgrading to 0.3</a>: the database and API changes this version needs</li>
 <li><a href="../ingestion/">Ingestion</a> and the <a href="../../integration/long-running-jobs-ingestion/">long-running jobs guide</a></li>
 <li><a href="../documents/">Documents</a></li>
 <li><a href="../ai-core/">AI core</a> and <a href="../ai-api/">AI API</a></li>

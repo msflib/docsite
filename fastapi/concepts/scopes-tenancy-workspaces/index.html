@@ -3042,7 +3042,7 @@
   <span class="md-ellipsis">
     
   
-    Contributing
+    Upgrading
   
 
     
@@ -3055,6 +3055,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../upgrading/0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.2 to 0.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3223,10 +3312,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_6" >
         
           
-          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
             
   
   
@@ -3244,8 +3333,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4257,7 +4346,7 @@
 </table>
 <p>On an authz site the map does not count: the roles that grant a key are those whose permissions include it, so what an admin changes in the database is the whole answer. A site moving to authz gives its roles the keys as permissions (<code>seed_role_permissions</code>, or <code>RoleService.add_permissions</code>) and stops relying on the map.</p>
 <h2 id="typed-scopes">Typed scopes<a class="headerlink" href="#typed-scopes" title="Permanent link">&para;</a></h2>
-<p>Code that filters rows takes the envelope's <code>scope</code>, passed down unchanged. <code>TenantScope</code> (<code>tenant_id: int</code>, <code>workspace_id: int | None</code>) is the shared shape. A module that needs more dimensions subclasses it and does not redeclare the identity pair. A row's own tenant and workspace is its placement, not a scope: read it with <code>TenantPlacement.of(row)</code> and stamp a new row with <code>placement.column_values()</code> (<code>msflib.scope.TenantPlacement</code>). <code>envelope.extend(ScopeType, **selectors)</code> returns the envelope with its scope extended to the module's type: each field takes the selector you pass, else the value the envelope's scope holds, else its default. The principal, attributes and metadata are kept. A value the envelope's scope holds that the new type has no field for is never dropped silently: <code>extend</code> raises <code>ScopeValidationError</code> naming it, whether it is a facet (in a <code>Facets</code> field or a field of its own), an account or a restriction such as <code>private_to_account_id</code>. The typed scope has no static check for this, so the error is the check. Extending the other way carries the facets into the new type's fields named like them (<code>project_id</code>, <code>conversation_id</code>), so a <code>FacetScope</code> and a module's typed scope convert in both directions. A field that holds nothing (<code>None</code>, no facets) is no loss:</p>
+<p>Code that filters rows takes the envelope's <code>scope</code>, passed down unchanged. <code>TenantScope</code> (<code>tenant_id: int</code>, <code>workspace_id: int | None</code>) is the shared shape. A module that needs more dimensions subclasses it and does not redeclare the identity pair. A row's own tenant and workspace is its placement, not a scope: read it with <code>TenantPlacement.of(row)</code> and stamp a new row with <code>placement.column_values()</code> (<code>msflib.scope.TenantPlacement</code>). A placement holds facets in <code>FacetPlacement.facets</code> only: a <code>TenantPlacement</code> subclass that declares a field named after a registered facet raises <code>TypeError</code> when the class is defined, and registering a facet that an existing placement already has as a field raises <code>DimensionConflictError</code>. <code>envelope.extend(ScopeType, **selectors)</code> returns the envelope with its scope extended to the module's type: each field takes the selector you pass, else the value the envelope's scope holds, else its default. The principal, attributes and metadata are kept. A value the envelope's scope holds that the new type has no field for is never dropped silently: <code>extend</code> raises <code>ScopeValidationError</code> naming it, whether it is a facet (in a <code>Facets</code> field or a field of its own), an account or a restriction such as <code>private_to_account_id</code>. The typed scope has no static check for this, so the error is the check. Extending the other way carries the facets into the new type's fields named like them (<code>project_id</code>, <code>conversation_id</code>), so a <code>FacetScope</code> and a module's typed scope convert in both directions. A field that holds nothing (<code>None</code>, no facets) is no loss:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimensionCompiler</span><span class="p">,</span> <span class="n">TenantScope</span>
@@ -4398,7 +4487,7 @@
 
 <span class="n">PROFILE_REGISTRY</span> <span class="o">=</span> <span class="n">create_profile_registry</span><span class="p">()</span>
 </code></pre></div>
-<p>A package's <code>__init__.py</code> is lazy, so <code>import inventory</code> registers nothing. <code>warehouse_id</code> is registered when <code>inventory.scope_profiles</code> is imported: by <code>register_dimensions(settings)</code> when the application composes the module's settings, or by your own import before that call when it does not (see the next section). It must be imported before the call, because the call locks the registry and a later registration raises <code>LockedRegistryError</code>. In msflib, knowledge registers <code>project_id</code> this way, in <code>msflib.knowledge.scope_profiles</code>.</p>
+<p>A package's <code>__init__.py</code> is lazy, so <code>import inventory</code> registers nothing. <code>warehouse_id</code> is registered when <code>inventory.scope_profiles</code> is imported: by <code>register_dimensions(settings)</code> when the application composes the module's settings, or by your own import before that call when it does not (see the next section). It must be imported before the call, because the call locks the registry and a later registration raises <code>LockedRegistryError</code>.</p>
 <h3 id="the-advanced-case-listing-the-facets-at-startup">The advanced case: listing the facets at startup<a class="headerlink" href="#the-advanced-case-listing-the-facets-at-startup" title="Permanent link">&para;</a></h3>
 <p>A <code>DimensionCompiler</code> may be built before every dimension is registered: it compiles in the order of the locked registry, and refuses to compile before the lock. Code that lists the facets does depend on timing: a profile that allows every facet, as knowledge's do, holds only the facets registered when it is built. If your app builds one at startup, load every dimension first: register your own, call <code>register_dimensions(settings)</code>, then build. A package that composes no settings class is not found by that call, so import its <code>scope_profiles</code> yourself, as <code>inventory</code> is here. A profile registered with <code>scope_class=FacetScope</code> may name any registered facet.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># app/scope.py, imported by app/main.py</span>
@@ -4467,7 +4556,7 @@
 <p><code>workspace_id=None</code> is a concrete, narrow bucket: rows that belong to no workspace. It is not "any workspace" and it is never a wildcard. Code that filters on scope matches it exactly:</p>
 <ul>
 <li>Every profile msflib registers lists it as required-but-nullable and compiles it to the <code>-</code> sentinel.</li>
-<li>The knowledge module's <code>KnowledgeScope</code> renders <code>workspace_id=None</code> as <code>IS NULL</code>.</li>
+<li>The knowledge module renders <code>workspace_id=None</code> as <code>IS NULL</code>.</li>
 <li>ai_core's vector store profile lookup compares <code>workspace_id == None</code> explicitly, and its comments call this the catch-all workspace.</li>
 </ul>
 <p>When you write your own filters, do the same: pass <code>None</code> through to an <code>IS NULL</code> match. Dropping the clause when the id is <code>None</code> would widen the query to every workspace and leak data across them.</p>

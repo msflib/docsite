@@ -2970,7 +2970,7 @@
   <span class="md-ellipsis">
     
   
-    Contributing
+    Upgrading
   
 
     
@@ -2983,6 +2983,95 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../upgrading/0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.2 to 0.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3151,10 +3240,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_6" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_6" >
         
           
-          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
             
   
   
@@ -3172,8 +3261,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3985,6 +4074,10 @@
         <span class="p">)</span>
 </code></pre></div>
 <p>Raise a domain exception such as <code>ConflictError</code> from <code>msflib.core.exceptions</code>, not <code>HTTPException</code>, so the action also works from scripts and workers. Call <code>register_exception_handlers(app)</code> from <code>msflib.api</code> once on your <code>FastAPI</code> app and it answers with the mapped status (409 here) and a <code>detail</code> body. See <a href="../../contributing/guidelines/errors/">Errors and exceptions</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Keep the base signature in overrides</p>
+<p>An override takes the same parameters as the base method, so every action is called the same way. A value the override needs with the row goes on the <code>Create</code> or <code>Update</code> schema: <code>create</code> ignores fields the model does not have, and the override reads them from <code>data</code>.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Keep <code>commit</code> in overrides</p>
 <p><code>ModelAction.create_random</code> (used by tests and seeders) checks whether your <code>create</code> and <code>create_multi</code> accept <code>commit</code>. An override without it still works but emits a <code>DeprecationWarning</code>, and support for such overrides is slated for removal.</p>

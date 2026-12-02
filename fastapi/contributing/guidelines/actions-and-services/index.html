@@ -2784,6 +2784,95 @@
       
   
   
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../upgrading/0.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.2 to 0.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -2802,10 +2891,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
@@ -2823,8 +2912,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2993,10 +3082,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
             
   
   
@@ -3014,8 +3103,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_7_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3442,6 +3531,17 @@
     <span class="md-ellipsis">
       
         SVC-12 · Put each check in the layer that owns it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#svc-13-an-override-keeps-the-base-methods-signature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SVC-13 · An override keeps the base method's signature
       
     </span>
   </a>
@@ -4151,6 +4251,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#svc-13-an-override-keeps-the-base-methods-signature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SVC-13 · An override keeps the base method's signature
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4217,8 +4328,8 @@ Don't coerce types inside actions; shape the models and schemas so data
 arrives typed.</p>
 <h3 id="svc-3-multi-dimension-scoped-queries-take-the-typed-scope-object">SVC-3 · Multi-dimension scoped queries take the typed scope object<a class="headerlink" href="#svc-3-multi-dimension-scoped-queries-take-the-typed-scope-object" title="Permanent link">&para;</a></h3>
 <p>A query filtering on two or more scope dimensions takes the module's scope
-contract (a <code>TenantScope</code> subclass such as <code>ConversationScope</code> or
-<code>KnowledgeScope</code>) as one parameter, not a growing list of scalars. The request
+contract (a <code>TenantScope</code> subclass such as <code>ConversationScope</code>, or the
+<code>FacetScope</code>, whose <code>facets</code> hold every facet the request is narrowed to) as one parameter, not a growing list of scalars. The request
 boundary builds it once (SCP-4) and each layer passes it on unchanged; only the
 action unpacks it into column filters. A single scalar such as <code>tenant_id</code> is
 fine when only one dimension applies.</p>
@@ -4400,6 +4511,23 @@ Put it in <code>eventbus/context.py</code> inside the module that owns the hook.
 </table>
 <p>Don't inject an extra action just to re-check something the caller already
 validated. Don't create a shared module for a single comparison.</p>
+<h3 id="svc-13-an-override-keeps-the-base-methods-signature">SVC-13 · An override keeps the base method's signature<a class="headerlink" href="#svc-13-an-override-keeps-the-base-methods-signature" title="Permanent link">&para;</a></h3>
+<p>A subclass that overrides a <code>ModelAction</code> method (<code>create</code>, <code>create_multi</code>,
+<code>update</code>, <code>delete</code> and the rest) takes the same parameters as the base, so any
+action can be called the same way by seeders and generic callers. Don't add a
+parameter to an override.</p>
+<p>What the override needs beyond the base parameters travels another way:</p>
+<ul>
+<li>a value the caller supplies with the row goes on the <code>Create</code> or <code>Update</code>
+  schema, even when it is not a column; the base ignores fields the model does
+  not have, and the override reads them from <code>data</code>;</li>
+<li>a derived column value goes through <code>update=</code> (MDL-1);</li>
+<li>caller intent for a lifecycle hook goes through <code>lifecycle_context</code> (SVC-11).</li>
+</ul>
+<p>An operation that does not fit the base parameters is a new method with its own
+name, not an override with extras.</p>
+<p>Reference: <code>FacetActionMixin.create</code> in <code>knowledge/actions.py</code> reads the facets
+a row is placed on from <code>FacetedCreate.facets</code> and writes them as facet rows.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>Error handling has its own page: <a href="../errors/">Errors and exceptions</a> (<code>ERR</code>).
 Services and actions raise domain exceptions, never <code>HTTPException</code> (ERR-1).</p>
