@@ -4343,9 +4343,15 @@
 <p>It does not define your account or workspace models. You pass them in, typically the ones from <a href="../account/">msflib-account</a> and <a href="../workspaces/">msflib-workspaces</a>.</p>
 <p>For the end-to-end picture of how a request becomes a scoped identity, see <a href="../../concepts/scopes-tenancy-workspaces/">Scopes, tenancy and workspaces</a>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/auth"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"auth-v0.2.2"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-auth]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/auth"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auth-v0.2.2"</span>
 </code></pre></div>
 <p>The package depends on <code>authlib</code> and <code>itsdangerous</code>. It imports no other MSFLib module, so it works with any SQLModel account model that has <code>email</code>, <code>hashed_password</code> and <code>status</code> columns.</p>
 <p><code>msflib/auth/__init__.py</code> exports nothing. Import from the submodules: <code>msflib.auth.deps</code>, <code>msflib.auth.router</code>, <code>msflib.auth.resolvers</code>, <code>msflib.auth.config</code>, <code>msflib.auth.eventbus</code>.</p>
@@ -4782,14 +4788,14 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.account.services.verification</span><span class="w"> </span><span class="kn">import</span> <span class="n">IdentityVerifier</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_event_hooks</span>
 
-<span class="n">verification</span> <span class="o">=</span> <span class="n">IdentityVerifier</span><span class="p">()</span>          <span class="c1"># email; the table also holds phone</span>
+<span class="n">verification</span> <span class="o">=</span> <span class="n">IdentityVerifier</span><span class="p">()</span>  <span class="c1"># email; the table also holds phone</span>
 <span class="n">auth_router</span> <span class="o">=</span> <span class="n">router</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">email_verification</span><span class="o">=</span><span class="n">verification</span><span class="p">)</span>
 
 <span class="c1"># Optional: react to accounts being registered and to their email changing.</span>
 <span class="n">register_event_hooks</span><span class="p">(</span>
     <span class="n">emitter</span><span class="o">=</span><span class="n">app_emitter</span><span class="p">,</span>
     <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
-    <span class="n">token_store</span><span class="o">=</span><span class="n">token_store</span><span class="p">,</span>                <span class="c1"># the store the router's get_keystore returns</span>
+    <span class="n">token_store</span><span class="o">=</span><span class="n">token_store</span><span class="p">,</span>  <span class="c1"># the store the router's get_keystore returns</span>
 <span class="p">)</span>
 </code></pre></div>
 <ul>
@@ -4810,7 +4816,8 @@
         <span class="k">return</span> <span class="n">account</span><span class="o">.</span><span class="n">totp_secret</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">challenge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">,</span> <span class="n">account</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"totp"</span><span class="p">}</span>          <span class="c1"># sent to the client; send an SMS here if that is the method</span>
+        <span class="c1"># sent to the client; send an SMS here if that is the method</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"totp"</span><span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pyotp</span><span class="o">.</span><span class="n">TOTP</span><span class="p">(</span><span class="n">account</span><span class="o">.</span><span class="n">totp_secret</span><span class="p">)</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>

@@ -4032,10 +4032,20 @@
 <p><code>msflib-payments</code> starts and verifies one-off payments through Stripe or Paystack, stores each payment, and runs your own fulfilment code once a payment is verified. You call <code>process_payment</code> from your business flow to create a checkout, expose the module's router so the client can confirm the payment, and subscribe to an event to grant whatever the customer paid for.</p>
 <p>It does not handle webhooks, subscriptions, refunds or invoices. Verification is pull-based: the client calls the verify endpoint with the payment reference.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-account</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/account"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"account-v0.2.2"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-payments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/payments"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"payments-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-account]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/account"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"account-v0.2.2"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-payments]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/payments"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"payments-v0.2.1"</span>
 </code></pre></div>
 <p>The <code>stripe</code> SDK is a hard dependency and there are no extras. The <code>payment</code> table has a foreign key to <code>account.id</code>, but <code>msflib-payments</code> does not declare <code>msflib-account</code> itself, so add it to your own dependencies as above (tracked in <a href="https://github.com/msflib/fastapi/issues/273">#273</a>, see Key concepts).</p>
 <h2 id="wiring-into-a-host-app">Wiring into a host app<a class="headerlink" href="#wiring-into-a-host-app" title="Permanent link">&para;</a></h2>
@@ -4179,49 +4189,66 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">bind_app_emitter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.payments.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">PaymentData</span><span class="p">,</span> <span class="n">PaymentGateway</span><span class="p">,</span> <span class="n">PaymentInfo</span><span class="p">,</span> <span class="n">PaymentStatus</span><span class="p">,</span> <span class="n">VerificationResult</span><span class="p">,</span>
+    <span class="n">PaymentData</span><span class="p">,</span>
+    <span class="n">PaymentGateway</span><span class="p">,</span>
+    <span class="n">PaymentInfo</span><span class="p">,</span>
+    <span class="n">PaymentStatus</span><span class="p">,</span>
+    <span class="n">VerificationResult</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.payments.services.paystack_gateway</span><span class="w"> </span><span class="kn">import</span> <span class="n">PaystackGateway</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.payments.services.processor</span><span class="w"> </span><span class="kn">import</span> <span class="n">process_payment</span>
 
 
-<span class="n">app_emitter</span> <span class="o">=</span> <span class="n">bind_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>   <span class="c1"># the FastAPI app that mounts the payments router</span>
+<span class="n">app_emitter</span> <span class="o">=</span> <span class="n">bind_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>  <span class="c1"># the FastAPI app that mounts the payments router</span>
 
 
 <span class="nd">@app_emitter</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"payment-queue-execute-subscription-create"</span><span class="p">)</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">activate_subscription</span><span class="p">(</span><span class="n">queue</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
     <span class="n">session</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="s2">"session"</span><span class="p">]</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"fulfil"</span><span class="p">,</span> <span class="n">queue</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>          <span class="c1"># {'plan': 'pro'}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"fulfil"</span><span class="p">,</span> <span class="n">queue</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># {'plan': 'pro'}</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fake_initiate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">PaymentInfo</span><span class="p">(</span>
-        <span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">account_id</span><span class="o">=</span><span class="n">account</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-        <span class="n">authorization_url</span><span class="o">=</span><span class="s2">"https://pay.example/x"</span><span class="p">,</span> <span class="n">access_code</span><span class="o">=</span><span class="s2">"ac"</span><span class="p">,</span>
-        <span class="n">reference</span><span class="o">=</span><span class="s2">"ref-1"</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">PaymentStatus</span><span class="o">.</span><span class="n">unverified</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{},</span>
+        <span class="o">**</span><span class="n">data</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span>
+        <span class="n">account_id</span><span class="o">=</span><span class="n">account</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="n">authorization_url</span><span class="o">=</span><span class="s2">"https://pay.example/x"</span><span class="p">,</span>
+        <span class="n">access_code</span><span class="o">=</span><span class="s2">"ac"</span><span class="p">,</span>
+        <span class="n">reference</span><span class="o">=</span><span class="s2">"ref-1"</span><span class="p">,</span>
+        <span class="n">status</span><span class="o">=</span><span class="n">PaymentStatus</span><span class="o">.</span><span class="n">unverified</span><span class="p">,</span>
+        <span class="n">data</span><span class="o">=</span><span class="p">{},</span>
     <span class="p">)</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fake_verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reference</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">VerificationResult</span><span class="p">(</span>
-        <span class="n">status</span><span class="o">=</span><span class="n">PaymentStatus</span><span class="o">.</span><span class="n">fulfilled</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">amount</span><span class="o">=</span><span class="mi">500000</span><span class="p">,</span>
-        <span class="n">currency</span><span class="o">=</span><span class="s2">"NGN"</span><span class="p">,</span> <span class="n">gateway</span><span class="o">=</span><span class="n">PaymentGateway</span><span class="o">.</span><span class="n">paystack</span><span class="p">,</span>
+        <span class="n">status</span><span class="o">=</span><span class="n">PaymentStatus</span><span class="o">.</span><span class="n">fulfilled</span><span class="p">,</span>
+        <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span>
+        <span class="n">amount</span><span class="o">=</span><span class="mi">500000</span><span class="p">,</span>
+        <span class="n">currency</span><span class="o">=</span><span class="s2">"NGN"</span><span class="p">,</span>
+        <span class="n">gateway</span><span class="o">=</span><span class="n">PaymentGateway</span><span class="o">.</span><span class="n">paystack</span><span class="p">,</span>
     <span class="p">)</span>
 
 
-<span class="k">with</span> <span class="n">patch</span><span class="o">.</span><span class="n">object</span><span class="p">(</span><span class="n">PaystackGateway</span><span class="p">,</span> <span class="s2">"initiate"</span><span class="p">,</span> <span class="n">fake_initiate</span><span class="p">),</span> \
-     <span class="n">patch</span><span class="o">.</span><span class="n">object</span><span class="p">(</span><span class="n">PaystackGateway</span><span class="p">,</span> <span class="s2">"verify"</span><span class="p">,</span> <span class="n">fake_verify</span><span class="p">):</span>
-    <span class="n">payment</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">process_payment</span><span class="p">(</span>
-        <span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">,</span>
-        <span class="n">payment_data</span><span class="o">=</span><span class="n">PaymentData</span><span class="p">(</span>
-            <span class="n">email</span><span class="o">=</span><span class="s2">"buyer@example.com"</span><span class="p">,</span> <span class="n">amount</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span>
-            <span class="n">description</span><span class="o">=</span><span class="s2">"Pro plan"</span><span class="p">,</span> <span class="n">gateway</span><span class="o">=</span><span class="s2">"paystack"</span><span class="p">,</span>
-        <span class="p">),</span>
-        <span class="n">account</span><span class="o">=</span><span class="n">account</span><span class="p">,</span>
-        <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
-        <span class="n">queue_event_key</span><span class="o">=</span><span class="s2">"subscription-create"</span><span class="p">,</span>
-        <span class="n">queue_data</span><span class="o">=</span><span class="p">{</span><span class="s2">"plan"</span><span class="p">:</span> <span class="s2">"pro"</span><span class="p">},</span>
-    <span class="p">))</span>
+<span class="k">with</span> <span class="p">(</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">object</span><span class="p">(</span><span class="n">PaystackGateway</span><span class="p">,</span> <span class="s2">"initiate"</span><span class="p">,</span> <span class="n">fake_initiate</span><span class="p">),</span>
+    <span class="n">patch</span><span class="o">.</span><span class="n">object</span><span class="p">(</span><span class="n">PaystackGateway</span><span class="p">,</span> <span class="s2">"verify"</span><span class="p">,</span> <span class="n">fake_verify</span><span class="p">),</span>
+<span class="p">):</span>
+    <span class="n">payment</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">process_payment</span><span class="p">(</span>
+            <span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">,</span>
+            <span class="n">payment_data</span><span class="o">=</span><span class="n">PaymentData</span><span class="p">(</span>
+                <span class="n">email</span><span class="o">=</span><span class="s2">"buyer@example.com"</span><span class="p">,</span>
+                <span class="n">amount</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span>
+                <span class="n">description</span><span class="o">=</span><span class="s2">"Pro plan"</span><span class="p">,</span>
+                <span class="n">gateway</span><span class="o">=</span><span class="s2">"paystack"</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">account</span><span class="o">=</span><span class="n">account</span><span class="p">,</span>
+            <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
+            <span class="n">queue_event_key</span><span class="o">=</span><span class="s2">"subscription-create"</span><span class="p">,</span>
+            <span class="n">queue_data</span><span class="o">=</span><span class="p">{</span><span class="s2">"plan"</span><span class="p">:</span> <span class="s2">"pro"</span><span class="p">},</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
     <span class="c1"># payment.status == unverified, payment.queue.status == queued</span>
     <span class="c1"># GET /payments/verify/ref-1 now returns 200 with status "verified",</span>
     <span class="c1"># runs activate_subscription, and leaves payment.queue.status == processed</span>

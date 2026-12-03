@@ -3910,8 +3910,10 @@
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <p>Add the core and the modules you need. Core is required by all modules.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msflib @ git+https://github.com/msflib/fastapi.git#subdirectory=core"</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msflib-auth @ git+https://github.com/msflib/fastapi.git#subdirectory=modules/auth"</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msflib-account @ git+https://github.com/msflib/fastapi.git#subdirectory=modules/account"</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msflib-auth @ \</span>
+<span class="s2">  git+https://github.com/msflib/fastapi.git#subdirectory=modules/auth"</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msflib-account @ \</span>
+<span class="s2">  git+https://github.com/msflib/fastapi.git#subdirectory=modules/account"</span>
 </code></pre></div>
 <p>All packages share the <code>msflib</code> import namespace, so <code>msflib.auth</code>, <code>msflib.account</code> and <code>msflib.workspaces</code> come from different distributions. Several package <code>__init__</code> files export little or nothing (<code>msflib.auth</code>, <code>msflib.account</code>), so import from the subpackage that defines the name, as the examples in these guides do.</p>
 <h2 id="what-the-packages-provide">What the packages provide<a class="headerlink" href="#what-the-packages-provide" title="Permanent link">&para;</a></h2>
@@ -3995,7 +3997,7 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"msfl
 
 <span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
 
-<span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"CORE"</span><span class="p">)</span><span class="o">.</span><span class="n">API_V1_STR</span>            <span class="c1"># "/api/v1"</span>
+<span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"CORE"</span><span class="p">)</span><span class="o">.</span><span class="n">API_V1_STR</span>  <span class="c1"># "/api/v1"</span>
 <span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"AUTH"</span><span class="p">)</span><span class="o">.</span><span class="n">ACCESS_TOKEN_EXPIRE_MINUTES</span>  <span class="c1"># 30</span>
 </code></pre></div>
 <p>Pass <code>settings</code> to every router and action factory. They read their own values with <code>settings.scope("AUTH")</code>, <code>settings.scope("ACCOUNT")</code> and so on, so one object serves all modules when the settings use this subclassed style. With it, an environment variable carries the plain field name (<code>ACCESS_TOKEN_EXPIRE_MINUTES=5</code>).</p>

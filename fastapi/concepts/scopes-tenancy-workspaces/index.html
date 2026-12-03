@@ -4254,7 +4254,12 @@
 <h2 id="operations-and-permissions">Operations and permissions<a class="headerlink" href="#operations-and-permissions" title="Permanent link">&para;</a></h2>
 <p>An <strong>operation</strong> is what a request does: <code>documents.read</code>, <code>documents.manage</code>. A <strong>permission</strong> is something a caller holds, and it is one of the grants an operation can need. The others are memberships and roles. An operation's profile lists the dimensions its scope holds and the grants it needs, so the endpoint names only the operation:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># documents/scope_profiles.py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">MembershipConstraint</span><span class="p">,</span> <span class="n">PermissionConstraint</span><span class="p">,</span> <span class="n">ProfileRegistry</span><span class="p">,</span> <span class="n">RoleTier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MembershipConstraint</span><span class="p">,</span>
+    <span class="n">PermissionConstraint</span><span class="p">,</span>
+    <span class="n">ProfileRegistry</span><span class="p">,</span>
+    <span class="n">RoleTier</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">PROFILE_REGISTRY</span> <span class="o">=</span> <span class="n">ProfileRegistry</span><span class="p">()</span>
 <span class="n">PROFILE_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
@@ -4282,6 +4287,7 @@
     <span class="c1"># on a site without authz</span>
     <span class="n">resolver</span><span class="o">=</span><span class="n">role_service</span><span class="p">,</span>
 <span class="p">)</span>
+
 
 <span class="nd">@router</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"/documents/</span><span class="si">{document_id}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">delete_document</span><span class="p">(</span>
@@ -4389,7 +4395,13 @@
 <h3 id="the-basic-case-register-at-import-use-per-request">The basic case: register at import, use per request<a class="headerlink" href="#the-basic-case-register-at-import-use-per-request" title="Permanent link">&para;</a></h3>
 <p>Most apps need only this. Register the dimension in a module your entry point imports before the routers, so it runs once at startup, and declare a typed key for code that reads it:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># app/scope.py, imported by app/main.py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIMENSION_REGISTRY</span><span class="p">,</span> <span class="n">DimensionKind</span><span class="p">,</span> <span class="n">DimensionSpec</span><span class="p">,</span> <span class="n">FacetKey</span><span class="p">,</span> <span class="n">NullMatch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DIMENSION_REGISTRY</span><span class="p">,</span>
+    <span class="n">DimensionKind</span><span class="p">,</span>
+    <span class="n">DimensionSpec</span><span class="p">,</span>
+    <span class="n">FacetKey</span><span class="p">,</span>
+    <span class="n">NullMatch</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">DIMENSION_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
     <span class="n">DimensionSpec</span><span class="p">(</span>
@@ -4404,7 +4416,8 @@
 <p>In an endpoint, add the value to the request's envelope and pass the result down:</p>
 <div class="highlight"><pre><span></span><code><span class="n">extended</span> <span class="o">=</span> <span class="n">envelope</span><span class="o">.</span><span class="n">with_facets</span><span class="p">(</span><span class="n">site_id</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
 <span class="n">extended</span><span class="o">.</span><span class="n">scope</span>
-<span class="c1"># FacetScope(tenant_id=1, workspace_id=None, account_id=5, facets=Facets({'site_id': 12}))</span>
+<span class="c1"># FacetScope(tenant_id=1, workspace_id=None, account_id=5,</span>
+<span class="c1">#            facets=Facets({'site_id': 12}))</span>
 <span class="n">extended</span><span class="o">.</span><span class="n">scope</span><span class="o">.</span><span class="n">facets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">SITE</span><span class="p">)</span>
 <span class="c1"># 12, typed int | None</span>
 </code></pre></div>
@@ -4480,7 +4493,10 @@
     <span class="n">registry</span> <span class="o">=</span> <span class="n">ProfileRegistry</span><span class="p">()</span>
     <span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
         <span class="s2">"inventory.count"</span><span class="p">,</span>
-        <span class="p">{</span><span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"tenant_id"</span><span class="p">,</span> <span class="s2">"warehouse_id"</span><span class="p">],</span> <span class="s2">"required_nullable"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"workspace_id"</span><span class="p">]},</span>
+        <span class="p">{</span>
+            <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"tenant_id"</span><span class="p">,</span> <span class="s2">"warehouse_id"</span><span class="p">],</span>
+            <span class="s2">"required_nullable"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"workspace_id"</span><span class="p">],</span>
+        <span class="p">},</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">registry</span>
 
@@ -4538,6 +4554,7 @@
 <span class="c1"># 't/1/w/-/wh/3/s/12'</span>
 </code></pre></div>
 <p>Without the first import, <code>facets</code> would lack <code>warehouse_id</code>, and <code>inventory</code> would fail when it later tried to register it:</p>
+<!-- doc-code: off -->
 <div class="highlight"><pre><span></span><code>msflib.scope.errors.LockedRegistryError: Dimension 'warehouse_id' was registered after the DimensionRegistry was locked. Register every dimension at import or startup: call msflib.scope.register_dimensions(settings) when the application starts, and register your own dimensions before that call.
 </code></pre></div>
 <p>The <code>scope.dimensions</code> <a href="../../integration/readiness/">readiness check</a> loads the same modules without locking anything, so a conflict shows up in <code>python -m msflib.core.readiness</code> too. Run on its own it cannot see the order your application imports modules in. It imports the modules as startup does: in a worker process (Linux) nothing outlives the check, and where checks run in a thread the imports and their registrations stay in that process, unlocked.</p>

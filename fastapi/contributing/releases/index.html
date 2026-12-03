@@ -4166,7 +4166,10 @@ Notes for the core release only.
 <p>Text before the first <code>### &lt;module&gt;</code> heading is general and goes into every released module. Each <code>### &lt;module&gt;</code> section goes only to that module. Names may be wrapped in backticks. General notes come first, and both are added before the generated release metadata. With no section, the release body is only the generated metadata.</p>
 <h2 id="how-modules-pin-each-other">How modules pin each other<a class="headerlink" href="#how-modules-pin-each-other" title="Permanent link">&para;</a></h2>
 <p>Every module depends on <code>core</code> and sometimes on other modules through a Poetry git dependency pinned to a release tag. From <code>modules/auth/pyproject.toml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="p">=</span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
 </code></pre></div>
 <p>Rules:</p>
 <ul>

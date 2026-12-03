@@ -4232,11 +4232,25 @@
 <p><code>msflib-workspaces</code> adds workspaces and workspace membership. A workspace is a team or project space inside a tenant. A membership (the <code>User</code> model, table <code>workspace_user</code>) links one account to one workspace and carries the account's role and status there.</p>
 <p>The module supplies the models, actions, routers for managing workspaces and joining or switching between them, and optional event hooks that create a default workspace and membership when an account is created. It builds on <a href="../account/">msflib-account</a> and <a href="../tenancy/">msflib-tenancy</a>. Request-time workspace resolution is in <a href="../auth/">msflib-auth</a>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-account</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/account"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"account-v0.2.2"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-tenancy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/tenancy"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"tenancy-v0.2.0"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-workspaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/workspaces"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"workspaces-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-account]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/account"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"account-v0.2.2"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-tenancy]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/tenancy"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"tenancy-v0.2.0"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-workspaces]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/workspaces"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"workspaces-v0.2.1"</span>
 </code></pre></div>
 <p>Import paths:</p>
 <ul>
@@ -4490,11 +4504,16 @@
 <p>What this leaves in the database depends on the emitter context. In a host where the workspaces hooks are registered, a plain session (no emitter context) creates only <code>acme</code> and leaves <code>current_workspace_id</code> unset. Inside <code>with use_app_emitter(app):</code> the hooks also run, so a <code>default-workspace</code> owned by <code>ada</code> is created, <code>ada</code> is a member of both workspaces and her <code>current_workspace_id</code> is set. The assertions pass either way.</p>
 <h3 id="create-join-and-switch-over-http">Create, join and switch over HTTP<a class="headerlink" href="#create-join-and-switch-over-http" title="Permanent link">&para;</a></h3>
 <p>With an admin-role account <code>root@example.com</code> and a plain account <code>bob@example.com</code>, using the routers above:</p>
-<div class="highlight"><pre><span></span><code>POST /workspaces/        (admin, form: name=Beta, description=Beta team)  -&gt; 201, slug "beta"
-POST /users/join         (bob, {"workspace_id": 3, "user_type": "member"}) -&gt; 200, workspace_slug "beta"
-POST /users/join         (bob, {"workspace_id": 3, "user_type": "admin"})  -&gt; 403 "The requested join role is not allowed."
-GET  /beta/users/me      (bob)                                             -&gt; 200, type "member"
-POST /users/switch       (bob, {"workspace_id": 2})                        -&gt; 401, not a member of workspace 2
+<div class="highlight"><pre><span></span><code>POST /workspaces/     (admin, form: name=Beta, description=Beta team)
+                      -&gt; 201, slug "beta"
+POST /users/join      (bob, {"workspace_id": 3, "user_type": "member"})
+                      -&gt; 200, workspace_slug "beta"
+POST /users/join      (bob, {"workspace_id": 3, "user_type": "admin"})
+                      -&gt; 403 "The requested join role is not allowed."
+GET  /beta/users/me   (bob)
+                      -&gt; 200, type "member"
+POST /users/switch    (bob, {"workspace_id": 2})
+                      -&gt; 401, not a member of workspace 2
 </code></pre></div>
 <h3 id="bootstrap-a-default-workspace-when-accounts-are-created">Bootstrap a default workspace when accounts are created<a class="headerlink" href="#bootstrap-a-default-workspace-when-accounts-are-created" title="Permanent link">&para;</a></h3>
 <p>Register the hooks (see the wiring above) and create accounts inside the app's emitter context:</p>

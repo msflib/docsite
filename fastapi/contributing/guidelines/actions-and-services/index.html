@@ -4421,20 +4421,24 @@ doesn't own, and breaks composability (two layers fighting over the same dict).<
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserType</span>
 
+
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">WorkspaceJoinContext</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Caller-supplied context for the workspace membership bootstrap hook."""</span>
+
     <span class="n">membership_type</span><span class="p">:</span> <span class="n">UserType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </code></pre></div>
 <p><strong>2. Read it in the hook with <code>get_context</code>:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_context</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">WorkspaceJoinContext</span>
 
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_on_account_pre_commit</span><span class="p">(</span><span class="n">account</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="o">...</span>
     <span class="n">join_ctx</span> <span class="o">=</span> <span class="n">get_context</span><span class="p">(</span><span class="n">WorkspaceJoinContext</span><span class="p">)</span>
     <span class="n">user_action</span><span class="o">.</span><span class="n">create_membership</span><span class="p">(</span>
-        <span class="n">session</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">session</span><span class="p">,</span>
+        <span class="o">...</span><span class="p">,</span>
         <span class="n">membership_type</span><span class="o">=</span><span class="n">join_ctx</span><span class="o">.</span><span class="n">membership_type</span> <span class="k">if</span> <span class="n">join_ctx</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div>

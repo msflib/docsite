@@ -4515,10 +4515,20 @@
 <p>It sits beside the simple role attributes (<code>Account.role</code>, <code>User.type</code>) that <a href="../auth/">auth</a> guards compare, rather than replacing them. Apps pick either way, or both; see <a href="#two-ways-to-guard-a-route">Two ways to guard a route</a> and <a href="#legacy-roles">Legacy roles</a>. <code>msflib-auth</code> does not depend on this module.</p>
 <p>The terms <em>tier</em>, <em>owner</em> and <em>assignment reach</em> are easy to confuse because they all mention tenants and workspaces. Read <a href="#three-questions-about-a-role">Three questions about a role</a> before the rest.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.2"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-tenancy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/tenancy"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"tenancy-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-authz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/authz"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"authz-v&lt;version&gt;"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.2"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-tenancy]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/tenancy"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"tenancy-v0.2.1"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-authz]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/authz"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"authz-v&lt;version&gt;"</span>
 </code></pre></div>
 <p>Use the release tag of the version you want; do not pin <code>dev</code>. The package depends on <code>core</code> and <a href="../tenancy/">tenancy</a>. Its names load lazily, so importing <code>msflib.authz</code> does not register the table models; import <code>msflib.authz.models</code> before you create tables.</p>
 <h2 id="wiring-into-a-host-app">Wiring into a host app<a class="headerlink" href="#wiring-into-a-host-app" title="Permanent link">&para;</a></h2>
@@ -5188,7 +5198,9 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.authz.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">EVENT_CONTRACTS</span><span class="p">,</span> <span class="n">RoleAssignmentEventName</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_emitter</span>
 
+
 <span class="k">def</span><span class="w"> </span><span class="nf">on_granted</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">payload</span><span class="p">):</span> <span class="o">...</span>
+
 
 <span class="n">get_emitter</span><span class="p">()</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="n">RoleAssignmentEventName</span><span class="o">.</span><span class="n">ROLE_ASSIGNMENT_GRANTED</span><span class="p">,</span> <span class="n">on_granted</span><span class="p">)</span>
 </code></pre></div>
@@ -5269,9 +5281,7 @@
 
 <span class="c1"># 5. Guard the route (authz comes from get_authz_dependencies, see above).</span>
 <span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/</span><span class="si">{workspace_slug}</span><span class="s2">/docs/</span><span class="si">{doc_id}</span><span class="s2">/publish"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span>
-    <span class="n">doc_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">authz</span><span class="o">.</span><span class="n">guard</span><span class="p">(</span><span class="s2">"docs.publish"</span><span class="p">))</span>
-<span class="p">):</span> <span class="o">...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="n">doc_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">authz</span><span class="o">.</span><span class="n">guard</span><span class="p">(</span><span class="s2">"docs.publish"</span><span class="p">))):</span> <span class="o">...</span>
 </code></pre></div>
 <p>What happens for account 42:</p>
 <table>

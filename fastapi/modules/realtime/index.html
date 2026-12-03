@@ -4100,8 +4100,12 @@
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <p><code>msflib.realtime</code> ships inside the <code>msflib</code> core package and is always available once core is installed. For WebSocket support the ASGI server needs a WebSocket adapter:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.3.0"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">uvicorn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">extras</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"standard"</span><span class="p">],</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"^0.30"</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1"># brings websockets</span>
+
+<span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.3.0"</span>
 </code></pre></div>
 <p><code>uvicorn[standard]</code> installs the <code>websockets</code> library that Starlette's WebSocket support depends on. The module also requires <code>redis</code> when the Redis Streams backend is used, but it is already a declared dependency of <code>msflib</code> core.</p>
 <h2 id="wiring-into-a-host-app">Wiring into a host app<a class="headerlink" href="#wiring-into-a-host-app" title="Permanent link">&para;</a></h2>
@@ -4110,8 +4114,10 @@
 <div class="highlight"><pre><span></span><code><span class="c1"># app/core/config.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">RealtimeSettings</span>
 
+
 <span class="k">class</span><span class="w"> </span><span class="nc">AppSettings</span><span class="p">(</span><span class="n">RealtimeSettings</span><span class="p">,</span> <span class="n">CoreSettings</span><span class="p">,</span> <span class="n">SettingsBase</span><span class="p">):</span>
     <span class="k">pass</span>
+
 
 <span class="n">settings</span> <span class="o">=</span> <span class="n">AppSettings</span><span class="p">()</span>
 </code></pre></div>
@@ -4191,7 +4197,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationError</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamIdentity</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.schemas.token</span><span class="w"> </span><span class="kn">import</span> <span class="n">TokenPayload</span>   <span class="c1"># or your app's token schema</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.schemas.token</span><span class="w"> </span><span class="kn">import</span> <span class="n">TokenPayload</span>  <span class="c1"># or your app's token schema</span>
+
 
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StreamIdentity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Map a bearer token to a StreamIdentity, or return None to reject it."""</span>
@@ -4219,14 +4226,18 @@
 <p><code>authorizer</code> decides who may read a channel. Use <code>route_authorizers</code> to dispatch by channel prefix:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamIdentity</span><span class="p">,</span> <span class="n">route_authorizers</span>
 
+
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">workspace_authorizer</span><span class="p">(</span><span class="n">principal</span><span class="p">:</span> <span class="n">StreamIdentity</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="n">workspace_id</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"workspace:"</span><span class="p">)</span>
     <span class="k">return</span> <span class="k">await</span> <span class="n">user_may_access_workspace</span><span class="p">(</span><span class="n">principal</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">)</span>
 
-<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">({</span>
-    <span class="s2">"workspace:"</span><span class="p">:</span> <span class="n">workspace_authorizer</span><span class="p">,</span>
-    <span class="s2">"conversation:"</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span><span class="o">...</span><span class="p">),</span>
-<span class="p">})</span>
+
+<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"workspace:"</span><span class="p">:</span> <span class="n">workspace_authorizer</span><span class="p">,</span>
+        <span class="s2">"conversation:"</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span><span class="o">...</span><span class="p">),</span>
+    <span class="p">}</span>
+<span class="p">)</span>
 </code></pre></div>
 <p>The longest matching prefix wins. A channel no route claims is denied.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
@@ -4321,12 +4332,14 @@
 <span class="n">detach</span> <span class="o">=</span> <span class="n">ConversationRealtimeBridge</span><span class="p">(</span><span class="n">hub</span><span class="p">)</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">get_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">))</span>
 
 <span class="c1"># Add a conversation authorizer to the route_authorizers map:</span>
-<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">({</span>
-    <span class="n">CHANNEL_PREFIX</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span>
-        <span class="n">session_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">),</span>
-        <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">),</span>
-    <span class="p">),</span>
-<span class="p">})</span>
+<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="n">CHANNEL_PREFIX</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span>
+            <span class="n">session_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">),</span>
+            <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">),</span>
+        <span class="p">),</span>
+    <span class="p">}</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><code>conversation_authorizer</code> resolves whether the principal may read the conversation using the same access rules as the HTTP surface.</p>
 <h2 id="readiness-checks">Readiness checks<a class="headerlink" href="#readiness-checks" title="Permanent link">&para;</a></h2>

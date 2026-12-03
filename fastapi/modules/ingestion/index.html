@@ -4033,9 +4033,15 @@
 <p>It owns the queue, retries, dead-lettering and monitoring. It does not know what a "document" or a "note" is: a job only carries a pointer, <code>(subject_type, subject_id)</code>, and the pipeline kind you registered decides how to load and process the thing it points at.</p>
 <p>For a step-by-step setup of a worker and a producer, see <a href="../../integration/long-running-jobs-ingestion/">Long-running jobs and ingestion</a>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">msflib-ingestion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"modules/ingestion"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"ingestion-v0.2.0"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
+
+<span class="k">[tool.poetry.dependencies.msflib-ingestion]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"modules/ingestion"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ingestion-v0.2.0"</span>
 </code></pre></div>
 <p>This pulls in <code>msflib-tenancy</code> (jobs carry a <code>tenant_id</code> foreign key), <code>celery</code> and <code>redis</code>. There are no extras.</p>
 <p><code>msflib/ingestion/__init__.py</code> lazily exports <code>IngestionSettings</code>, the three actions, <code>IngestionDispatchService</code>, <code>PipelineKindRegistry</code>, <code>default_pipeline_registry</code>, <code>build_celery_app</code> and <code>build_dispatch_task</code>, so <code>from msflib.ingestion import build_dispatch_task</code> works. Everything else is imported from its submodule, as in the examples below.</p>
@@ -4050,8 +4056,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ingestion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">IngestionSettings</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">AppSettings</span><span class="p">(</span><span class="n">IngestionSettings</span><span class="p">,</span> <span class="n">SettingsBase</span><span class="p">):</span>
-    <span class="o">...</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AppSettings</span><span class="p">(</span><span class="n">IngestionSettings</span><span class="p">,</span> <span class="n">SettingsBase</span><span class="p">):</span> <span class="o">...</span>
 </code></pre></div>
 <p>Producer side:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ingestion.celery</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_dispatch_task</span>
@@ -4075,6 +4080,7 @@
 <span class="p">)</span>
 </code></pre></div>
 <p>Worker side:</p>
+<!-- doc-code: no-format -->
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ingestion.celery</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_celery_app</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_dimensions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span>
@@ -4294,7 +4300,7 @@
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">bind_app_emitter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ingestion.services.sync</span><span class="w"> </span><span class="kn">import</span> <span class="n">sync_model_to_queue</span>
 
-<span class="n">app_emitter</span> <span class="o">=</span> <span class="n">bind_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>   <span class="c1"># at app creation</span>
+<span class="n">app_emitter</span> <span class="o">=</span> <span class="n">bind_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>  <span class="c1"># at app creation</span>
 
 <span class="n">sync_model_to_queue</span><span class="p">(</span>
     <span class="n">Note</span><span class="p">,</span> <span class="n">queue</span><span class="p">,</span> <span class="n">subject_type</span><span class="o">=</span><span class="s2">"note"</span><span class="p">,</span> <span class="n">snapshot</span><span class="o">=</span><span class="n">note_snapshot</span><span class="p">,</span> <span class="n">emitter</span><span class="o">=</span><span class="n">app_emitter</span>

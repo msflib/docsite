@@ -4353,8 +4353,10 @@
 <p>The core does not mount any routes of its own and does not create your <code>FastAPI</code> app, engine or session. You assemble those in the host app; the core gives you the parts.</p>
 <p>For a hands-on walk through the core, follow the <a href="../../quick-start/basics/">Quick Start</a>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
-<span class="n">msflib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span><span class="p">,</span><span class="w"> </span><span class="n">subdirectory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core"</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
+<span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
+<span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
 </code></pre></div>
 <table>
 <thead>
@@ -4731,6 +4733,7 @@ AUTH__ENABLE_GOOGLE_OAUTH=true
 <p><strong><code>commit_and_refresh(session, *rows)</code></strong> commits the session and reloads the given rows so the caller can safely return them (SQLAlchemy expires all attributes on commit). Pass every row you intend to return; rows are reloaded in chunks of up to 500 per model type to keep large batches cheap. Every row must already be persistent in the session — a transient, detached or foreign-session row raises <code>ValueError</code>. Do not pass a row the unit of work deleted.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.db.transactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">commit_and_refresh</span>
 
+
 <span class="k">def</span><span class="w"> </span><span class="nf">create_note</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
     <span class="n">note</span> <span class="o">=</span> <span class="n">note_action</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">commit</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">commit_and_refresh</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">note</span><span class="p">)</span>
@@ -4739,9 +4742,11 @@ AUTH__ENABLE_GOOGLE_OAUTH=true
 <p><strong><code>run_after_commit(session, callback)</code></strong> queues <code>callback(session)</code> to run after the outermost transaction commits. The callback is dropped if the transaction (or the savepoint it was queued in) rolls back, and it fires only on the real commit — not on a savepoint release. Use <code>open_after_commit_session(committed_session)</code> as a context manager inside the callback to open a fresh session for any SQL the callback needs to run.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.db.transactions</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_after_commit_session</span><span class="p">,</span> <span class="n">run_after_commit</span>
 
+
 <span class="k">def</span><span class="w"> </span><span class="nf">on_commit</span><span class="p">(</span><span class="n">committed</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">open_after_commit_session</span><span class="p">(</span><span class="n">committed</span><span class="p">)</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
         <span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">AuditLog</span><span class="p">(</span><span class="o">...</span><span class="p">))</span>
+
 
 <span class="n">run_after_commit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">on_commit</span><span class="p">)</span>
 </code></pre></div>

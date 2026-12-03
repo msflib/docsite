@@ -4156,7 +4156,8 @@
 
 <span class="nd">@app_emitter</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="n">EventName</span><span class="o">.</span><span class="n">ACCOUNT_LOGGED_IN</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">on_login</span><span class="p">(</span><span class="n">account</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
-    <span class="o">...</span>  <span class="c1"># options["session"] is the request's database session</span>
+    <span class="c1"># options["session"] is the request's database session</span>
+    <span class="o">...</span>
 </code></pre></div>
 <p>There is no refresh token. When a token expires, the client logs in again.</p>
 <h2 id="3-protect-routes">3. Protect routes<a class="headerlink" href="#3-protect-routes" title="Permanent link">&para;</a></h2>
@@ -4296,7 +4297,9 @@
 <span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
     <span class="n">auth_router</span><span class="p">(</span>
         <span class="c1"># the other arguments, as in the full example above</span>
-        <span class="n">send_reset_pwd_email_override</span><span class="o">=</span><span class="k">lambda</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="n">outbox</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">kw</span><span class="p">[</span><span class="s2">"token"</span><span class="p">],</span> <span class="n">kw</span><span class="p">[</span><span class="s2">"code"</span><span class="p">])),</span>
+        <span class="n">send_reset_pwd_email_override</span><span class="o">=</span><span class="k">lambda</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="n">outbox</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">kw</span><span class="p">[</span><span class="s2">"token"</span><span class="p">],</span> <span class="n">kw</span><span class="p">[</span><span class="s2">"code"</span><span class="p">])</span>
+        <span class="p">),</span>
     <span class="p">),</span>
     <span class="n">prefix</span><span class="o">=</span><span class="s2">"/api/v1"</span><span class="p">,</span>
 <span class="p">)</span>
