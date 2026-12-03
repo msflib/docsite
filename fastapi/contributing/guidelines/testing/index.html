@@ -4018,9 +4018,9 @@ pytest processes. Keep the complete failure output when reporting.</p>
 <h3 id="tst-3-exercise-actions-and-services-with-realistic-data">TST-3 · Exercise actions and services with realistic data<a class="headerlink" href="#tst-3-exercise-actions-and-services-with-realistic-data" title="Permanent link">&para;</a></h3>
 <p>Fixtures provide action instances, service instances and <code>ScopeEnvelope</code>s, and
 persist real rows through actions. Avoid hardcoded ids and mock-style setup.
-For tables with server-derived fields, prefer
-<code>action.create(session, data=action.random(), update={...})</code> over
-<code>create_random(**overrides)</code>, which can't set fields outside the schema.</p>
+For tables with server-derived fields, <code>create_random(session, **overrides)</code>
+sets an override that names a model column the schema does not hold through
+<code>update=</code>, as <code>action.create(session, data=action.random(), update={...})</code> does.</p>
 <h3 id="tst-4-unit-tests-never-call-live-services">TST-4 · Unit tests never call live services<a class="headerlink" href="#tst-4-unit-tests-never-call-live-services" title="Permanent link">&para;</a></h3>
 <p>Stub LLM resolution, external APIs and brokers. A test that passes only when a
 live provider is reachable is a bug in the test. Tests that need live

@@ -4079,7 +4079,7 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Keep <code>commit</code> in overrides</p>
-<p><code>ModelAction.create_random</code> (used by tests and seeders) checks whether your <code>create</code> and <code>create_multi</code> accept <code>commit</code>. An override without it still works but emits a <code>DeprecationWarning</code>, and support for such overrides is slated for removal.</p>
+<p><code>ModelAction.create_random</code> (used by tests and seeders) checks whether your <code>create</code> and <code>create_multi</code> accept <code>commit</code>. An override without it still works but emits a <code>DeprecationWarning</code>, and support for such overrides is slated for removal. The same holds for <code>update</code>: an override that does not accept it is not given the columns <code>create_random</code> would set through it, and a <code>DeprecationWarning</code> names the columns left unset.</p>
 </div>
 <p>To use a <code>decorator</code> of your own while the subclass also needs one, wrap it. For example, fill a slug and then call the caller's decorator:</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">update</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">decorator</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
@@ -4224,10 +4224,7 @@
 </code></pre></div>
 <p>(The account table must exist for the foreign key to be valid on databases that enforce it; SQLite does not by default.)</p>
 <p><code>action.create_random(session, **overrides)</code> builds a create schema from its required fields (values in <code>overrides</code> replace the generated ones) and saves it, which is convenient for fixtures.</p>
-<div class="admonition warning">
-<p class="admonition-title">Known issue (<a href="https://github.com/msflib/fastapi/issues/276">#276</a>)</p>
-<p><code>create_random</code> only fills what the create schema holds, so it cannot satisfy a required column that is set through <code>update</code>, such as <code>account_id</code> on the notes table.</p>
-</div>
+<p>An override that names a model column the create schema does not hold, such as <code>account_id</code> on the notes table, is passed to <code>create</code> through <code>update</code>: <code>note_action.create_random(session, account_id=account.id)</code>.</p>
 
 
 

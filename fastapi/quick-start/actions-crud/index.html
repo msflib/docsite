@@ -4062,11 +4062,7 @@
 <div class="highlight"><pre><span></span><code><span class="n">data</span> <span class="o">=</span> <span class="n">task_action</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
 <span class="n">task</span> <span class="o">=</span> <span class="n">task_action</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"owner"</span><span class="p">:</span> <span class="s2">"ann"</span><span class="p">})</span>
 </code></pre></div>
-<p><code>create_random(session, count=2)</code> creates rows in one call.</p>
-<div class="admonition warning">
-<p class="admonition-title">Known issue (<a href="https://github.com/msflib/fastapi/issues/276">#276</a>)</p>
-<p><code>create_random</code> has no way to pass <code>update</code>, so it only suits models whose columns are all in the create schema. Calling it for <code>Task</code> fails with an <code>IntegrityError</code> on the missing <code>owner</code>. Build the schema with <code>random()</code> and call <code>create</code> yourself, as above.</p>
-</div>
+<p><code>create_random(session, count=2, owner="ann")</code> creates rows in one call. An override that names a model column the create schema does not hold, like <code>owner</code> here, is passed through <code>update</code>. Without it the call fails with an <code>IntegrityError</code> on the missing <code>owner</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong><code>TypeError: ModelAction must be instantiated with concrete generic types.</code></strong> Subclass <code>ModelAction[Model, Create, Update]</code> or index it when you instantiate.</p>
 <p><strong><code>IntegrityError: NOT NULL constraint failed: task.owner</code>.</strong> A column that is not in the create schema was not supplied through <code>update={...}</code>.</p>
