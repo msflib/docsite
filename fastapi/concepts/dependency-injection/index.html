@@ -3936,8 +3936,8 @@
 <tr>
 <td><code>get_scope_dependencies</code></td>
 <td><code>msflib.scope</code></td>
-<td>the <code>get_current_*</code> callables above, <code>get_current_tenant</code> required</td>
-<td><code>get_base_envelope</code></td>
+<td>the <code>get_current_*</code> callables above, <code>get_current_tenant</code> required; optional <code>get_current_account_or_none</code></td>
+<td><code>get_base_envelope</code>; <code>get_visitor_envelope</code> with <code>get_current_account_or_none</code></td>
 </tr>
 <tr>
 <td><code>get_provider_dependencies</code></td>
@@ -3956,12 +3956,15 @@
     <span class="n">ScopeEnvelope</span><span class="p">,</span>
     <span class="n">get_scope_dependencies</span><span class="p">,</span>
     <span class="n">no_workspace</span><span class="p">,</span>
+    <span class="n">register_dimensions</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
 
 <span class="c1"># Account, get_session, get_keystore and settings are your app's own objects.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_account_dependencies</span>
 
+<span class="c1"># Registers the tenant and workspace membership checks; before the dependencies.</span>
+<span class="n">register_dimensions</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
 <span class="n">tenant_deps</span> <span class="o">=</span> <span class="n">get_tenant_dependencies</span><span class="p">(</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">)</span>
 <span class="p">)</span>

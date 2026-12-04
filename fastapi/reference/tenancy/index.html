@@ -2911,6 +2911,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#msflib.tenancy.scope_profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scope_profiles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scope_profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.tenancy.scope_profiles.register_membership_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_membership_checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4102,6 +4130,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#msflib.tenancy.scope_profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scope_profiles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="scope_profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.tenancy.scope_profiles.register_membership_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_membership_checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4413,9 +4469,9 @@ the configured default tenant slug.</p>
             <td>
               <div class="doc-md-description">
                 <p>the resolved <code>Tenant</code> row or raises <code>HTTPException</code> (500) if the
-default tenant hasn't been seeded yet, and <code>is_tenant_member</code>, the
-membership check bound to the same <code>tenancy_settings</code> so the two always
-agree on which tenant is the default.</p>
+default tenant hasn't been seeded yet. The tenant membership check is
+registered at startup by <code>msflib.tenancy.scope_profiles.register_membership_checks</code>,
+bound to the same <code>TENANCY</code> settings.</p>
               </div>
             </td>
           </tr>
@@ -4476,7 +4532,7 @@ and to no other.</p>
 
 
 <h3 id="msflib.tenancy.membership.is_tenant_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_tenant_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="p">:</span> <span class="n">TenancySettings</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">is_tenant_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="p">:</span> <span class="n">TenancySettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.tenancy.membership.is_tenant_member" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -4484,7 +4540,8 @@ and to no other.</p>
     <div class="doc doc-contents ">
 
         <p>Whether <code>container_id</code> is the default tenant, which every account belongs to.</p>
-<p><code>tenancy_settings</code> is the app's <code>TENANCY</code> scope, which holds the default slug.</p>
+<p><code>tenancy_settings</code> is the app's <code>TENANCY</code> scope; falls back to the default
+settings when omitted so the function satisfies <code>MembershipCheck</code>.</p>
 
 
     </div>
@@ -4690,6 +4747,67 @@ invalid or untrusted scope value into access to the default tenant.</p>
 <p>Intended for test isolation between suites that each build their own
 engine/session and would otherwise see a stale id cached by an earlier
 test's default tenant.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="msflib.tenancy.scope_profiles" class="doc doc-heading">
+            <code>msflib.tenancy.scope_profiles</code>
+
+
+<a href="#msflib.tenancy.scope_profiles" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Tenancy's scope wiring, loaded at startup by <code>msflib.scope.register_dimensions</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.tenancy.scope_profiles.register_membership_checks" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_membership_checks</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#msflib.tenancy.scope_profiles.register_membership_checks" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register the tenant check for <code>tenant_id</code>, bound to the app's <code>TENANCY</code> settings.</p>
+<p>A check the host registered first is kept.</p>
 
 
     </div>

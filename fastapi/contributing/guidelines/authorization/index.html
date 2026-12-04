@@ -4254,8 +4254,9 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <li><strong>A filter never decides access.</strong> An action filters on the scope it is given
   and checks no grant (SVC-2); an empty result is not a denial.</li>
 <li><strong>A third party's grant is stage 3 in a service.</strong> When a request names another
-  account (a share target, a new group member), the service checks it with an
-  injected <code>MembershipCheck</code> and raises a domain error that the router answers
+  account (a share target, a new group member), the service checks it with
+  <code>MEMBERSHIP_REGISTRY.is_member</code>, the check the caller's <code>MembershipConstraint</code>
+  uses, and raises a domain error that the router answers
   with 404 (ERR-1).</li>
 <li><strong>Background work skips stages 1 to 3.</strong> A job or event handler has no request:
   the request that queued it was allowed, and the job filters by the placement

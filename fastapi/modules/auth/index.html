@@ -4359,12 +4359,13 @@
 <p>Build the dependency namespaces once at startup, then mount the router.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_account_dependencies</span><span class="p">,</span> <span class="n">get_user_dependencies</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">,</span> <span class="n">no_workspace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">,</span> <span class="n">no_workspace</span><span class="p">,</span> <span class="n">register_dimensions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.resolvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathParameterResolver</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.router</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span> <span class="k">as</span> <span class="n">auth_router</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_workspace_member</span>
 
+<span class="c1"># Registers the tenant and workspace membership checks; before the dependencies.</span>
+<span class="n">register_dimensions</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
 <span class="n">tenant_deps</span> <span class="o">=</span> <span class="n">get_tenant_dependencies</span><span class="p">(</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">)</span>
 <span class="p">)</span>
@@ -4384,7 +4385,6 @@
     <span class="n">WorkspaceModel</span><span class="o">=</span><span class="n">Workspace</span><span class="p">,</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
     <span class="n">account_dependencies</span><span class="o">=</span><span class="n">account_deps</span><span class="p">,</span>
-    <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="n">workspace_resolver</span><span class="o">=</span><span class="n">PathParameterResolver</span><span class="p">(),</span>
 <span class="p">)</span>
 <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">user_deps</span><span class="o">.</span><span class="n">role_lookup</span><span class="p">)</span>
@@ -4664,19 +4664,18 @@
 <tr>
 <td>any other account role</td>
 <td><code>tenant:&lt;role&gt;</code></td>
-<td><code>is_tenant_member</code> accepts the account at the request's tenant, or no check is given</td>
+<td>the registered <code>tenant_id</code> check accepts the account at the request's tenant</td>
 </tr>
 <tr>
 <td>workspace user type</td>
 <td><code>workspace:&lt;type&gt;</code></td>
-<td>the request has a workspace, the account has a <code>UserModel</code> row in it, and <code>is_workspace_member</code> accepts it, or no check is given</td>
+<td>the request has a workspace, the account has a <code>UserModel</code> row in it, and the registered <code>workspace_id</code> check accepts it</td>
 </tr>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.roles</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_role_lookup</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ROLE_LOOKUP_REGISTRY</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_workspace_member</span>
 
 <span class="n">tenant_deps</span> <span class="o">=</span> <span class="n">get_tenant_dependencies</span><span class="p">(</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">)</span>
@@ -4686,14 +4685,11 @@
     <span class="n">build_role_lookup</span><span class="p">(</span>
         <span class="n">AccountModel</span><span class="o">=</span><span class="n">Account</span><span class="p">,</span>
         <span class="n">UserModel</span><span class="o">=</span><span class="n">User</span><span class="p">,</span>
-        <span class="n">is_tenant_member</span><span class="o">=</span><span class="n">tenant_deps</span><span class="o">.</span><span class="n">is_tenant_member</span><span class="p">,</span>
-        <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="p">)</span>
 <span class="p">)</span>
 <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
 </code></pre></div>
-<p>Use the <code>is_tenant_member</code> from <code>get_tenant_dependencies</code>: it is bound to the tenancy settings. The bare <code>msflib.tenancy.is_tenant_member</code> also needs <code>tenancy_settings</code> and raises <code>TypeError</code> without it.</p>
-<p>The account has no tenant of its own, so pass <code>is_tenant_member</code> in a multi-tenant app; without it an account-level <code>admin</code> is an admin in every tenant.</p>
+<p>Both membership checks are the ones registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code>: tenancy registers <code>tenant_id</code> and workspaces <code>workspace_id</code> when <code>register_dimensions(settings)</code> runs at startup, the tenant check bound to the application's <code>TENANCY</code> settings. The account has no tenant of its own, so an account-level <code>admin</code> counts only where the tenant check accepts it. A role whose check is not registered does not count, and the lookup logs an error.</p>
 <p>For roles that admins create and assign at runtime, tiers and permissions, use the guards in <a href="../authz/#two-ways-to-guard-a-route">authz</a>; <code>msflib-auth</code> does not depend on it.</p>
 <h3 id="workspace-resolution">Workspace resolution<a class="headerlink" href="#workspace-resolution" title="Permanent link">&para;</a></h3>
 <p><code>get_user_dependencies(...)</code> turns a request into a workspace and a membership. The strategy for finding the workspace is a <code>WorkspaceResolver</code>, chosen once at startup.</p>
@@ -4746,7 +4742,7 @@
 </tr>
 <tr>
 <td><code>get_current_user</code></td>
-<td>Finds the <code>UserModel</code> row with <code>account_id == account.id</code> and <code>workspace_id == workspace.id</code>. A missing row is a 403: authenticated, but not a member of this workspace. The <code>is_workspace_member</code> you pass to <code>get_user_dependencies</code> must also accept the account (<code>msflib.workspaces.is_workspace_member</code> rejects banned and kicked members, <code>allow_any_member</code> accepts every row), otherwise the answer is <code>403 Not a member of this workspace.</code> <code>WorkspaceRoleCheck</code> goes through it too. When <code>UserModel</code> is your own membership model, bind the check to it with <code>functools.partial(is_workspace_member, user_action=UserAction[YourUser, ...]())</code>; the unbound check reads the built-in <code>User</code> table and would answer 403 for your rows.</td>
+<td>Finds the <code>UserModel</code> row with <code>account_id == account.id</code> and <code>workspace_id == workspace.id</code>. A missing row is a 403: authenticated, but not a member of this workspace. The check registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> for <code>workspace_id</code> must also accept the account (the workspaces module registers <code>is_workspace_member</code> at startup, which rejects banned and kicked members; <code>allow_any_member</code> accepts every row), otherwise the answer is <code>403 Not a member of this workspace.</code> <code>WorkspaceRoleCheck</code> goes through it too. When <code>UserModel</code> is your own membership model, register a check bound to it before <code>register_dimensions(settings)</code>, such as <code>functools.partial(is_workspace_member, user_action=UserAction[YourUser, ...]())</code>; the default check reads the built-in <code>User</code> table and would answer 403 for your rows.</td>
 </tr>
 <tr>
 <td><code>WorkspaceRoleCheck(roles)</code></td>
@@ -4867,6 +4863,7 @@
     <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">,</span>
     <span class="n">get_member_account_dependency</span><span class="p">,</span>
     <span class="n">no_workspace</span><span class="p">,</span>
+    <span class="n">register_dimensions</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_workspace_member</span>
@@ -4875,6 +4872,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.models.workspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">Workspace</span>
 
 <span class="c1"># get_session, get_keystore, settings and SECRET_KEY come from your app; see "Wiring".</span>
+<span class="c1"># Registers the tenant and workspace membership checks; before the dependencies.</span>
+<span class="n">register_dimensions</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
 <span class="n">tenant_deps</span> <span class="o">=</span> <span class="n">get_tenant_dependencies</span><span class="p">(</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span> <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">)</span>
 <span class="p">)</span>
@@ -4892,7 +4891,6 @@
     <span class="n">WorkspaceModel</span><span class="o">=</span><span class="n">Workspace</span><span class="p">,</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
     <span class="n">account_dependencies</span><span class="o">=</span><span class="n">account_deps</span><span class="p">,</span>
-    <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="n">workspace_resolver</span><span class="o">=</span><span class="n">PathParameterResolver</span><span class="p">(),</span>
 <span class="p">)</span>
 <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">user_deps</span><span class="o">.</span><span class="n">role_lookup</span><span class="p">)</span>
@@ -4942,14 +4940,12 @@
 </code></pre></div>
 <h3 id="resolve-the-workspace-from-a-header">Resolve the workspace from a header<a class="headerlink" href="#resolve-the-workspace-from-a-header" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.resolvers</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpHeaderResolver</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_workspace_member</span>
 
 <span class="n">user_deps</span> <span class="o">=</span> <span class="n">get_user_dependencies</span><span class="p">(</span>
     <span class="n">UserModel</span><span class="o">=</span><span class="n">User</span><span class="p">,</span>
     <span class="n">WorkspaceModel</span><span class="o">=</span><span class="n">Workspace</span><span class="p">,</span>
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
     <span class="n">account_dependencies</span><span class="o">=</span><span class="n">account_deps</span><span class="p">,</span>
-    <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="n">workspace_resolver</span><span class="o">=</span><span class="n">HttpHeaderResolver</span><span class="p">(</span><span class="s2">"X-Workspace"</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>

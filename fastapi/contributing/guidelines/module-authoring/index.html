@@ -4073,10 +4073,14 @@ usage snippets, boundaries, status) and its page under <code>docs/modules/</code
 <h3 id="mod-9-the-module-that-owns-a-membership-model-exports-its-check">MOD-9 · The module that owns a membership model exports its check<a class="headerlink" href="#mod-9-the-module-that-owns-a-membership-model-exports-its-check" title="Permanent link">&para;</a></h3>
 <p><code>msflib.workspaces</code> exports <code>is_workspace_member</code> and <code>msflib.tenancy</code> exports
 <code>is_tenant_member</code>, each a <code>MembershipCheck</code> (<code>(session, *, account_id, container_id)
--&gt; bool</code>) in <code>membership.py</code>. Other modules never query another module's
-membership tables; their routers and guards take the check as a parameter
-(API-7). A new module that introduces a membership model adds its own check in
-the same way, and its lookups go through its actions.</p>
+-&gt; bool</code>) in <code>membership.py</code>, and registers it for its dimension in
+<code>MEMBERSHIP_REGISTRY</code> from <code>register_membership_checks(settings)</code> in its <code>scope_profiles.py</code>,
+unless one is registered already (SCP-7). Importing the file registers nothing, so a
+check that needs the application's settings binds them there. Other modules never query another module's membership tables and never take
+a check as a parameter: a profile lists <code>MembershipConstraint(dimension)</code> for the
+caller, and a service calls <code>MEMBERSHIP_REGISTRY.is_member</code> for an account the
+request names. A new module that introduces a membership model adds and registers its
+own check in the same way, and its lookups go through its actions.</p>
 <h3 id="mod-10-batch-endpoints-use-msflibbatch">MOD-10 · Batch endpoints use <code>msflib.batch</code><a class="headerlink" href="#mod-10-batch-endpoints-use-msflibbatch" title="Permanent link">&para;</a></h3>
 <p>A <code>POST /batch</code> route declares one <code>BatchOp</code> subclass per operation, with <code>op</code> a <code>Literal</code>
 and the operation's required fields, and discriminates the union on <code>op</code> so a malformed
@@ -4089,8 +4093,8 @@ its own status code. Cap the batch size with a setting.</p>
 <h3 id="mod-11-share-resources-through-msflibauthzsharing">MOD-11 · Share resources through <code>msflib.authz.sharing</code><a class="headerlink" href="#mod-11-share-resources-through-msflibauthzsharing" title="Permanent link">&para;</a></h3>
 <p>A module whose rows can be shared declares <code>msflib-authz</code> as a dependency (ARC-2) and
 builds a <code>ResourceSharing</code> for its resource type from <code>msflib.authz.sharing</code>, passing its
-ancestor lookup, an account-exists check and the host's <code>is_tenant_member</code> and
-<code>is_workspace_member</code>. The rows carry a required <code>tenant_id</code>, a nullable <code>workspace_id</code>
+ancestor lookup and an account-exists check; a share target is checked with the
+membership checks registered in <code>MEMBERSHIP_REGISTRY</code> (MOD-9). The rows carry a required <code>tenant_id</code>, a nullable <code>workspace_id</code>
 and an owning <code>account_id</code>, all stamped from the request (SCP-3); grants never cross
 tenants, and a row outside any workspace shares within its tenant. Use the sharing object
 for access checks, shares, readable children, "shared with me" and grant cleanup, and

@@ -4054,7 +4054,9 @@ add the test when they next change their router. Reference:
 <code>conftest.py</code>, so the wiring (session override, account, tenant, router
 factory) is written once. A test does not create its own <code>FastAPI()</code> and
 <code>TestClient</code> unless it needs an app the shared one cannot be: a different
-membership check, workspace resolver or router argument. Even then, ask the
+workspace resolver or router argument. A different membership check is registered,
+not passed: a <code>register_membership</code> fixture built on
+<code>msflib.tests.scope.scopes.restoring_memberships</code> restores it after the test. Even then, ask the
 module <code>conftest.py</code> for it: expose a factory fixture (<code>make_app(**overrides)</code>)
 that takes only what differs, and let <code>app</code> call it with the defaults.
 Reference: <code>drivelink/tests/conftest.py</code> (<code>make_app</code>, <code>app</code>,

@@ -4189,14 +4189,15 @@ but they must pass an access check for the current principal before they are
 used (as conversation's <code>ai_bridge</code> access dependency does). A model or tool
 output never supplies either kind.</p>
 <p>Resolvers decide which tenant or workspace a request runs in; they do not check
-membership. A router or guard that needs it takes <code>MembershipCheck</code> callbacks
-(<code>msflib.scope</code>), <code>is_tenant_member</code> and <code>is_workspace_member</code>, supplied by the
-owning module (<code>msflib.tenancy</code>, <code>msflib.workspaces</code>) and passed in by the host.
-It uses them for the caller (403) and for any account the request names (404).
-Don't fall back to a default tenant or to "any account" when a check is missing;
-a host that wants that passes <code>allow_any_member</code>. The same checks back
-<code>MembershipConstraint</code> and gate the tenant and workspace roles a role lookup
-returns (SCP-6). Never infer membership from the account's
+membership. Membership has one source: the check registered for the container's
+dimension in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> (SCP-7). <code>MembershipConstraint</code>
+checks the caller with it (403), and <code>MEMBERSHIP_REGISTRY.is_member</code> checks an
+account the request names (404). No router, guard, service or role lookup takes a
+<code>MembershipCheck</code> as a parameter, so two checks in one request cannot disagree.
+Don't fall back to a default tenant or to "any account" when a check is missing: a
+route that needs it refuses to build, and <code>is_member</code> raises <code>LookupError</code>. A host
+that wants every account to count registers <code>allow_any_member</code> with <code>replace=True</code>.
+The same checks gate the tenant and workspace roles a role lookup returns (SCP-6). Never infer membership from the account's
 <code>current_workspace_id</code>; it is a preference, not a grant. Parameter names and
 order: API-7. Where membership is defined and enforced is moving to SCP-7.</p>
 <h3 id="scp-4-compile-scope-once-through-the-modules-profile">SCP-4 · Compile scope once, through the module's profile<a class="headerlink" href="#scp-4-compile-scope-once-through-the-modules-profile" title="Permanent link">&para;</a></h3>
@@ -4311,8 +4312,8 @@ existing filters were written before this rule and differ from one another: know
 <tr>
 <td><code>*Placement</code></td>
 <td>a resource</td>
-<td>Where the resource lives. Set on write; changed only by promotion or a move.</td>
-<td><code>TenantPlacement</code>, <code>FacetPlacement</code>, <code>DocumentPlacement</code></td>
+<td>Where the resource lives. Set on write; changed only by promotion or a move. <code>AccountPlacement</code> adds the account whose own space the resource lives in, its owner.</td>
+<td><code>TenantPlacement</code>, <code>AccountPlacement</code>, <code>FacetPlacement</code>, <code>DocumentPlacement</code></td>
 </tr>
 <tr>
 <td><code>*Reach</code></td>
@@ -4612,22 +4613,23 @@ reads the scope, and the scope's account is never read as the caller.
   <code>RolePermissionResolver</code>, <code>RoleCheck</code> and <code>WorkspaceRoleCheck</code>, and a module
   that evaluates a profile per request itself (ai_api's scope dependencies) raise
   <code>ValueError</code> when their route is declared. A lookup cleared after startup
-  denies every role check, logged. Pass
-  <code>is_tenant_member</code> to auth's lookup in a multi-tenant app, because an account
-  has no tenant of its own.</li>
+  denies every role check, logged. Auth's lookup counts a tenant role only where
+  the registered <code>tenant_id</code> check accepts the account, because an account has no
+  tenant of its own.</li>
 </ul>
 <h3 id="scp-7-membership-is-a-scope-constraint">SCP-7 · Membership is a scope constraint<a class="headerlink" href="#scp-7-membership-is-a-scope-constraint" title="Permanent link">&para;</a></h3>
 <div class="admonition note">
 <p class="admonition-title">Target design (msflib/fastapi#393, section 10)</p>
 <p>This rule describes where membership checks are going. In code: the
-membership registry (<code>msflib.scope.MEMBERSHIP_REGISTRY</code>),
-<code>MembershipConstraint(dimension)</code> and the per-operation envelope dependency
-(<code>msflib.guard.build_operation_envelope_factory</code>). Not yet: the owning modules
-registering their checks, and routers on the envelope dependency. Today routers
-take <code>MembershipCheck</code> callbacks (SCP-3, API-7) and the deprecated
-<code>get_member_account_dependency</code> checks workspace membership; it and the
-hand-written copies in modules are removed, with no shim, when the routers move.
-Write new code to this shape where it can, and remove this note then.</p>
+membership registry (<code>msflib.scope.MEMBERSHIP_REGISTRY</code>), the checks tenancy
+and workspaces register in it, <code>MembershipConstraint(dimension)</code> and the
+per-operation envelope dependency
+(<code>msflib.guard.build_operation_envelope_factory</code>); authz, workspaces, drivelink
+and auth read membership only from the registry. Not yet: the other routers
+take an <code>is_workspace_member</code> callback for the deprecated
+<code>get_member_account_dependency</code>. It and those parameters are removed, with no
+shim, when the routers move. Write new code to this shape, and remove this
+note then.</p>
 </div>
 <p>A membership is a grant whose reach is a whole container: a tenant, a
 workspace, a conversation, a project, a department. It is checked at the grant
@@ -4638,7 +4640,10 @@ membership is defined and enforced the same way.</p>
 <li><strong>Defined by the owning module.</strong> The module that owns the container owns its
   dimension (<code>DimensionRegistry</code>), its membership rows and the query for them
   (its action), and its <code>MembershipCheck</code>, which it registers for its dimension
-  at import time, the way documents registers its source adapters. Core holds
+  in <code>register_membership_checks(settings)</code> in its <code>scope_profiles.py</code>;
+  <code>register_dimensions(settings)</code> calls it at startup with the application's
+  settings. Importing the package or the file registers nothing (MOD-2), and no
+  dependency factory registers a check. Core holds
   only the protocol and the registry (ARC-1). A check is a fact about the
   container, so its owner registers it; where roles come from is the host's
   choice, so the host registers the site's one <code>RoleLookup</code> at startup (SCP-6).</li>
@@ -4686,7 +4691,10 @@ membership is defined and enforced the same way.</p>
   <code>permits(envelope, session=...)</code>. The envelope dependency takes <code>get_session</code>
   once (API-7); no layer threads a check or a session further. A role lookup
   that counts a role only for members reads the check from the registry rather
-  than taking it as an argument.</li>
+  than taking it as an argument, and a service that checks an account the
+  request names calls <code>MEMBERSHIP_REGISTRY.is_member(...)</code>. Nothing takes a
+  <code>MembershipCheck</code> as a parameter: one registered check per dimension is the
+  only source.</li>
 <li><strong>Background work runs no membership check.</strong> A job, a worker or an eventbus
   handler has no envelope (SCP-5): access was decided by the request that
   queued the work, and the job acts on a row's placement. What happens to queued
@@ -4704,8 +4712,8 @@ membership is defined and enforced the same way.</p>
 </thead>
 <tbody>
 <tr>
-<td>Module import</td>
-<td>The owning module registers its dimension's <code>MembershipCheck</code>.</td>
+<td>Startup (<code>register_dimensions</code>)</td>
+<td>The owning module's <code>scope_profiles.register_membership_checks(settings)</code> registers its dimension's <code>MembershipCheck</code>, bound to the application's settings when it needs them.</td>
 </tr>
 <tr>
 <td>Host startup</td>
@@ -4729,7 +4737,7 @@ membership is defined and enforced the same way.</p>
 </tr>
 <tr>
 <td>Service</td>
-<td>Checks the accounts a request names (a share target, a new group member) with an injected <code>MembershipCheck</code>, and raises a domain error that the router answers with 404 (ERR-1).</td>
+<td>Checks the accounts a request names (a share target, a new group member) with <code>MEMBERSHIP_REGISTRY.is_member</code>, and raises a domain error that the router answers with 404 (ERR-1).</td>
 </tr>
 <tr>
 <td>Action</td>

@@ -3945,15 +3945,14 @@ the entity's model file.</p>
 <h3 id="api-7-identity-parameters-are-required-and-ordered">API-7 · Identity parameters are required and ordered<a class="headerlink" href="#api-7-identity-parameters-are-required-and-ordered" title="Permanent link">&para;</a></h3>
 <p>A router or dependency factory that scopes data by identity takes these
 parameters, in this order and without defaults: <code>get_session</code>, <code>get_current_account</code>, <code>get_current_tenant</code>,
-<code>get_current_workspace</code>, then the membership checks it uses (SCP-3), in the same
-tenant-then-workspace order: <code>is_tenant_member</code> where the router validates the
-tenant tier (the tenant check is the default-tenant stub until #268, so most
-routers take only the workspace one today), then <code>is_workspace_member</code>. Nothing falls back to a default
-tenant, to "any account" or to "any workspace". A host states each absence as a
-choice: a site
-without tenancy passes <code>msflib.tenancy.deps.get_tenant_dependencies(...)
-.get_current_tenant</code>, one without workspaces passes <code>msflib.scope.no_workspace</code>,
-and one without membership rules passes <code>allow_any_member</code>.</p>
+<code>get_current_workspace</code>. It takes no membership check: membership comes from
+<code>MEMBERSHIP_REGISTRY</code> (SCP-3, SCP-7). Routers that still take <code>is_workspace_member</code>
+for the deprecated <code>get_member_account_dependency</code> drop it when they move to the
+envelope dependency. Nothing falls back to a default tenant, to "any account" or to
+"any workspace". A host states each absence as a choice: a site without tenancy
+passes <code>msflib.tenancy.deps.get_tenant_dependencies(...).get_current_tenant</code>, one
+without workspaces passes <code>msflib.scope.no_workspace</code>, and one without membership
+rules registers <code>allow_any_member</code> with <code>replace=True</code>.</p>
 <ul>
 <li><code>get_current_workspace</code> may resolve to <code>None</code>, the workspace-less bucket
   (SCP-2): the tenant level, inside no workspace. The workspace membership check
