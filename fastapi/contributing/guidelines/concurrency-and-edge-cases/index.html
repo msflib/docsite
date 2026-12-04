@@ -3815,6 +3815,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#edg-11-enumerate-every-outcome-when-combining-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EDG-11 · Enumerate every outcome when combining conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4281,6 +4292,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#edg-11-enumerate-every-outcome-when-combining-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EDG-11 · Enumerate every outcome when combining conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4490,6 +4512,34 @@ and tests with a handful of rows never get there.</p>
 <p><strong>Why:</strong> group-expanded role resolution built one <code>IN</code> list from every group a
 user belonged to (#307), and the bulk access lookup one from every resource id in
 a listing (#308); both were found in review, not by a test.</p>
+<h3 id="edg-11-enumerate-every-outcome-when-combining-conditions">EDG-11 · Enumerate every outcome when combining conditions<a class="headerlink" href="#edg-11-enumerate-every-outcome-when-combining-conditions" title="Permanent link">&para;</a></h3>
+<p>When two or more conditions combine, in an <code>if</code> / <code>elif</code> / <code>else</code> chain, a
+predicate joined with <code>and</code> / <code>or</code> / <code>not</code>, a <code>while</code> condition, a <code>match</code> block or
+a range built from separate constraints, work out every combination of their
+values and decide what each one does. This is analysis, not code: the branches
+need not spell out every combination, but each one must end in an outcome you
+chose. Where an outcome matters (it denies, raises, writes or ends a loop), give
+it a test, parametrized over the combinations when there are several; a
+combination the code cannot reach needs no test, only a note saying why it can't occur.</p>
+<ul>
+<li><strong>Joined predicates hide states.</strong> <code>if a and not b</code> has four input states and
+  one branch; the other three share the fallthrough. Check that each of them
+  belongs there, especially <code>None</code> and empty values, which are falsy.</li>
+<li><strong>Bounds from separate inputs can cross.</strong> When the lower bound comes from one
+  input and the upper from another, check that a value still fits (<code>low &lt;= high</code>
+  for integers, <code>low &lt; high</code> for exclusive float bounds) before using the range.
+  If none fits, raise or fall back explicitly; don't let <code>randint(5, 4)</code> raise
+  or return a value that breaks a constraint.</li>
+<li><strong>A default branch gets what the others miss.</strong> Trace what reaches the final
+  <code>elif</code> / <code>else</code>. A value one branch sets to <code>None</code> and another reads is a gap:
+  handle it or document the invariant.</li>
+<li><strong>Every loop condition must turn false.</strong> <code>while a and b</code> ends only if one of
+  them does; check that neither can stay true forever once the other stops
+  changing.</li>
+</ul>
+<p><strong>Why:</strong> <code>random_value_for_field</code> handled <code>ge</code>/<code>gt</code> and <code>le</code>/<code>lt</code> correctly on
+their own, but had no <code>low &gt; high</code> guard, so <code>ge=5, lt=5</code> raised <code>ValueError</code> at
+<code>randint</code> (#420).</p>
 
 
 
