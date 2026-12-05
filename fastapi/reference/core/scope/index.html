@@ -12562,11 +12562,15 @@ a mistyped key fails here and never reads as "not placed".</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+              Bases: <code><span title="typing.Protocol">Protocol</span>[<span title="msflib.scope.membership.ContainerId">ContainerId</span>]</code></p>
 
 
 
-        <p>Whether <code>account_id</code> belongs to the container with row id <code>container_id</code>.</p>
+        <p>Whether <code>account_id</code> belongs to the container <code>container_id</code>.</p>
+<p><code>container_id</code> is the value the scope holds for the dimension: a row id for a
+row-id dimension (<code>MembershipCheck[int]</code>), text for a text one, a public id
+(<code>MembershipCheck[str]</code>). A check for a text dimension finds its row from that
+id, and answers <code>False</code> for an id it does not know.</p>
 
 
 
@@ -12679,7 +12683,7 @@ its checks once, at startup.</p>
 
 
 <h4 id="msflib.scope.MembershipRegistry.is_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.MembershipRegistry.is_member" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -14484,9 +14488,10 @@ raises <code>ProfileValidationError</code>.</p>
 <p>The check is the one registered for <code>dimension</code> in <code>registry</code>
 (<code>MEMBERSHIP_REGISTRY</code> by default), looked up when the constraint runs, so a
 host's replacement at startup applies. It runs with the <code>session</code> for the
-envelope's principal and the container's id, read from the scope's field or, for a
-facet, from its <code>facets</code>. A scope whose <code>dimension</code> is <code>None</code>, or a facet it is
-not placed on, passes (SCP-2), once every check below holds. It fails closed: it
+envelope's principal and the container's id (a row id, or text for a text dimension),
+read from the scope's field or, for a facet, from its <code>facets</code>. A scope whose
+<code>dimension</code> is <code>None</code>, or a facet it is not placed on, passes (SCP-2), once
+every check below holds. It fails closed: it
 denies without a principal (<code>no_principal</code>), without a session (<code>no_session</code>),
 when the scope holds no such dimension (a declared field or a registered facet, not
 any attribute) or no check is registered, when the check raises, and when it answers
@@ -16552,7 +16557,7 @@ workspace-less bucket, not "any workspace".</p>
 
 
 <h3 id="msflib.scope.allow_any_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">allow_any_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">allow_any_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.allow_any_member" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -18448,11 +18453,15 @@ registers with <code>replace=True</code>.</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+              Bases: <code><span title="typing.Protocol">Protocol</span>[<span title="msflib.scope.membership.ContainerId">ContainerId</span>]</code></p>
 
 
 
-        <p>Whether <code>account_id</code> belongs to the container with row id <code>container_id</code>.</p>
+        <p>Whether <code>account_id</code> belongs to the container <code>container_id</code>.</p>
+<p><code>container_id</code> is the value the scope holds for the dimension: a row id for a
+row-id dimension (<code>MembershipCheck[int]</code>), text for a text one, a public id
+(<code>MembershipCheck[str]</code>). A check for a text dimension finds its row from that
+id, and answers <code>False</code> for an id it does not know.</p>
 
 
 
@@ -18565,7 +18574,7 @@ its checks once, at startup.</p>
 
 
 <h5 id="msflib.scope.membership.MembershipRegistry.is_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.membership.MembershipRegistry.is_member" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -18596,7 +18605,7 @@ answers anything but a <code>bool</code>.</p>
 
 
 <h4 id="msflib.scope.membership.allow_any_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">allow_any_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">allow_any_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.membership.allow_any_member" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -20678,9 +20687,10 @@ composite passes that on to the constraints it holds.</p>
 <p>The check is the one registered for <code>dimension</code> in <code>registry</code>
 (<code>MEMBERSHIP_REGISTRY</code> by default), looked up when the constraint runs, so a
 host's replacement at startup applies. It runs with the <code>session</code> for the
-envelope's principal and the container's id, read from the scope's field or, for a
-facet, from its <code>facets</code>. A scope whose <code>dimension</code> is <code>None</code>, or a facet it is
-not placed on, passes (SCP-2), once every check below holds. It fails closed: it
+envelope's principal and the container's id (a row id, or text for a text dimension),
+read from the scope's field or, for a facet, from its <code>facets</code>. A scope whose
+<code>dimension</code> is <code>None</code>, or a facet it is not placed on, passes (SCP-2), once
+every check below holds. It fails closed: it
 denies without a principal (<code>no_principal</code>), without a session (<code>no_session</code>),
 when the scope holds no such dimension (a declared field or a registered facet, not
 any attribute) or no check is registered, when the check raises, and when it answers

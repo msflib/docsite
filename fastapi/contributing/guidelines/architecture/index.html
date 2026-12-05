@@ -4654,12 +4654,16 @@ membership is defined and enforced the same way.</p>
 <li><strong>A check answers one question,</strong> and the owner decides the answer. It may be
   wider than a membership row: conversation admits a workspace member to a
   public conversation. Every caller of that dimension gets the same answer, so
-  an HTTP route and a realtime channel (ADR 0009 A8) cannot disagree. A
-  membership dimension is a row-id dimension: its spec has <code>kind=DimensionKind.row_id</code>,
-  as the built-in id dimensions do (SCP-4), and <code>MembershipConstraint</code> reads its
-  value from the scope's field or, for a facet, from <code>scope.facets</code>; a facet the
-  scope is not placed on skips the check (SCP-2). The check keeps the
-  <code>MembershipCheck</code> signature, <code>(session, *, account_id, container_id) -&gt; bool</code>.
+  an HTTP route and a realtime channel (ADR 0009 A8) cannot disagree.
+  <code>MembershipConstraint</code> reads the dimension's value from the scope's field or,
+  for a facet, from <code>scope.facets</code>; a facet the scope is not placed on skips the
+  check (SCP-2). The check keeps the <code>MembershipCheck</code> signature,
+  <code>(session, *, account_id, container_id) -&gt; bool</code>, and <code>container_id</code> is that
+  value as the dimension's spec defines it (SCP-4): a row id for a row-id
+  dimension such as <code>tenant_id</code> or <code>workspace_id</code>, text for a text dimension
+  such as <code>conversation_id</code>, which holds the conversation's public id. A check
+  for a text dimension finds its row from that id itself, and answers <code>False</code>
+  for an id it does not know; the scope never holds the row id in its place.
   A route that needs the membership row (for a role) loads it in its context
   dependency. Returning the row from the check later would break every custom
   check; a separate, optional lookup registered beside it would not.</li>
