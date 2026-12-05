@@ -4087,8 +4087,6 @@
         <span class="n">get_session</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
         <span class="n">get_current_account</span><span class="o">=</span><span class="n">get_current_account</span><span class="p">,</span>
         <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">get_current_workspace</span><span class="p">,</span>  <span class="c1"># may resolve to None</span>
-        <span class="c1"># from msflib.workspaces, or allow_any_member</span>
-        <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
         <span class="n">get_current_tenant</span><span class="o">=</span><span class="n">get_current_tenant</span><span class="p">,</span>
         <span class="n">prefix</span><span class="o">=</span><span class="s2">"/ai"</span><span class="p">,</span>
     <span class="p">),</span>
@@ -4135,7 +4133,7 @@
 </tbody>
 </table>
 <p><code>router()</code> composes two factories, <code>create_llm_router</code> (search, ask, status, protocols) and <code>create_agent_router</code> (the <code>/agent</code> routes), both importable from <code>msflib.ai_api.router</code> if you want only one. The prefixes <code>llm_prefix</code> (default empty) and <code>agent_prefix</code> (default <code>/agent</code>) place them under the main prefix.</p>
-<p><code>get_current_tenant</code> is required, because ai-api stores data under the tenant and never invents one. A site without tenancy passes the one from <code>get_tenant_dependencies</code>, which looks up the default tenant with the slug from your settings (<code>TENANCY.DEFAULT_TENANT_SLUG</code>); it must already be seeded, otherwise requests fail with 500. <code>get_current_workspace</code> is required too. It may resolve to <code>None</code>, which is the workspace-less scope (<code>workspace_id=None</code>, not "any workspace"); a site without workspaces passes <code>msflib.scope.no_workspace</code>. <code>is_workspace_member</code> is required too (<code>msflib.workspaces.is_workspace_member</code>, or <code>allow_any_member</code> for a host without membership rules). A request in a workspace the account is not an active member of answers 403; a workspace-less request skips the check. The factory function <code>get_ai_api_scope_dependencies(get_session=..., get_current_account=..., get_current_tenant=..., get_current_workspace=...)</code> takes the session dependency and the same identity callables. It does not check membership: guard routes built on it with <code>msflib.scope.get_member_account_dependency</code>, as the routers do.</p>
+<p><code>get_current_tenant</code> is required, because ai-api stores data under the tenant and never invents one. A site without tenancy passes the one from <code>get_tenant_dependencies</code>, which looks up the default tenant with the slug from your settings (<code>TENANCY.DEFAULT_TENANT_SLUG</code>); it must already be seeded, otherwise requests fail with 500. <code>get_current_workspace</code> is required too. It may resolve to <code>None</code>, which is the workspace-less scope (<code>workspace_id=None</code>, not "any workspace"); a site without workspaces passes <code>msflib.scope.no_workspace</code>. Every route checks that the caller is a member of the request's tenant and, when it has one, its workspace, with the checks registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code>: tenancy's and workspaces' register theirs at startup, and a host without membership rules registers <code>allow_any_member</code> with <code>replace=True</code>. A non-member answers 403, and building the router raises <code>ValueError</code> while a check is unregistered. Each router checks its operations with <code>msflib.guard.build_operation_envelope_factory</code>: the <code>aiapi.access</code> envelope, which checks membership, on every route, and the <code>aiapi.retrieval.search</code> and <code>aiapi.ask</code> envelopes on top of it for <code>/search</code>, <code>/ask</code> and the agent routes.</p>
 <p>See <a href="../../integration/mounting-routes/">Mounting routes</a> for the general pattern.</p>
 <h3 id="router-parameters-worth-knowing">Router parameters worth knowing<a class="headerlink" href="#router-parameters-worth-knowing" title="Permanent link">&para;</a></h3>
 <table>
@@ -4198,36 +4196,17 @@
 <li>Subclassed (<code>class Settings(AICoreSettings, ...)</code>): the flat names <code>LLM_PROVIDER</code>, <code>LLM_MODEL</code>, <code>VECTOR_STORE_BACKEND</code>, <code>RETRIEVER_K</code> and <code>WEB_SEARCH_BACKEND</code>, (a few also accept <code>AICORE_</code> aliases such as <code>AICORE_LLM_PROVIDER</code>). <code>AI_CORE__LLM_PROVIDER</code> is ignored in this style.</li>
 <li>Nested field (<code>AI_CORE: AICoreSettings = AICoreSettings()</code>): <code>AI_CORE__LLM_PROVIDER</code>, <code>AI_CORE__LLM_MODEL</code>, <code>AI_CORE__VECTOR_STORE_BACKEND</code>, <code>AI_CORE__RETRIEVER_K</code>, <code>AI_CORE__WEB_SEARCH_BACKEND</code>. The flat <code>RETRIEVER_K</code> is not read.</li>
 </ul>
-<p>One environment variable is read directly:</p>
-<table>
-<thead>
-<tr>
-<th>Variable</th>
-<th>Default</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SCOPE_CONSTRAINTS_ENFORCE</code></td>
-<td>unset</td>
-<td><code>1</code> or <code>true</code> sets constraint enforcement to <code>enforce</code>, so a failed scope check returns 403. <code>0</code> or <code>false</code> forces <code>log-only</code>. Unset uses each operation's default, which is <code>log-only</code>.</td>
-</tr>
-<tr>
-<td><code>SCOPE_DECISION_LOGGING_ENABLED</code></td>
-<td>unset</td>
-<td><code>0</code> or <code>false</code> silences the per-request scope decision log.</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">Behaviour may change (<a href="https://github.com/msflib/fastapi/issues/270">#270</a>)</p>
-<p>Scope constraints default to <code>log-only</code>: a failed scope check is logged but not blocked unless you set <code>SCOPE_CONSTRAINTS_ENFORCE</code>. The default may change.</p>
-</div>
-<p>Workspace membership is checked once per request, by the router's <code>is_workspace_member</code> dependency, before the scope check runs; a request without a workspace skips it. The scope profiles do not repeat it.</p>
+<p>The scope checks enforce: a request the <code>aiapi.retrieval.search</code> or <code>aiapi.ask</code> profile denies answers 403. To change what a profile requires, or to roll a check out without blocking (<code>"enforcement_level": "shadow"</code> records a denial and lets the request through), register the operation again before you build the router:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ai_api.scope_profiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">AIAPI_ASK_PROFILE</span><span class="p">,</span> <span class="n">PROFILE_REGISTRY</span>
+
+<span class="n">PROFILE_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="s2">"aiapi.ask"</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">AIAPI_ASK_PROFILE</span><span class="p">,</span> <span class="s2">"enforcement_level"</span><span class="p">:</span> <span class="s2">"shadow"</span><span class="p">}</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>Membership is checked once per request, by the <code>aiapi.access</code> profile, before the scope check runs; a request without a workspace skips the workspace check. The scope profiles do not repeat it.</p>
 <p>The answer model for <code>/ask</code> is chosen in this order: a model injected through <code>model_name_or_factory</code>; otherwise ai-core's provider registry, using the task name <code>aiapi.ask</code>, so a provider profile or <code>AI_CORE.TASK_PROFILES</code> binding for <code>aiapi.ask</code> (or a broader prefix such as <code>aiapi</code>, or <code>default</code>) routes answers to that provider; otherwise the static <code>AI_CORE.LLM_*</code> settings. If no model is available at all, <code>/ask</code> degrades to returning the top retrieved passage instead of failing.</p>
 <h2 id="key-concepts">Key concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
-<p><strong>Scope per request.</strong> For <code>/search</code>, <code>/ask</code> and the agent routes, ai-api builds a <code>ScopeEnvelope</code> from the request: tenant, workspace, the account as the principal, and the <code>X-AI-Channel</code> header (default <code>api</code>), plus <code>conversation_id</code> and <code>sub_thread_id</code> from the body. Retrieval filters on that scope, so a caller only ever searches its own tenant and workspace. The scope is then checked against the <code>aiapi.retrieval.search</code> or <code>aiapi.ask</code> profile (tenant match, role and channel; membership was already checked by the router). The role comes from the site's registered role lookup, read when the profile is checked; building the routers without one registered and locked raises <code>ValueError</code>. The default level is <code>log-only</code>: violations are logged, not blocked, until you set <code>SCOPE_CONSTRAINTS_ENFORCE</code> (see the notice under Configuration).</p>
+<p><strong>Scope per request.</strong> For <code>/search</code>, <code>/ask</code> and the agent routes, ai-api builds a <code>ScopeEnvelope</code> from the request: tenant, workspace, the account as the principal, and the <code>X-AI-Channel</code> header (default <code>api</code>), plus <code>conversation_id</code> and <code>sub_thread_id</code> from the body. Retrieval filters on that scope, so a caller only ever searches its own tenant and workspace. The scope is then checked against the <code>aiapi.retrieval.search</code> or <code>aiapi.ask</code> profile (tenant match, role and channel; membership was already checked by the router). The role comes from the site's registered role lookup, read when the profile is checked; building the routers without one registered and locked raises <code>ValueError</code>. The profiles enforce: a violation answers 403 and is logged as a warning (see Configuration to change a profile).</p>
 <p><strong>Request bodies.</strong> <code>SearchRequest</code> has <code>query</code>, <code>k</code> (1 to 50, default 4), <code>document_type</code> and <code>source_id</code>. <code>AskRequest</code> has <code>question</code>, <code>k</code>, <code>document_type</code> and <code>source_id</code>. Both accept optional <code>conversation_id</code> and <code>sub_thread_id</code>. A conversation id ties an agent turn to a checkpoint thread, so the next turn resumes it; without one, each agent call is single-turn.</p>
 <p><strong>Response protocols.</strong> <code>/ask</code> and <code>/agent/ask</code> return ai-api's native shape by default. Select another with <code>?protocol=openai</code> or the <code>X-AI-Protocol</code> header; the header wins. The supported values are <code>native</code>, <code>openai</code>, <code>langchain</code>, <code>ag_ui</code>, <code>a2ui</code>, <code>mcp</code>, <code>acp</code> and <code>a2a</code>. An unknown value returns 400. Adapters are registered in a <code>ProtocolAdapterRegistry</code> (<code>msflib.ai_api.adapter_registry</code>); <code>GET /protocols</code> lists what is active.</p>
 <p><strong>The agent.</strong> By default the router builds a LangChain agent with <code>create_agent</code>, using the model <code>"&lt;AI_CORE.LLM_PROVIDER&gt;:&lt;AI_CORE.LLM_MODEL&gt;"</code> (or your injected model), a checkpointer, a memory store and a tool set, and caches it for the router's lifetime. The runtime context passed on every call carries the request's scope (<code>AgentRuntimeContext</code>), which scope-aware tools such as <code>rag_search</code> and the knowledge tools read; it is never taken from a checkpoint or from model output. Agents you inject with <code>get_injected_agent</code> should set <code>context_schema=AgentRuntimeContext</code> if they use those tools.</p>
@@ -4236,7 +4215,7 @@
 <p><strong>Transcripts and speaker labels.</strong> <code>transcript_writer_factory(scope, payload)</code> returns an object with <code>write_user_turn</code> and <code>write_agent_turn</code>; ai-api calls it best-effort, so a failing writer is logged and never breaks the answer. <code>speaker_label_factory(scope, payload)</code> returns a label that prefixes the user's message so an agent in a shared conversation can tell people apart. The <a href="../conversation/#persisting-ai-agent-turns">conversation module</a> provides ready-made implementations.</p>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="search-and-ask-with-an-injected-store-and-model">Search and ask, with an injected store and model<a class="headerlink" href="#search-and-ask-with-an-injected-store-and-model" title="Permanent link">&para;</a></h3>
-<p>This runs as written. It stands in a fake vector store and model so no provider or database is needed; in a real app you pass a real <code>get_session</code> and omit <code>get_vector_store</code> and <code>model_name_or_factory</code> so ai-core resolves them from settings.</p>
+<p>This runs as written. It stands in a fake vector store and model, and gives every account the <code>user</code> role and membership everywhere, so no provider or tables are needed. In a real app you pass your <code>get_session</code>, register your site's role lookup, keep the membership checks tenancy and workspaces register, and omit <code>get_vector_store</code> and <code>model_name_or_factory</code> so ai-core resolves them from settings.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
@@ -4247,11 +4226,32 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ai_api.router</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span> <span class="k">as</span> <span class="n">create_ai_router</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ai_core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">AICoreSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreSettings</span><span class="p">,</span> <span class="n">SettingsBase</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">allow_any_member</span><span class="p">,</span> <span class="n">no_workspace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MEMBERSHIP_REGISTRY</span><span class="p">,</span>
+    <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">,</span>
+    <span class="n">RoleKey</span><span class="p">,</span>
+    <span class="n">RoleTier</span><span class="p">,</span>
+    <span class="n">allow_any_member</span><span class="p">,</span>
+    <span class="n">no_workspace</span><span class="p">,</span>
+    <span class="n">register_dimensions</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span><span class="p">,</span> <span class="n">create_engine</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">AICoreSettings</span><span class="p">,</span> <span class="n">AccountSettings</span><span class="p">,</span> <span class="n">CoreSettings</span><span class="p">,</span> <span class="n">SettingsBase</span><span class="p">):</span>
     <span class="k">pass</span>
+
+
+<span class="c1"># Every account is a tenant user and a member everywhere; the routers read these.</span>
+<span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">RoleKey</span><span class="p">(</span><span class="n">RoleTier</span><span class="o">.</span><span class="n">tenant</span><span class="p">,</span> <span class="s2">"user"</span><span class="p">)})</span>
+<span class="p">)</span>
+<span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
+<span class="n">MEMBERSHIP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"tenant_id"</span><span class="p">,</span> <span class="n">allow_any_member</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">MEMBERSHIP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"workspace_id"</span><span class="p">,</span> <span class="n">allow_any_member</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="s2">"sqlite://"</span><span class="p">)</span>
+<span class="n">settings</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">()</span>
+<span class="n">register_dimensions</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">FakeStore</span><span class="p">:</span>
@@ -4267,12 +4267,11 @@
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
 <span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
     <span class="n">create_ai_router</span><span class="p">(</span>
-        <span class="n">settings</span><span class="o">=</span><span class="n">Settings</span><span class="p">(),</span>
-        <span class="n">get_session</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
+        <span class="n">get_session</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">),</span>
         <span class="n">get_current_account</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s2">"user"</span><span class="p">),</span>
         <span class="n">get_current_tenant</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">SimpleNamespace</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
         <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">no_workspace</span><span class="p">,</span>
-        <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">allow_any_member</span><span class="p">,</span>
         <span class="n">get_vector_store</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">FakeStore</span><span class="p">(),</span>
         <span class="n">model_name_or_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">RunnableLambda</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="s2">"P-101 feeds V-201."</span><span class="p">),</span>
         <span class="n">prefix</span><span class="o">=</span><span class="s2">"/ai"</span><span class="p">,</span>
@@ -4309,7 +4308,6 @@
     <span class="n">get_current_account</span><span class="o">=</span><span class="n">get_current_account</span><span class="p">,</span>
     <span class="n">get_current_tenant</span><span class="o">=</span><span class="n">get_current_tenant</span><span class="p">,</span>
     <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">get_current_workspace</span><span class="p">,</span>
-    <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="c1"># zero-arg: used as is, no tools or context</span>
     <span class="n">get_injected_agent</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">echo_agent</span><span class="p">,</span>
     <span class="n">prefix</span><span class="o">=</span><span class="s2">"/ai"</span><span class="p">,</span>
@@ -4330,7 +4328,6 @@
     <span class="n">get_current_account</span><span class="o">=</span><span class="n">get_current_account</span><span class="p">,</span>
     <span class="n">get_current_tenant</span><span class="o">=</span><span class="n">get_current_tenant</span><span class="p">,</span>
     <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">get_current_workspace</span><span class="p">,</span>
-    <span class="n">is_workspace_member</span><span class="o">=</span><span class="n">is_workspace_member</span><span class="p">,</span>
     <span class="n">get_knowledge_engine</span><span class="o">=</span><span class="n">knowledge_deps</span><span class="o">.</span><span class="n">get_knowledge_engine</span><span class="p">,</span>
     <span class="n">transcript_writer_factory</span><span class="o">=</span><span class="n">ai_bridge</span><span class="o">.</span><span class="n">build_transcript_writer_factory</span><span class="p">(</span>
         <span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">),</span> <span class="n">agent_id</span><span class="o">=</span><span class="s2">"assistant"</span>
@@ -4373,8 +4370,8 @@
 <td>Use one of the values from <code>GET /protocols</code>.</td>
 </tr>
 <tr>
-<td>403 "Access denied: ..."</td>
-<td><code>SCOPE_CONSTRAINTS_ENFORCE</code> is on and the scope check failed, for example a role or channel the profile does not accept. A non-member of the workspace gets 403 "Not a member of this workspace." from the router before the scope check.</td>
+<td>403 "Not authorized"</td>
+<td>The caller is not a member of the request's tenant or workspace, or the scope check failed, for example a role or channel the profile does not accept. The server log names the failed constraint.</td>
 </tr>
 <tr>
 <td><code>/ask</code> returns "Top matching context says: ..."</td>

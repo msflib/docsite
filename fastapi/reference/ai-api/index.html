@@ -2448,10 +2448,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_api.deps.get_ai_api_scope_dependencies" class="md-nav__link">
+  <a href="#msflib.ai_api.deps.get_ai_api_request_dependencies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_ai_api_scope_dependencies
+        get_ai_api_request_dependencies
       
     </span>
   </a>
@@ -2642,45 +2642,6 @@
     <span class="md-ellipsis">
       
         answer_with_rag
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        scope_evaluator
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="scope_evaluator">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator.check_role_lookups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        check_role_lookups
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator.evaluate_scope_constraints" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        evaluate_scope_constraints
       
     </span>
   </a>
@@ -4097,10 +4058,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_api.deps.get_ai_api_scope_dependencies" class="md-nav__link">
+  <a href="#msflib.ai_api.deps.get_ai_api_request_dependencies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_ai_api_scope_dependencies
+        get_ai_api_request_dependencies
       
     </span>
   </a>
@@ -4291,45 +4252,6 @@
     <span class="md-ellipsis">
       
         answer_with_rag
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        scope_evaluator
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="scope_evaluator">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator.check_role_lookups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        check_role_lookups
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.ai_api.services.scope_evaluator.evaluate_scope_constraints" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        evaluate_scope_constraints
       
     </span>
   </a>
@@ -4571,13 +4493,10 @@ tool was built for the (keyless) default backend.</p>
     <div class="doc doc-contents first">
 
         <p>Request-scoped FastAPI dependencies for ai_api's transport endpoints.</p>
-<p>Follows the module deps convention (see <code>ai_core.deps.get_provider_dependencies</code>
-and <code>ai_core.router</code>, which wires <code>get_provider_dependencies</code> and
-<code>msflib.scope.get_scope_dependencies</code> as two separate factory calls): scope
-building and settings/service resolution are two distinct factories here too.
-The scope factory takes <code>get_session</code> and the three identity callables, and
-evaluates each operation's scope constraints with that session; the settings
-factory takes <code>get_session</code> for tiered resolution.</p>
+<p>The routers check each operation with <code>msflib.guard.build_operation_envelope_factory</code>.
+<code>get_ai_api_request_dependencies</code> gives the search and ask operations their envelope
+sources, which add the request's selectors, and <code>get_ai_api_settings_dependencies</code>
+resolves tiered settings for a checked envelope.</p>
 
 
 
@@ -4602,29 +4521,22 @@ factory takes <code>get_session</code> for tiered resolution.</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="msflib.ai_api.deps.get_ai_api_scope_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_ai_api_scope_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+<h3 id="msflib.ai_api.deps.get_ai_api_request_dependencies" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get_ai_api_request_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
-<a href="#msflib.ai_api.deps.get_ai_api_scope_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
+<a href="#msflib.ai_api.deps.get_ai_api_request_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>Return reusable FastAPI dependencies yielding the caller's ai_api ScopeEnvelope.</p>
-<p><code>get_current_account</code> and <code>get_current_tenant</code> are always required
-(ai_api has no anonymous surface, and stored data always carries a real
-tenant id); <code>get_current_workspace</code> is required and may resolve to <code>None</code>,
-the workspace-less bucket (<code>msflib.scope.no_workspace</code> for a site without
-workspaces). <code>get_current_tenant</code>
-is resolved once at the endpoint boundary, the same way
-<code>documents.router()</code>/<code>ingestion.router()</code> resolve it (see
-<code>msflib.tenancy.deps.get_tenant_dependencies</code>) -- yields a <code>Tenant</code>
-row. Workspace membership is not checked here: guard the routes with
-<code>msflib.scope.get_member_account_dependency</code>, as <code>create_llm_router</code> and
-<code>create_agent_router</code> do. The operations' <code>RoleConstraint</code> reads the caller's
-roles from the site's registered role lookup (<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>);
-without one registered and locked, building these dependencies raises
-<code>ValueError</code>.</p>
+        <p>Return the envelope sources of the search and ask operations.</p>
+<p><code>get_envelope</code> yields the request's checked access envelope (the
+<code>aiapi.access</code> operation's). Each source extends it to a <code>RequestScope</code> with
+the <code>X-AI-Channel</code> header and the body's conversation and sub-thread (422 for a
+sub-thread without a conversation), for
+<code>get_operation_envelope("aiapi.retrieval.search" | "aiapi.ask", get_envelope=...)</code>
+to check. Each declares its body model, so the selectors come from the body
+FastAPI hands the endpoint.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -4638,19 +4550,11 @@ without one registered and locked, building these dependencies raises
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>    DependencyNamespace exposing:</code>
+                  <code>    DependencyNamespace exposing ``get_search_request_envelope`` and</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <ul>
-<li><code>get_search_envelope</code> / <code>get_ask_envelope</code> — the caller's
-  ScopeEnvelope for /search and /ask-shaped operations respectively,
-  including the <code>aiapi.retrieval.search</code> / <code>aiapi.ask</code> constraint
-  evaluation (403 on violation). Each declares its request body model
-  (<code>SearchRequest</code> / <code>AskRequest</code>) as a parameter so the
-  conversation/sub-thread dimensions come from the same parsed body
-  FastAPI hands the endpoint — not a second inline scope build.</li>
-</ul>
+                <p><code>get_ask_request_envelope</code>.</p>
               </div>
             </td>
           </tr>
@@ -4666,7 +4570,7 @@ without one registered and locked, building these dependencies raises
 
 
 <h3 id="msflib.ai_api.deps.get_ai_api_settings_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_ai_api_settings_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+            <code class="highlight language-python"><span class="n">get_ai_api_settings_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
 <a href="#msflib.ai_api.deps.get_ai_api_settings_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -4674,9 +4578,11 @@ without one registered and locked, building these dependencies raises
     <div class="doc doc-contents ">
 
         <p>Return reusable FastAPI dependencies for ai_api's settings/service resolution.</p>
-<p>Delegates tiered AICoreSettings/ProviderRegistryService resolution to
-ai_core (see :func:<code>msflib.ai_core.deps.get_provider_dependencies</code>) rather
-than re-implementing it; only adds the request-level <code>k</code> -&gt;
+<p><code>get_envelope</code> yields the request's checked envelope, such as
+the router's <code>aiapi.access</code> envelope. Delegates tiered
+AICoreSettings/ProviderRegistryService resolution to ai_core (see
+:func:<code>msflib.ai_core.deps.get_provider_dependencies</code>) rather than
+re-implementing it; only adds the request-level <code>k</code> -&gt;
 <code>RETRIEVER_K</code> override on top.</p>
 
 
@@ -5268,89 +5174,6 @@ workspace-level <code>VECTOR_STORE_BACKEND</code> override is honored too.</p>
     <div class="doc doc-contents ">
 
         <p>Build a retrieval-grounded answer using the provided LLM client.</p>
-
-
-    </div>
-
-</div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-module">
-
-
-
-<h3 id="msflib.ai_api.services.scope_evaluator" class="doc doc-heading">
-            <code>scope_evaluator</code>
-
-
-<a href="#msflib.ai_api.services.scope_evaluator" class="headerlink" title="Permanent link">&para;</a></h3>
-
-    <div class="doc doc-contents ">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="msflib.ai_api.services.scope_evaluator.check_role_lookups" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">check_role_lookups</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
-
-<a href="#msflib.ai_api.services.scope_evaluator.check_role_lookups" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Raise <code>ValueError</code> when a check an operation lists has no registered source.</p>
-<p>The evaluators are built per request, so this is the startup check the guard
-builders make for theirs (<code>msflib.guard.check_constraint_sources</code>, which looks
-inside composite constraints): the scope dependencies call it when they are built.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="msflib.ai_api.services.scope_evaluator.evaluate_scope_constraints" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">evaluate_scope_constraints</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
-
-<a href="#msflib.ai_api.services.scope_evaluator.evaluate_scope_constraints" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Check <code>envelope</code> against <code>operation</code>'s profile (AUZ-12 stage 3).</p>
-<p>The profile's role constraint reads the caller's roles from the site's registered
-role lookup (<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>).</p>
-<p>Workspace membership is not checked here: the routers check it once per request
-with <code>get_member_account_dependency</code> before this runs.</p>
 
 
     </div>

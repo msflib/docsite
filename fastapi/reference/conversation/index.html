@@ -3778,6 +3778,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="router">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.conversation.router.router" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        router
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -7366,6 +7383,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="router">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.conversation.router.router" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        router
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -10091,7 +10125,7 @@ object the host's factory returns (duck typing, same as the
     <div class="doc doc-contents first">
 
         <p>Request-scoped FastAPI dependencies for <code>router.py</code> (architecture doc
-§10). Mirrors <code>ai_api.deps.get_ai_api_scope_dependencies</code>'s shape: a
+§10). Mirrors <code>ai_core.deps.get_provider_dependencies</code>'s shape: a
 factory that takes the host app's own <code>get_current_account</code>/
 <code>get_current_workspace</code> callables and returns a <code>DependencyNamespace</code> of
 dependencies that resolve a validated <code>Participant</code>, then a
@@ -10146,6 +10180,11 @@ account/ai_core/workspaces/documents at module scope).</p>
 guards routers the module does not own: it reads <code>conversation_id</code> and
 <code>sub_thread_id</code> from the JSON body (404 unknown, 403 cannot read or post)
 and lets a body without a <code>conversation_id</code> through.</p>
+<p>Every dependency reads the request through <code>get_access_envelope</code>, the envelope
+<code>msflib.guard.build_operation_envelope_factory</code> checks against the
+<code>conversation.access</code> profile: the caller is a member of the request's tenant and
+workspace (403 otherwise; 401 without a caller). <code>router()</code> takes it on every
+route, and FastAPI checks it once per request.</p>
 
 
     </div>
@@ -12443,6 +12482,28 @@ override seam (<code>dependencies=</code> here mirrors <code>workspaces.router</
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.conversation.router.router" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">dependencies</span><span class="p">:</span> <span class="n">DependencyNamespace</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+
+<a href="#msflib.conversation.router.router" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Conversation endpoints.</p>
+<p>The caller must be a member of the request's tenant and, when it has one, its
+workspace: the <code>conversation.access</code> profile checks both with the checks
+registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a non-member). Declaring the
+router raises <code>ValueError</code> when either has no registered check.</p>
+
+
+    </div>
+
+</div>
 
 
 

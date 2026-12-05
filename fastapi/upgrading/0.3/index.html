@@ -2912,10 +2912,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-core-and-ai-api-dependencies-take-the-checked-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI core and AI API: dependencies take the checked envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drivelink-services-take-the-requests-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
         Drivelink: services take the request's envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documents-the-upload-service-commits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: the upload service commits
       
     </span>
   </a>
@@ -3779,10 +3801,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-core-and-ai-api-dependencies-take-the-checked-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI core and AI API: dependencies take the checked envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drivelink-services-take-the-requests-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
         Drivelink: services take the request's envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documents-the-upload-service-commits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: the upload service commits
       
     </span>
   </a>
@@ -3823,6 +3867,8 @@
 <ul>
 <li><strong><code>msflib.authz.router.router(...)</code></strong> no longer takes <code>is_tenant_member</code> or <code>is_workspace_member</code>; passing either is a <code>TypeError</code>. The caller and an account added to a group are both checked with the check registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> for <code>tenant_id</code> and <code>workspace_id</code>. A host that passed its own check registers it at startup instead: <code>MEMBERSHIP_REGISTRY.register("workspace_id", check, replace=True)</code>. <code>GroupService</code> drops the same two parameters, and <code>GroupService.add_member(session, group_id=..., envelope=...)</code> takes the request's envelope extended to <code>AccountScope</code> in place of <code>account_id</code>, <code>added_by_account_id</code> and <code>scope</code>: the scope's <code>account_id</code> is the account added, the principal the one adding it, and the added account's membership is always checked.</li>
 <li><strong>The same holds for every other component that checked membership with a check it was given</strong>: <code>msflib.authz.sharing.ResourceSharing(...)</code> and drivelink's <code>router(...)</code> and <code>SharingService(...)</code> drop <code>is_tenant_member</code> and <code>is_workspace_member</code>; <code>msflib.auth.deps.get_user_dependencies(...)</code> drops <code>is_workspace_member</code>; and <code>msflib.auth.roles.build_role_lookup(...)</code> drops both. A share target, the workspace user and the roles a lookup returns are checked with the registered checks. <code>build_role_lookup</code> used to count an account role at every tenant when it was given no tenant check; it now counts it only where the registered <code>tenant_id</code> check accepts the account (with tenancy's check, the default tenant). A drivelink request by a non-member answers 403 "Not authorized".</li>
+<li><strong>The remaining routers drop <code>is_workspace_member</code></strong>: ingestion's, documents', workspace_config's and conversation's <code>router(...)</code>, ai_api's <code>router(...)</code>, <code>create_llm_router(...)</code> and <code>create_agent_router(...)</code>, and ai_core's <code>provider_router(...)</code> and <code>vector_store_router(...)</code>. Passing it is a <code>TypeError</code>. Each checks the caller through its operation profile (<code>ingestion.manage</code>, <code>documents.access</code>, <code>workspace_config.manage</code>, <code>conversation.access</code>, <code>aiapi.access</code>, <code>aicore.access</code>), which lists <code>MembershipConstraint("tenant_id")</code> and <code>MembershipConstraint("workspace_id")</code> and enforces; <code>ingestion.manage</code> and <code>documents.access</code> were <code>log-only</code> profiles with no constraints. The tenant check is new: these routers checked only the workspace before. A non-member answers 403 "Not authorized" (it was "Not a member of this workspace."), and ai_core's routers and workspace_config's writes still answer 404 when the request names no workspace. A host that passed <code>allow_any_member</code> registers it instead, and one that passed <code>get_session=lambda: None</code> passes a real session: the check denies a request without one.</li>
+<li><strong><code>msflib.scope.get_member_account_dependency</code> is removed</strong>, with no shim. List <code>MembershipConstraint("tenant_id")</code> and <code>MembershipConstraint("workspace_id")</code> in your operation's profile, with <code>workspace_id</code> in <code>required</code> where the route needs a workspace (a request without one is a 404), and take the envelope from <code>msflib.guard.build_operation_envelope_factory</code>. The <a href="../../modules/workspace-config/#resolve-settings-inside-a-request">workspace-config page</a> has an example.</li>
 <li><strong><code>msflib.workspaces.router.router(...)</code></strong> takes <code>resolver</code> (a <code>PermissionResolver</code>) in place of <code>role_check</code>. Creating a workspace needs tenant membership and the <code>workspaces.create</code> permission at the tenant tier. Updating one needs <code>workspaces.manage</code> and deleting one <code>workspaces.delete</code>, both at the workspace tier, with membership in that workspace; neither is limited to the workspace's owner any more. On a site without authz pass <code>msflib.guard.RolePermissionResolver()</code>: the tenant <code>admin</code> holds all three keys (as <code>role_check([AccountRole.admin])</code> required before), the workspace <code>owner</code> the update and delete keys, and the workspace <code>admin</code> the update key. On an authz site pass <code>RoleService</code>, call <code>msflib.workspaces.integrations.authz.register_permissions()</code> at startup to register the three keys in authz's <code>PERMISSION_REGISTRY</code> (<code>RoleService</code> denies an unregistered key), and bundle them into the roles that manage workspaces.</li>
 <li><strong><code>msflib.workspaces.router.user_workspace_router(...)</code></strong> requires <code>account_type</code> and takes an optional <code>account_action</code>. The <code>workspace-membership-pre-create</code> and <code>workspace-membership-created</code> events of a join carry <code>account_id</code> in place of <code>account</code>, as <code>WorkspaceMembershipEventOptions</code> declares; a listener that read <code>options["account"]</code> loads the account by that id.</li>
 <li><strong>Adding and removing a group member</strong> runs the <code>authz.manage_group_members</code> operation and, for a <code>workspace</code> group, needs the new <code>authz.manage_group_members</code> permission; <code>authz.manage_groups</code> alone no longer does. The seeded workspace <code>admin</code> role holds it; bundle it into your own roles that manage group members. <code>GroupService.add_member</code> raises <code>NotFoundError</code> (404 from the router) for a group that does not exist, where it raised <code>ValueError</code> (400).</li>
@@ -3830,11 +3876,25 @@
 <li><strong>The tenancy and workspaces checks register at startup</strong>, when <code>register_dimensions(settings)</code> calls <code>register_membership_checks(settings)</code> in <code>msflib.tenancy.scope_profiles</code> and <code>msflib.workspaces.scope_profiles</code>; importing a package or its <code>scope_profiles</code> registers nothing. The tenant check is bound to <code>settings.scope("TENANCY")</code>, so a custom <code>DEFAULT_TENANT_SLUG</code> applies. Compose <code>TenancySettings</code> and <code>WorkspaceSettings</code> in your settings class and call <code>register_dimensions(settings)</code> before the first request (a script or test that skips it calls those two <code>register_membership_checks(settings)</code> itself). Otherwise a membership check denies with <code>no membership check is registered for 'tenant_id'</code>.</li>
 <li><strong><code>msflib.tenancy.deps.get_tenant_dependencies(...)</code></strong> no longer returns <code>is_tenant_member</code> and no longer registers it; <code>register_membership_checks</code> does.</li>
 </ul>
+<h2 id="ai-core-and-ai-api-dependencies-take-the-checked-envelope">AI core and AI API: dependencies take the checked envelope<a class="headerlink" href="#ai-core-and-ai-api-dependencies-take-the-checked-envelope" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>msflib.ai_core.deps.get_provider_dependencies(...)</code> and <code>get_vector_store_dependencies(...)</code></strong> take <code>get_envelope</code>, a dependency that yields the request's checked <code>ScopeEnvelope</code>, in place of <code>get_current_account</code>, <code>get_current_tenant</code> and <code>get_current_workspace</code>; passing those is a <code>TypeError</code>. Build <code>get_envelope</code> with <code>msflib.guard.build_operation_envelope_factory</code> from an operation profile that checks membership, such as ai_core's <code>aicore.access</code>. The ai_core README has an example. <code>msflib.ai_api.deps.get_ai_api_settings_dependencies(...)</code> changes the same way; pass it the <code>aiapi.access</code> envelope, built the same way from <code>msflib.ai_api.scope_profiles.PROFILE_REGISTRY</code> (the ai_api README has an example).</li>
+<li><strong><code>get_vector_store_from_registry(...)</code></strong> on the namespace <code>get_ai_dependencies</code> returns requires <code>scope</code> (an <code>AccountScope</code>). It no longer falls back to the default tenant without one.</li>
+<li><strong>ai_core's <code>provider_router(...)</code></strong> drops <code>get_current_workspace_anonymous</code>; passing it is a <code>TypeError</code>.</li>
+<li><strong>ai_core's <code>provider_admin_router(...)</code> and <code>vector_store_admin_router(...)</code></strong> take <code>get_current_account</code> in place of <code>get_current_active_superuser</code>; passing the old name is a <code>TypeError</code>. Pass the dependency that resolves the active account (<code>get_current_active_account</code>). The new <code>aicore.admin</code> profile checks that the caller holds the platform <code>root</code> role, with the site's registered role lookup, and that a tenant resolves: a caller without the role still answers 403 and a request without a tenant 404. Building either router raises <code>ValueError</code> without a role lookup registered and locked. A host that let another role in registers <code>aicore.admin</code> again with the <code>RoleConstraint</code> it wants before building the routers.</li>
+<li><strong>ai_api's <code>msflib.ai_api.services.scope_evaluator</code> is removed</strong>, with <code>evaluate_scope_constraints</code>, <code>check_role_lookups</code> and the <code>SCOPE_DECISION_LOGGING_ENABLED</code> variable. <code>msflib.ai_api.deps.get_ai_api_scope_dependencies</code> is removed too: the routers check <code>aiapi.access</code>, <code>aiapi.retrieval.search</code> and <code>aiapi.ask</code> with <code>msflib.guard.build_operation_envelope_factory</code>, which logs a denial as a warning, and <code>get_ai_api_request_dependencies(get_envelope=...)</code> gives the search and ask operations their selector sources. An enforced denial answers 403 "Not authorized" (it was "Access denied: ...").</li>
+<li><strong>ai_api's <code>aiapi.retrieval.search</code> and <code>aiapi.ask</code> profiles enforce</strong> (they were <code>log-only</code>), and the <code>SCOPE_CONSTRAINTS_ENFORCE</code> variable is removed. A caller without one of the <code>user</code>, <code>admin</code> or <code>root</code> account roles, or a request on a channel other than <code>api</code>, now answers 403 where it was logged and let through. To keep recording without blocking while you roll this out, register the operation again with <code>"enforcement_level": "shadow"</code> before building the router; the <a href="../../modules/ai-api/#configuration">AI API page</a> has the snippet.</li>
+<li><strong><code>msflib.conversation.deps.get_conversation_dependencies(...)</code></strong> checks the <code>conversation.access</code> profile itself and returns that dependency as <code>get_access_envelope</code>, which <code>router(...)</code> takes on every route; the other dependencies read the caller and the place from it. A host that passes its own <code>dependencies=</code> namespace keeps that member.</li>
+</ul>
 <h2 id="drivelink-services-take-the-requests-envelope">Drivelink: services take the request's envelope<a class="headerlink" href="#drivelink-services-take-the-requests-envelope" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>msflib.drivelink.scope.DrivelinkScope</code></strong> is an <code>AccountScope</code>: the request's tenant, workspace and drive (<code>account_id</code>), plus <code>drivelink_id</code>. The router puts the caller's own drive there. A node's placement is the new <code>DrivelinkPlacement</code> (an <code>msflib.scope.AccountPlacement</code>). The <code>drivelink.access</code> profile requires <code>account_id</code>, and <code>AccountPlacement</code> raises <code>ValueError</code> without one or for one that is not a row id. <code>DrivelinkScope.from_node</code> and <code>from_scope</code> are removed: read a node's placement with <code>DrivelinkPlacement.of(node)</code>.</li>
 <li><strong><code>msflib.drivelink.actions.DrivelinkAction</code></strong> methods that work in the request's drive take <code>envelope=</code> in place of <code>account_id</code>, <code>workspace_id</code> and <code>drivelink_id</code>: <code>create_folder</code>, <code>create_file_from_blob</code>, <code>list_children</code>, <code>search_nodes</code>, <code>recent_files</code>, <code>starred_nodes</code> and <code>copy_node</code>. <code>get_node_for_owner</code> is removed (<code>get_scoped_node(session, node_id, envelope=...)</code> finds a node in the request's partition). <code>create_random_node</code> takes <code>placement=</code> (a <code>DrivelinkPlacement</code>) in place of <code>account_id</code> and the scope columns. New <code>list_folder_children(session, folder)</code> lists a folder's children in the drive it lives in.</li>
 <li><strong><code>msflib.drivelink.services.DrivelinkService</code></strong> is built with <code>(settings, sharing)</code>. <code>create_file(session, file, parent_id, *, envelope=..., display_name=..., shares=...)</code> takes the request's <code>ScopeEnvelope[DrivelinkScope]</code> in place of <code>account_id</code>, <code>workspace_id</code>, <code>drivelink_id</code> and <code>commit</code>: the node is the envelope principal's, in its scope, and the service commits. <code>create_folder</code> is new and takes the same <code>envelope</code>.</li>
+</ul>
+<h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>DocumentsUploadService.upload_file(...)</code></strong> drops <code>commit</code> and always commits the upload, its record and its job; passing it is a <code>TypeError</code>. A failed upload is rolled back and its stored file deleted.</li>
 </ul>
 <h2 id="knowledge-facets-replace-the-placement-columns">Knowledge: facets replace the placement columns<a class="headerlink" href="#knowledge-facets-replace-the-placement-columns" title="Permanent link">&para;</a></h2>
 <ul>

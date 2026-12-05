@@ -3946,9 +3946,7 @@ the entity's model file.</p>
 <p>A router or dependency factory that scopes data by identity takes these
 parameters, in this order and without defaults: <code>get_session</code>, <code>get_current_account</code>, <code>get_current_tenant</code>,
 <code>get_current_workspace</code>. It takes no membership check: membership comes from
-<code>MEMBERSHIP_REGISTRY</code> (SCP-3, SCP-7). Routers that still take <code>is_workspace_member</code>
-for the deprecated <code>get_member_account_dependency</code> drop it when they move to the
-envelope dependency. Nothing falls back to a default tenant, to "any account" or to
+<code>MEMBERSHIP_REGISTRY</code> (SCP-3, SCP-7). Nothing falls back to a default tenant, to "any account" or to
 "any workspace". A host states each absence as a choice: a site without tenancy
 passes <code>msflib.tenancy.deps.get_tenant_dependencies(...).get_current_tenant</code>, one
 without workspaces passes <code>msflib.scope.no_workspace</code>, and one without membership
@@ -3958,12 +3956,11 @@ rules registers <code>allow_any_member</code> with <code>replace=True</code>.</p
   (SCP-2): the tenant level, inside no workspace. The workspace membership check
   is not asked then. A factory whose routes sit at the tenant or account level on
   a site that has workspaces (the workspaces router, <code>auth.get_account_dependencies</code>)
-  still takes the parameter; the host passes <code>no_workspace</code>, never omits it. A route that needs
-  a workspace currently uses <code>msflib.scope.get_member_account_dependency</code>
-  (deprecated in 0.3.0, removed in 0.4.0), which answers 404 when there is
-  none. The SCP-7 target is <code>msflib.guard.build_operation_envelope_factory</code>: a route
-  takes <code>Depends(get_operation_envelope("&lt;module&gt;.&lt;operation&gt;"))</code>, which runs the
-  grants the operation's profile lists (msflib/fastapi#424).</li>
+  still takes the parameter; the host passes <code>no_workspace</code>, never omits it. A route
+  takes <code>Depends(get_operation_envelope("&lt;module&gt;.&lt;operation&gt;"))</code>, from
+  <code>msflib.guard.build_operation_envelope_factory</code>, which runs the grants the
+  operation's profile lists (SCP-7). A route that needs a workspace lists
+  <code>workspace_id</code> as <code>required</code> in that profile, so a request without one is a 404.</li>
 <li>A resolved workspace that belongs to another tenant than the request's is a
   404 (<code>msflib.scope.check_workspace_tenant</code>); a non-member is a 403; a missing
   account is a 401 (API-3).</li>

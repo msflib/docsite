@@ -4618,19 +4618,6 @@ reads the scope, and the scope's account is never read as the caller.
   tenant of its own.</li>
 </ul>
 <h3 id="scp-7-membership-is-a-scope-constraint">SCP-7 · Membership is a scope constraint<a class="headerlink" href="#scp-7-membership-is-a-scope-constraint" title="Permanent link">&para;</a></h3>
-<div class="admonition note">
-<p class="admonition-title">Target design (msflib/fastapi#393, section 10)</p>
-<p>This rule describes where membership checks are going. In code: the
-membership registry (<code>msflib.scope.MEMBERSHIP_REGISTRY</code>), the checks tenancy
-and workspaces register in it, <code>MembershipConstraint(dimension)</code> and the
-per-operation envelope dependency
-(<code>msflib.guard.build_operation_envelope_factory</code>); authz, workspaces, drivelink
-and auth read membership only from the registry. Not yet: the other routers
-take an <code>is_workspace_member</code> callback for the deprecated
-<code>get_member_account_dependency</code>. It and those parameters are removed, with no
-shim, when the routers move. Write new code to this shape, and remove this
-note then.</p>
-</div>
 <p>A membership is a grant whose reach is a whole container: a tenant, a
 workspace, a conversation, a project, a department. It is checked at the grant
 stage of the access stack (AUZ-12), by the same evaluator and in the same

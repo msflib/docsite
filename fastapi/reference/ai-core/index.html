@@ -9547,7 +9547,7 @@ set_active calls.</p>
 
 
 <h3 id="msflib.ai_core.deps.get_provider_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_provider_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+            <code class="highlight language-python"><span class="n">get_provider_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
 <a href="#msflib.ai_core.deps.get_provider_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -9561,13 +9561,12 @@ of request-scoped dependencies (the module deps convention, see
 rather than in the router guarantees every consumer shares the same
 dependency callables, so FastAPI's per-request cache resolves settings
 once per request no matter how many dependencies consume them.</p>
-<p>The identity callables are those of :func:<code>msflib.scope.get_scope_dependencies</code>,
-all required: <code>get_current_account</code>, <code>get_current_tenant</code> and
-<code>get_current_workspace</code>, which may resolve to <code>None</code> (the workspace-less
-bucket; <code>msflib.scope.no_workspace</code> for a site without workspaces). The
-tenant tier of the policy resolution is the resolved tenant. Membership is not
-checked here: pass an account that a router has already checked (see
-:func:<code>msflib.scope.get_member_account_dependency</code>).</p>
+<p><code>get_envelope</code> is the dependency yielding the request's checked envelope: the
+router's <code>get_operation_envelope(...)</code> from
+<code>msflib.guard.build_operation_envelope_factory</code>, which has already checked the
+caller (the provider router's <code>aicore.access</code> profile checks membership). Its
+scope gives the tenant and workspace, whose workspace may be <code>None</code> (the
+workspace-less bucket), and its principal the account.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -9633,7 +9632,7 @@ checked here: pass an account that a router has already checked (see
 
 
 <h3 id="msflib.ai_core.deps.get_vector_store_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_vector_store_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+            <code class="highlight language-python"><span class="n">get_vector_store_dependencies</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
 <a href="#msflib.ai_core.deps.get_vector_store_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -9642,8 +9641,9 @@ checked here: pass an account that a router has already checked (see
 
         <p>Return reusable FastAPI dependencies for the vector store profile surfaces.</p>
 <p>Same module deps convention as :func:<code>get_provider_dependencies</code> (one
-factory takes the site's callables and returns a DependencyNamespace of
-request-scoped dependencies), applied to vector store profiles. Vector
+factory takes the request's checked envelope dependency, <code>get_envelope</code>, and
+returns a DependencyNamespace of request-scoped dependencies), applied to vector
+store profiles. Vector
 store profiles are always workspace-membership sites, so unlike
 <code>get_provider_dependencies</code> there is no account-only variant to choose
 between.</p>
@@ -10811,7 +10811,7 @@ decrypt after a restart, so the stored ciphertexts are tried with the seed the c
 
 
 <h4 id="msflib.ai_core.router.ai_provider.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace_anonymous</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">is_workspace_member</span><span class="p">:</span> <span class="n">MembershipCheck</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.ai_provider.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10819,7 +10819,11 @@ decrypt after a restart, so the stored ciphertexts are tried with the seed the c
     <div class="doc doc-contents ">
 
         <p>Every route is workspace-scoped: a request that resolves no workspace is
-answered with 404, so <code>no_workspace</code> is not supported here.</p>
+answered with 404, so <code>no_workspace</code> is not supported here. The caller must be
+a member of the request's tenant and workspace: the <code>aicore.access</code> profile
+checks both with the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a
+non-member). Declaring the router raises <code>ValueError</code> when either has no
+registered check.</p>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see
 <code>msflib.tenancy.deps.get_tenant_dependencies</code>) -- yields a <code>Tenant</code>
@@ -10835,20 +10839,26 @@ row. Required; a site without tenancy passes the default
 
 
 <h4 id="msflib.ai_core.router.ai_provider.admin_router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">admin_router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_active_superuser</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/admin/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">admin_router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/admin/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.ai_provider.admin_router" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Platform-level provider profile administration (superuser only).</p>
+        <p>Platform-level provider profile administration (platform <code>root</code> only).</p>
 <p>Owns the scopes the workspace router cannot touch: platform and tenant
 profiles are created here, and the by-id routes can manage profiles of any
 scope for operational support.</p>
 <p>Tenant-scoped profiles created here are scoped to the tenant
 <code>get_current_tenant</code> resolves; a site without tenancy passes the default
 <code>get_current_tenant</code> from <code>msflib.tenancy.deps</code>.</p>
+<p>The caller holds the platform <code>root</code> role: the <code>aicore.admin</code> profile checks it
+with the site's registered role lookup (403 otherwise), so building the router
+raises <code>ValueError</code> without one registered and locked.</p>
+<p>The profile does not look at the account's status. Pass <code>get_current_account</code>
+the dependency that rejects an inactive account (auth's
+<code>get_current_active_account</code>), or a suspended <code>root</code> account gets in.</p>
 
 
     </div>
@@ -10899,7 +10909,7 @@ scope for operational support.</p>
 
 
 <h4 id="msflib.ai_core.router.vector_store.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">is_workspace_member</span><span class="p">:</span> <span class="n">MembershipCheck</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.vector_store.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10907,7 +10917,11 @@ scope for operational support.</p>
     <div class="doc doc-contents ">
 
         <p>Every route is workspace-scoped: a request that resolves no workspace is
-answered with 404, so <code>no_workspace</code> is not supported here.</p>
+answered with 404, so <code>no_workspace</code> is not supported here. The caller must be
+a member of the request's tenant and workspace: the <code>aicore.access</code> profile
+checks both with the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a
+non-member). Declaring the router raises <code>ValueError</code> when either has no
+registered check.</p>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see
 <code>msflib.tenancy.deps.get_tenant_dependencies</code>) -- yields a <code>Tenant</code>
@@ -10923,20 +10937,26 @@ row. Required; a site without tenancy passes the default
 
 
 <h4 id="msflib.ai_core.router.vector_store.admin_router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">admin_router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_active_superuser</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/admin/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">admin_router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/admin/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.vector_store.admin_router" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Platform-level vector store profile administration (superuser only).</p>
+        <p>Platform-level vector store profile administration (platform <code>root</code> only).</p>
 <p>Owns the tiers the workspace router cannot touch: platform and tenant
 profiles are created here, and the by-id routes can manage profiles of
 any tier for operational support.</p>
 <p>Tenant-scoped profiles created here are scoped to the tenant
 <code>get_current_tenant</code> resolves; a site without tenancy passes the default
 <code>get_current_tenant</code> from <code>msflib.tenancy.deps</code>.</p>
+<p>The caller holds the platform <code>root</code> role: the <code>aicore.admin</code> profile checks it
+with the site's registered role lookup (403 otherwise), so building the router
+raises <code>ValueError</code> without one registered and locked.</p>
+<p>The profile does not look at the account's status. Pass <code>get_current_account</code>
+the dependency that rejects an inactive account (auth's
+<code>get_current_active_account</code>), or a suspended <code>root</code> account gets in.</p>
 
 
     </div>

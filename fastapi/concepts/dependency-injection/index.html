@@ -3942,7 +3942,7 @@
 <tr>
 <td><code>get_provider_dependencies</code></td>
 <td><code>msflib.ai_core.deps</code></td>
-<td><code>settings</code>, <code>get_session</code>, identity callables, optional <code>get_policy_resolver</code></td>
+<td><code>settings</code>, <code>get_session</code>, <code>get_envelope</code> (a checked operation envelope), optional <code>get_policy_resolver</code></td>
 <td><code>get_resolved_ai_settings</code>, <code>get_registry_service</code>, <code>user_profiles_enabled</code>, ...</td>
 </tr>
 </tbody>
@@ -3992,7 +3992,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">whoami</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">scope_deps</span><span class="o">.</span><span class="n">get_base_envelope</span><span class="p">)):</span>
     <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">envelope</span><span class="o">.</span><span class="n">dimensions</span><span class="p">)</span>
 </code></pre></div>
-<p>Module routers take these callables as arguments in the same spirit. The workspace-config router, for example, is built as <code>router(get_session=..., settings=..., get_current_workspace=..., get_current_workspace_anonymous=..., get_current_account=..., is_workspace_member=..., workspace_role_check=..., ...)</code>, with each argument coming from your namespaces. Router factories take keyword-only arguments, so a positional call raises <code>TypeError</code>.</p>
+<p>Module routers take these callables as arguments in the same spirit. The workspace-config router, for example, is built as <code>router(get_session=..., settings=..., get_current_workspace=..., get_current_workspace_anonymous=..., get_current_account=..., workspace_role_check=..., ...)</code>, with each argument coming from your namespaces. Router factories take keyword-only arguments, so a positional call raises <code>TypeError</code>.</p>
 <h2 id="writing-your-own-factory">Writing your own factory<a class="headerlink" href="#writing-your-own-factory" title="Permanent link">&para;</a></h2>
 <p>Follow the convention for your own app code. This example runs as written:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>

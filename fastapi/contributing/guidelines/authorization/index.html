@@ -4329,7 +4329,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 </tr>
 <tr>
 <td>3</td>
-<td><code>ChannelConstraint</code> and other constraints an operation's profile lists, such as those ai_api's <code>evaluate_scope_constraints</code> runs</td>
+<td><code>ChannelConstraint</code> and other constraints an operation's profile lists, such as ai_api's <code>aiapi.ask</code> role and channel checks</td>
 <td>core, modules</td>
 </tr>
 <tr>
@@ -4363,14 +4363,6 @@ level logs a warning when it is registered.</p>
   request with no tenant with 400, where <code>get_scope_dependencies</code> answers 404. The
   hand-written check goes when the router moves to its operation's envelope
   dependency (SCP-7).</li>
-<li><code>get_member_account_dependency</code> (deprecated) runs the stage 2 workspace check
-  and the stage 3 membership check together, outside the evaluator, so it ignores
-  the profile's enforcement level. Routers move to <code>build_operation_envelope_factory</code>
-  with <code>MembershipConstraint</code> in their profiles (SCP-7), and it is removed in 0.4.0.</li>
-<li>Some operation profiles explicitly opt into <code>log-only</code> as a rollout exception
-  (ai_api's profiles, workspaces' profiles), so their stage 3 grant constraints
-  log rather than reject. Whether these modules should move to <code>enforce</code> is
-  undecided (msflib/fastapi#270).</li>
 </ul>
 
 

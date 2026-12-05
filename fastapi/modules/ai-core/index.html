@@ -4136,7 +4136,7 @@
 <p>Importing <code>msflib.ai_core.models</code> (which the registry services and routers import) registers <code>aiproviderprofile</code> and <code>vectorstoreprofile</code>, whose <code>tenant_id</code> references <code>tenant</code>. If <code>msflib.tenancy.models.tenant</code> has not been imported, <code>create_all</code> and <code>migrate</code> fail with <code>NoReferencedTableError</code>. Import <code>msflib.tenancy.models.tenant</code> before creating tables. <code>ai_prompt_version</code> has no tenant reference, and the package root <code>msflib.ai_core</code> registers nothing by itself.</p>
 </div>
 <p>The namespace members are <code>get_llm</code>, <code>get_embeddings</code>, <code>get_vector_store</code>, their <code>*_from_registry</code> variants (which resolve database profiles for an <code>AccountScope</code>: <code>get_llm_from_registry</code> for its tenant, workspace and account; <code>get_embeddings_from_registry</code> and <code>get_vector_store_from_registry</code> for its tenant and workspace only, since a store and its embeddings are shared and user-tier store or embedding profiles are rejected; pass them settings resolved without the account to apply tenant and workspace overrides), <code>get_middleware_config</code> and <code>get_summarization_config</code>.</p>
-<p>To expose the profile-management HTTP API, mount the routers from <code>msflib.ai_core.router</code>. Each is a factory that returns an <code>APIRouter</code> and takes keyword arguments only. <code>get_session</code> is a callable FastAPI dependency (not a <code>Session</code> object), and <code>settings</code> is your host settings object. The identity callables differ by router: <code>provider_router</code> and <code>vector_store_router</code> are workspace-only: a request that resolves no workspace gets a 404, so do not pass <code>no_workspace</code> to them.</p>
+<p>To expose the profile-management HTTP API, mount the routers from <code>msflib.ai_core.router</code>. Each is a factory that returns an <code>APIRouter</code> and takes keyword arguments only. <code>get_session</code> is a callable FastAPI dependency (not a <code>Session</code> object), and <code>settings</code> is your host settings object. The identity callables differ by router: <code>provider_router</code> and <code>vector_store_router</code> are workspace-only: a request that resolves no workspace gets a 404, so do not pass <code>no_workspace</code> to them. Both check that the caller is a member of the request's tenant and workspace with the checks registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> (the <code>aicore.access</code> profile): a non-member answers 403, and building the router raises <code>ValueError</code> while a check is unregistered. The two admin routers serve callers holding the platform <code>root</code> role: the <code>aicore.admin</code> profile checks it with the site's registered role lookup (403 otherwise), so pass them the dependency that resolves the active account and register a role lookup before building them.</p>
 <table>
 <thead>
 <tr>
@@ -4149,25 +4149,25 @@
 <tbody>
 <tr>
 <td><code>provider_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>get_current_workspace_anonymous</code>, <code>is_workspace_member</code>, <code>workspace_role_check</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>workspace_role_check</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/providers</code></td>
 </tr>
 <tr>
 <td><code>vector_store_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>is_workspace_member</code>, <code>workspace_role_check</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>workspace_role_check</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/vector-stores</code></td>
 </tr>
 <tr>
 <td><code>provider_admin_router</code></td>
-<td><code>get_current_active_superuser</code>, <code>get_current_tenant</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code></td>
 <td><code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/admin/providers</code></td>
 </tr>
 <tr>
 <td><code>vector_store_admin_router</code></td>
-<td><code>get_current_active_superuser</code>, <code>get_current_tenant</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code></td>
 <td><code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/admin/vector-stores</code></td>
 </tr>
