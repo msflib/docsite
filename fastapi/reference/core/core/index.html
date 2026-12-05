@@ -9398,7 +9398,10 @@ set.  Subclasses can override this mapping to provide their own aliases.</p>
 declaring a root field with the same bare name (e.g. <code>ENABLE_SSO_AUTH:
 bool = True</code> on the host class).  <code>scope("AUTH").ENABLE_SSO_AUTH</code> will
 then return the root field's value.  This is intentional: the root field
-acts as a permanent code-level override of the module default.</p>
+acts as a permanent code-level override of the module default.  A value
+set under the namespaced name (<code>AUTH__ENABLE_SSO_AUTH</code> in the
+environment, or <code>AUTH={...}</code> passed to the constructor) is more specific
+and wins over the root field.</p>
 <p><code>request_override_allowlist</code> (optional) is a set of configuration keys that
 are allowed to be overridden in per-request contexts via <code>ScopedConfigService</code>.
 If not set (None), all keys are allowed. Set it to a non-empty set to constrain
@@ -12230,8 +12233,9 @@ builds its own.</p>
 
         <p>A secret by setting name, then environment variable. It is masked in all output.</p>
 <p>Pass <code>namespace</code> for a module's secret in the composed settings layout, where it lives
-under <code>settings.&lt;NAMESPACE&gt;</code> and not on the outer object. A namespaced lookup reads only
-that scope: an environment variable of the same name may belong to another module.</p>
+under <code>settings.&lt;NAMESPACE&gt;</code> and not on the outer object. A namespaced lookup reads what
+<code>settings.scope(namespace)</code> gives the application and nothing else: an environment
+variable of the same name that the settings do not declare may belong to another module.</p>
 
 
     </div>
@@ -12367,10 +12371,10 @@ fields into its own settings reads <code>LLM_API_KEY</code>. Guidance names the 
     <div class="doc doc-contents ">
 
         <p>A module's settings (<code>ctx.get_scope("INGESTION").BROKER_URL</code>).</p>
-<p>In the composed layout that is the nested module settings object itself, never the
-<code>scope(...)</code> view, which reads a root field of the same name first. In the mixin layout it
-is the application's <code>settings.scope(...)</code> view, and plain settings (in tests) are
-returned as they are. Legacy flat aliases are not resolved: use the module's field names.</p>
+<p>That is the application's <code>settings.scope(...)</code> view, so a check reads the value the
+application runs with: one set under the namespaced name, else a root field of the same
+name, else the module's default. Settings without <code>scope</code> (in tests) give the nested
+object, or themselves.</p>
 
 
     </div>
