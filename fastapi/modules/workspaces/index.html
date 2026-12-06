@@ -748,6 +748,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#keep-the-info-a-joining-user-sends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep the info a joining user sends
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4172,6 +4183,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#keep-the-info-a-joining-user-sends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep the info a joining user sends
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4414,23 +4436,13 @@
 <td>Declared, currently has no effect (<a href="https://github.com/msflib/fastapi/issues/278">#278</a>). It is a flag for your startup code, as in the wiring above. The library does not read it itself.</td>
 </tr>
 <tr>
-<td><code>ENABLE_USERINFO_COLLECTION</code></td>
-<td><code>False</code></td>
-<td>Declared, but not read from your settings object (<a href="https://github.com/msflib/fastapi/issues/278">#278</a>). It creates the <code>UserInfo</code> table and is read from the process environment at import time.</td>
-</tr>
-<tr>
-<td><code>USERINFO_TABLE_NAME</code></td>
-<td><code>workspace_user_info</code></td>
-<td>Declared, but not read from your settings object (<a href="https://github.com/msflib/fastapi/issues/278">#278</a>). Table name when the above is on, read from the process environment.</td>
-</tr>
-<tr>
 <td><code>ENABLE_MULTI_WORKSPACE</code>, <code>ALLOW_WORKSPACE_REGISTRATION</code>, <code>MAX_WORKSPACES_PER_ACCOUNT</code></td>
 <td><code>True</code>, <code>False</code>, <code>10</code></td>
 <td>Declared, currently has no effect (<a href="https://github.com/msflib/fastapi/issues/278">#278</a>): nothing in the module reads them, so they do not restrict anything.</td>
 </tr>
 </tbody>
 </table>
-<p>Subclassed settings take flat names (<code>DEFAULT_WORKSPACE_NAME=Home</code>); composed settings (<code>WORKSPACES: WorkspaceSettings = WorkspaceSettings()</code>) accept <code>WORKSPACES__DEFAULT_WORKSPACE_NAME</code> as well. <code>ENABLE_USERINFO_COLLECTION</code> and <code>USERINFO_TABLE_NAME</code> are the exception: they are resolved when <code>msflib.workspaces.models</code> is first imported, from the environment (<code>WORKSPACES__ENABLE_USERINFO_COLLECTION</code> or the flat name) and not from your settings object, so set them in the process environment.</p>
+<p>Subclassed settings take flat names (<code>DEFAULT_WORKSPACE_NAME=Home</code>); composed settings (<code>WORKSPACES: WorkspaceSettings = WorkspaceSettings()</code>) accept <code>WORKSPACES__DEFAULT_WORKSPACE_NAME</code> as well.</p>
 <div class="admonition note">
 <p class="admonition-title">Behaviour may change (<a href="https://github.com/msflib/fastapi/issues/280">#280</a>)</p>
 <p>The nested <code>NS__KEY</code> environment style only works for composed (field) settings, not for subclassed hosts. With subclassed settings, use the flat names.</p>
@@ -4547,6 +4559,61 @@ POST /users/switch    (bob, {"workspace_id": 2})
     <span class="n">membership_type_resolver</span><span class="o">=</span><span class="n">my_resolver</span>
 <span class="p">)</span>
 </code></pre></div>
+<h3 id="keep-the-info-a-joining-user-sends">Keep the info a joining user sends<a class="headerlink" href="#keep-the-info-a-joining-user-sends" title="Permanent link">&para;</a></h3>
+<p><code>POST /users/join</code> accepts an optional <code>info</code> object (<code>UserInfoBase</code>: <code>employment_status</code>,
+<code>qualification</code>, <code>information_source</code>, <code>survey_data</code>, <code>data</code>). The module does not store
+it. It passes it to the <code>workspace-membership-pre-create</code> and
+<code>workspace-membership-created</code> listeners as <code>options["user_info"]</code>. To keep it, declare
+your own table from <code>UserInfoBase</code> and save it through an action in a listener:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelAction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.eventbus.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventName</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserInfoBase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">UserInfo</span><span class="p">(</span><span class="n">UserInfoBase</span><span class="p">,</span> <span class="n">table</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"workspace_user_info"</span>
+
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">foreign_key</span><span class="o">=</span><span class="s2">"workspace_user.id"</span><span class="p">)</span>
+
+
+<span class="n">user_info_action</span> <span class="o">=</span> <span class="n">ModelAction</span><span class="p">[</span><span class="n">UserInfo</span><span class="p">,</span> <span class="n">UserInfoBase</span><span class="p">,</span> <span class="n">UserInfoBase</span><span class="p">]()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">save_user_info</span><span class="p">(</span><span class="n">user</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">options</span><span class="p">[</span><span class="s2">"user_info"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">user_info_action</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">options</span><span class="p">[</span><span class="s2">"session"</span><span class="p">],</span> <span class="n">data</span><span class="o">=</span><span class="n">info</span><span class="p">,</span> <span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">},</span> <span class="n">commit</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+
+<span class="c1"># app_emitter is the one bound in "Wiring into a host app" above.</span>
+<span class="n">app_emitter</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="n">EventName</span><span class="o">.</span><span class="n">WORKSPACE_MEMBERSHIP_CREATED</span><span class="p">,</span> <span class="n">save_user_info</span><span class="p">)</span>
+</code></pre></div>
+<p>Register it on the app-bound emitter, as the workspaces hooks are: requests dispatch on
+that one, so a listener added with <code>get_emitter()</code> at import time is never called. The
+listener runs inside the join's transaction, so <code>commit=False</code> lets the row commit with
+the membership.</p>
+<p>A listener that fails does not always stop the join. The event is emitted silently: if
+the listener raises before it writes, the error is logged, the join answers 200 and the
+membership is saved without the info. If its write fails in the database, the join
+answers 500 and neither row is saved. Check what the listener needs before it writes,
+and watch the log for its errors.</p>
+<div class="admonition note">
+<p class="admonition-title">Upgrading from the built-in table</p>
+<p>The module used to declare this table itself when <code>ENABLE_USERINFO_COLLECTION</code> was set
+in the environment. That setting, <code>USERINFO_TABLE_NAME</code> and the <code>User.info</code>
+relationship are removed. If you have the table, declare the model above with your
+table's name: its data columns (<code>id</code> and the five <code>UserInfoBase</code> fields) are the
+same, so no migration is needed. The old model also had <code>ModelBase</code>'s <code>created_at</code>
+and <code>updated_at</code>. The model above does not map them. They stay in your table, and
+their database default (<code>CURRENT_TIMESTAMP</code>) still fills them on insert, but
+<code>updated_at</code> no longer changes on update; add <code>ModelBase</code> to the class to map both
+again. Add <code>index=True</code> to the fields if you rely on the old
+indexes in a fresh database, and read a user's info with
+<code>user_info_action.get(session, id=user.id)</code>.</p>
+</div>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4583,10 +4650,6 @@ POST /users/switch    (bob, {"workspace_id": 2})
 <tr>
 <td>New accounts get no default workspace</td>
 <td>The hooks were not registered, the account class is not named <code>Account</code>, <code>AUTO_CREATE_DEFAULT_WORKSPACE</code> is false, or no emitter is active for the code path.</td>
-</tr>
-<tr>
-<td><code>UserInfo</code> has no table</td>
-<td><code>ENABLE_USERINFO_COLLECTION</code> was not set in the environment before the first import of the module.</td>
 </tr>
 </tbody>
 </table>
