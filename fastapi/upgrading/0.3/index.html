@@ -797,6 +797,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../modules/facets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    facets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../modules/conversation/" class="md-nav__link">
         
   
@@ -2528,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/facets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    msflib.facets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ingestion/" class="md-nav__link">
         
   
@@ -2949,6 +3005,17 @@
     <span class="md-ellipsis">
       
         Documents: the upload service commits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#facets-placements-are-checked-where-they-enter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Facets: placements are checked where they enter
       
     </span>
   </a>
@@ -3856,6 +3923,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#facets-placements-are-checked-where-they-enter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Facets: placements are checked where they enter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#knowledge-facets-replace-the-placement-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3927,6 +4005,23 @@
 <h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>DocumentsUploadService.upload_file(...)</code></strong> drops <code>commit</code> and always commits the upload, its record and its job; passing it is a <code>TypeError</code>. A failed upload is rolled back and its stored file deleted.</li>
+</ul>
+<h2 id="facets-placements-are-checked-where-they-enter">Facets: placements are checked where they enter<a class="headerlink" href="#facets-placements-are-checked-where-they-enter" title="Permanent link">&para;</a></h2>
+<p><code>msflib-facets</code> assumes every stored placement is valid: each facet is registered,
+each nested facet is stored with the facet it nests under (<code>sub_thread_id</code> with its
+<code>conversation_id</code>), and at most eight facets may be general. It checks this when a
+create schema is built and leaves <code>place</code> callers to call <code>validate_placement</code>; no read
+or write tolerates a row that breaks it.</p>
+<ul>
+<li><strong>Backfills</strong> that write facet rows from older columns (knowledge, documents) check
+  each row's facets with <code>msflib.facets.placement.validate_placement</code> before writing.
+  A row that fails is repaired first: add the missing parent from the row it belongs
+  to (a sub-thread's conversation), or leave the row unplaced and report it. Never
+  store a nested facet without its parent: a request holding that sub-thread would read
+  the row whatever conversation it names.</li>
+<li><strong>Write facet rows on the connection</strong> (<code>session.connection().execute(...)</code>) in a
+  backfill: the <code>facet</code> table refuses writes through the session that do not come from
+  <code>FacetAction</code>.</li>
 </ul>
 <h2 id="knowledge-facets-replace-the-placement-columns">Knowledge: facets replace the placement columns<a class="headerlink" href="#knowledge-facets-replace-the-placement-columns" title="Permanent link">&para;</a></h2>
 <ul>
