@@ -13829,10 +13829,8 @@ re-derived:</p>
 <li><code>documents.ingestion.completed</code> (fired by the <code>text_document</code> ingestion
   stage, msflib.documents.services.pipeline) -&gt; enqueue an
   <code>IngestionJob(subject_type="knowledge_extraction")</code> with the matching
-  reason.</li>
-<li><code>documents.index.deleted</code> (fired once a DocumentRecord marked deleted
-  commits, with a column snapshot of it) -&gt; enqueue a delete-reason job
-  (pure archival, no re-parsing).</li>
+  reason. A document's delete job fires it too, once its vectors are gone, so a
+  delete-reason job (pure archival, no re-parsing) follows from the same event.</li>
 </ul>
 
 

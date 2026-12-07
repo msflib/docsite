@@ -16156,7 +16156,7 @@ that no request queued uses <code>for_system</code>.</p>
 
 
 <h4 id="msflib.scope.StoredEnvelope.capture" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">capture</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span></code>
+            <code class="highlight language-python"><span class="n">capture</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
@@ -16168,6 +16168,10 @@ that no request queued uses <code>for_system</code>.</p>
     <div class="doc doc-contents ">
 
         <p>The scope of <code>envelope</code> and who is calling.</p>
+<p>With <code>scope_class</code>, only the fields that class has are kept, for a job that
+restores a narrower scope than the request's: a <code>DrivelinkScope</code> stored as an
+<code>AccountScope</code>. Raises <code>ScopeValidationError</code> when the kept fields do not
+restore to <code>scope_class</code>, so the mismatch shows in the request, not the job.</p>
 
 
     </div>
@@ -22871,7 +22875,7 @@ that no request queued uses <code>for_system</code>.</p>
 
 
 <h5 id="msflib.scope.stored.StoredEnvelope.capture" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">capture</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span></code>
+            <code class="highlight language-python"><span class="n">capture</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
@@ -22883,6 +22887,10 @@ that no request queued uses <code>for_system</code>.</p>
     <div class="doc doc-contents ">
 
         <p>The scope of <code>envelope</code> and who is calling.</p>
+<p>With <code>scope_class</code>, only the fields that class has are kept, for a job that
+restores a narrower scope than the request's: a <code>DrivelinkScope</code> stored as an
+<code>AccountScope</code>. Raises <code>ScopeValidationError</code> when the kept fields do not
+restore to <code>scope_class</code>, so the mismatch shows in the request, not the job.</p>
 
 
     </div>

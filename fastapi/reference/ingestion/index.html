@@ -3764,17 +3764,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ingestion.services.scope.capture_context_envelope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        capture_context_envelope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.ingestion.services.scope.load_job_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6152,17 +6141,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.ingestion.services.scope.capture_context_envelope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        capture_context_envelope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.ingestion.services.scope.load_job_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6789,7 +6767,7 @@ same broker.</p>
 
 
 <h3 id="msflib.ingestion.contracts.PipelineDefinition" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">PipelineDefinition</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">locate_subject</span><span class="p">:</span> <span class="n">SubjectLocator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capture_envelope</span><span class="p">:</span> <span class="n">EnvelopeCapture</span> <span class="o">=</span> <span class="n">StoredEnvelope</span><span class="o">.</span><span class="n">capture</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">PipelineDefinition</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">locate_subject</span><span class="p">:</span> <span class="n">SubjectLocator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span> <span class="o">=</span> <span class="n">TenantScope</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -6805,8 +6783,8 @@ same broker.</p>
         <p>One pipeline kind: its stages, and what <code>POST /jobs/trigger</code> needs to queue it.</p>
 <p><code>locate_subject(session, subject_id)</code> returns where the subject lives, or <code>None</code>
 if it does not exist; the trigger refuses a subject outside the caller's tenant and
-workspace. <code>capture_envelope(envelope)</code> turns the triggering request's envelope
-into the stored envelope the kind's stages restore.</p>
+workspace. <code>scope_class</code> is the scope the kind's stages restore: the trigger
+stores the request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
 
 
 
@@ -7220,7 +7198,7 @@ no base class required, only this shape.</p>
 
 
 <h4 id="msflib.ingestion.contracts.stage.PipelineDefinition" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">PipelineDefinition</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">locate_subject</span><span class="p">:</span> <span class="n">SubjectLocator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">capture_envelope</span><span class="p">:</span> <span class="n">EnvelopeCapture</span> <span class="o">=</span> <span class="n">StoredEnvelope</span><span class="o">.</span><span class="n">capture</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">PipelineDefinition</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span> <span class="n">locate_subject</span><span class="p">:</span> <span class="n">SubjectLocator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span> <span class="o">=</span> <span class="n">TenantScope</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -7236,8 +7214,8 @@ no base class required, only this shape.</p>
         <p>One pipeline kind: its stages, and what <code>POST /jobs/trigger</code> needs to queue it.</p>
 <p><code>locate_subject(session, subject_id)</code> returns where the subject lives, or <code>None</code>
 if it does not exist; the trigger refuses a subject outside the caller's tenant and
-workspace. <code>capture_envelope(envelope)</code> turns the triggering request's envelope
-into the stored envelope the kind's stages restore.</p>
+workspace. <code>scope_class</code> is the scope the kind's stages restore: the trigger
+stores the request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
 
 
 
@@ -9434,27 +9412,6 @@ raises on some drivers instead of matching nothing.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="msflib.ingestion.services.scope.capture_context_envelope" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">capture_context_envelope</span><span class="p">(</span><span class="n">capture</span><span class="p">:</span> <span class="n">EnvelopeCapture</span> <span class="o">=</span> <span class="n">StoredEnvelope</span><span class="o">.</span><span class="n">capture</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span></code>
-
-<a href="#msflib.ingestion.services.scope.capture_context_envelope" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>The stored envelope of the write in progress, for a hook that queues work.</p>
-<p>A request publishes its envelope around the write with <code>lifecycle_context(envelope)</code>,
-and <code>capture</code> stores it. Work with no request publishes
-<code>StoredEnvelope.for_system(placement)</code> the same way. <code>None</code> when neither did.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h4 id="msflib.ingestion.services.scope.load_job_envelope" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">load_job_envelope</span><span class="p">(</span><span class="n">job</span><span class="p">:</span> <span class="n">IngestionJob</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span></code>
 
@@ -9555,7 +9512,7 @@ for one that does not restore to <code>scope_class</code>: a retry cannot supply
 
 
 <h4 id="msflib.ingestion.services.sync.sync_model_to_queue" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">sync_model_to_queue</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">type</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">queue</span><span class="p">:</span> <span class="n">IngestionSubjectQueue</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">IngestionSubjectSnapshot</span><span class="p">],</span> <span class="n">emitter</span><span class="p">:</span> <span class="n">AppEmitter</span><span class="p">,</span> <span class="n">capture_envelope</span><span class="p">:</span> <span class="n">EnvelopeCapture</span> <span class="o">=</span> <span class="n">StoredEnvelope</span><span class="o">.</span><span class="n">capture</span><span class="p">,</span> <span class="n">on</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">ModelWriteOperation</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'create'</span><span class="p">,</span> <span class="s1">'update'</span><span class="p">,</span> <span class="s1">'delete'</span><span class="p">),</span> <span class="n">on_error</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'log'</span><span class="p">,</span> <span class="s1">'raise'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'log'</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="n">sync_model_to_queue</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">type</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">queue</span><span class="p">:</span> <span class="n">IngestionSubjectQueue</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">IngestionSubjectSnapshot</span><span class="p">],</span> <span class="n">emitter</span><span class="p">:</span> <span class="n">AppEmitter</span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">on</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">ModelWriteOperation</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'create'</span><span class="p">,</span> <span class="s1">'update'</span><span class="p">,</span> <span class="s1">'delete'</span><span class="p">),</span> <span class="n">on_error</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'log'</span><span class="p">,</span> <span class="s1">'raise'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'log'</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
 
 <a href="#msflib.ingestion.services.sync.sync_model_to_queue" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -9563,8 +9520,8 @@ for one that does not restore to <code>scope_class</code>: a retry cannot supply
     <div class="doc doc-contents ">
 
         <p>Keep <code>queue</code>'s kind in step with <code>model</code>; a disabled queue is skipped silently.</p>
-<p>A job takes the envelope the write published (<code>capture_context_envelope</code>), stored
-by <code>capture_envelope</code>.</p>
+<p>A job takes the envelope the write published with <code>lifecycle_context(envelope)</code>,
+narrowed to <code>scope_class</code>, the scope the kind's stages restore.</p>
 <p>See <code>msflib.actions.on_model_write</code> for <code>on_error</code> and idempotency;
 <code>reset_model_sync</code> removes the hook.</p>
 
