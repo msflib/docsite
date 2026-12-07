@@ -2901,6 +2901,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingestion: a job keeps the envelope it was queued with
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#authz-and-membership-one-registered-check-per-dimension" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3790,6 +3801,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingestion: a job keeps the envelope it was queued with
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#authz-and-membership-one-registered-check-per-dimension" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3863,6 +3885,16 @@
 
 <h1 id="upgrading-to-03">Upgrading to 0.3<a class="headerlink" href="#upgrading-to-03" title="Permanent link">&para;</a></h1>
 <p>msflib ships no migrations: a host app migrates its own database. This page lists what a host changes when it moves a module from 0.2 to 0.3. Each module's own page describes the 0.3 behaviour.</p>
+<h2 id="ingestion-a-job-keeps-the-envelope-it-was-queued-with">Ingestion: a job keeps the envelope it was queued with<a class="headerlink" href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>ingestionjob</code></strong>: add <code>stored_envelope</code> (text, nullable). Existing rows keep <code>NULL</code>.</li>
+<li><strong>New, optional</strong>: <code>envelope=</code> (a <code>msflib.scope.StoredEnvelope</code>) on <code>IngestionJobAction.enqueue_unique</code> and <code>enqueue_unique_created</code>, <code>IngestionDispatchService.enqueue_and_dispatch</code> and <code>enqueue_and_dispatch_created</code>, <code>IngestionSubjectQueue.enqueue</code> and <code>enqueue_snapshot</code>. Through the dispatch service or the queue, an envelope in another tenant or workspace than the job's placement is a <code>ValueError</code>; <code>IngestionJobAction</code> stores the envelope as given, so code that calls it directly checks the placement itself.</li>
+<li><strong>Changed</strong>: <code>PipelineDefinition(subject_scope=...)</code> is replaced by <code>locate_subject=</code>, with no shim; passing <code>subject_scope</code> is a <code>TypeError</code>. The function returns a <code>TenantPlacement</code> in place of a <code>(tenant_id, workspace_id)</code> tuple, or <code>None</code>. <code>SubjectScopeResolver</code> is replaced by <code>SubjectLocator</code>, and documents' <code>document_record_scope</code> by <code>locate_document_record</code>.</li>
+<li><strong>New</strong>: <code>PipelineDefinition(capture_envelope=...)</code>, a function <code>(envelope)</code> returning the <code>StoredEnvelope</code> the kind's stages restore. <code>POST /jobs/trigger</code> calls it with the caller's envelope, so a triggered job runs for the caller who triggered it. The default is <code>StoredEnvelope.capture</code>; declare one when your stages restore a scope class other than the request's.</li>
+<li><strong>New</strong>: <code>sync_model_to_queue(capture_envelope=...)</code>. The hook queues each job with the envelope the write published: wrap the write in <code>lifecycle_context(envelope)</code> (<code>msflib.eventbus</code>) in a request, or in <code>lifecycle_context(StoredEnvelope.for_system(placement))</code> in a scheduled task or a command. A write that publishes neither queues a job with no envelope.</li>
+<li><strong>New</strong>: <code>StoredEnvelope.for_system(placement)</code> (<code>msflib.scope</code>), the envelope of work no request queued: the placement's tenant and workspace, with no caller.</li>
+<li><strong>A stage of your own</strong> that needs a scope reads it with <code>context.restore_envelope(ScopeClass)</code> (in a raw <code>Stage</code>, <code>restore_job_envelope(context.job, ScopeClass)</code> from <code>msflib.ingestion.services.scope</code>). It raises <code>TerminalStageError</code> for a job with no stored envelope, so queue such work with one.</li>
+</ul>
 <h2 id="authz-and-membership-one-registered-check-per-dimension">Authz and membership: one registered check per dimension<a class="headerlink" href="#authz-and-membership-one-registered-check-per-dimension" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>msflib.authz.router.router(...)</code></strong> no longer takes <code>is_tenant_member</code> or <code>is_workspace_member</code>; passing either is a <code>TypeError</code>. The caller and an account added to a group are both checked with the check registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> for <code>tenant_id</code> and <code>workspace_id</code>. A host that passed its own check registers it at startup instead: <code>MEMBERSHIP_REGISTRY.register("workspace_id", check, replace=True)</code>. <code>GroupService</code> drops the same two parameters, and <code>GroupService.add_member(session, group_id=..., envelope=...)</code> takes the request's envelope extended to <code>AccountScope</code> in place of <code>account_id</code>, <code>added_by_account_id</code> and <code>scope</code>: the scope's <code>account_id</code> is the account added, the principal the one adding it, and the added account's membership is always checked.</li>

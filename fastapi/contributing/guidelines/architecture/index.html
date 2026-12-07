@@ -3369,6 +3369,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-6 · Authorization is a scope decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-7 · Membership is a scope constraint
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4061,6 +4083,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-6 · Authorization is a scope decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-7 · Membership is a scope constraint
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4385,18 +4429,22 @@ before a function takes an envelope, ask what its final filter is for:</p>
 <li>It finds the rows or configuration that apply to <strong>where the work runs</strong>, the
   same way whether a request or a queued job asks: it takes a typed scope
   (<code>AccountScope</code>). A request builds it from its envelope at its boundary; a job
-  restores the envelope the request saved with it,
-  <code>StoredEnvelope.load(text).restore(ScopeType)</code>; the stored-envelope column on jobs
-  and records is planned (#435).</li>
+  restores the envelope it was queued with,
+  <code>StoredEnvelope.load(text).restore(ScopeType)</code>. The job is the only place one is
+  stored (<code>IngestionJob.stored_envelope</code>, <code>context.restore_envelope(ScopeType)</code>):
+  a request's own, the preceding job's for follow-on work, or
+  <code>StoredEnvelope.for_system(placement)</code> for work no request queued, which has no
+  principal. Documents and knowledge stages restore it in #457 and #458.</li>
 </ul>
 <p>An envelope that is unpacked into a few ids just before the filter, or built
 from a row so a job can call a function, is a sign the function wanted a
 scope.</p>
-<p>A worker or an event handler has no request, so it has no envelope: it reads the
-placement of the row it acts for (<code>msflib.scope.PlacementReader</code> reads one
-off any row). Once jobs and records have the stored-envelope column (planned,</p>
-<h1 id="435-it-restores-the-envelope-the-request-saved-with-the-work-instead">435), it restores the envelope the request saved with the work instead<a class="headerlink" href="#435-it-restores-the-envelope-the-request-saved-with-the-work-instead" title="Permanent link">&para;</a></h1>
-<p>(<code>StoredEnvelope</code>). Two sites that handed ai_core's registry an envelope built from a
+<p>A worker or an event handler has no request, so it has no live envelope: it reads
+the placement of the row it acts for (<code>msflib.scope.PlacementReader</code> reads one
+off any row). For a scope it restores the envelope its job was queued with
+(<code>StoredEnvelope</code>), which is a request's or, for system work, one with no
+principal; it never builds one from a row. Until #457 and #458, documents' and
+knowledge's stages still read the row. Two sites that handed ai_core's registry an envelope built from a
 record were removed in #401.</p>
 <p>Don't add core types for stored grants, or module types that duplicate
 authz's. A module may still define its own <code>*Reach</code> for reach it derives

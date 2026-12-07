@@ -4240,7 +4240,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Background work</strong> skips stages 1 to 3: <code>StoredEnvelope.restore(...)</code> gives the scope and the caller with no roles, and the job filters with it. No job saves one yet: the stored-envelope column is planned (#435), and until then a job reads the placement of its row.</p>
+<p><strong>Background work</strong> skips stages 1 to 3: <code>StoredEnvelope.restore(...)</code> gives the scope and the caller with no roles, and the job filters with it. An ingestion job keeps one in <code>IngestionJob.stored_envelope</code> and a stage reads it with <code>context.restore_envelope(ScopeType)</code>; a stage fails a job that has none. Documents and knowledge do not pass one when they queue work yet (planned, #435), so their stages still read the placement of the row.</p>
 <ul>
 <li><strong>Only stage 3 is policy.</strong> An enforcement level (<code>log-only</code>, <code>shadow</code>,
   <code>enforce</code>) applies to stage 3 alone; stages 1, 2 and 4 always hold. A check
