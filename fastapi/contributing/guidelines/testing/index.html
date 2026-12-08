@@ -4080,7 +4080,9 @@ sets an override that names a model column the schema does not hold through
 <h3 id="tst-4-unit-tests-never-call-live-services">TST-4 · Unit tests never call live services<a class="headerlink" href="#tst-4-unit-tests-never-call-live-services" title="Permanent link">&para;</a></h3>
 <p>Stub LLM resolution, external APIs and brokers. A test that passes only when a
 live provider is reachable is a bug in the test. Tests that need live
-backends use the <code>integration</code> marker or a <code>RUN_LIVE_*</code> environment gate.</p>
+backends use the <code>integration</code> marker or a <code>RUN_LIVE_*</code> environment gate. A
+test that needs PostgreSQL asks for the <code>postgres_engine</code> or
+<code>postgres_engine_empty</code> fixture, which does both (<a href="../../#live-postgresql-tests">Live PostgreSQL tests</a>).</p>
 <h3 id="tst-5-a-pre-existing-failure-is-still-a-failure">TST-5 · A pre-existing failure is still a failure<a class="headerlink" href="#tst-5-a-pre-existing-failure-is-still-a-failure" title="Permanent link">&para;</a></h3>
 <p>Showing that a test also fails without your change (for example with
 <code>git stash</code>) proves you didn't cause it, not that it's fine. Find the cause, then

@@ -3104,6 +3104,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Running tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#live-postgresql-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live PostgreSQL tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4021,6 +4038,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Running tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#live-postgresql-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live PostgreSQL tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4255,6 +4289,30 @@
 <li>Several modules set <code>testpaths</code> to <code>msflib/&lt;module&gt;/tests</code>.</li>
 <li>CI runs the pytest workflow with Postgres enabled. <code>testsite/docker-compose.yml</code> defines a local Redis broker for the ingestion worker.</li>
 </ul>
+<h3 id="live-postgresql-tests">Live PostgreSQL tests<a class="headerlink" href="#live-postgresql-tests" title="Permanent link">&para;</a></h3>
+<p>A test that needs a real PostgreSQL server (row locks, advisory locks, savepoints, transactional DDL) asks for a fixture from the <code>msflib.utils.tests.postgres</code> plugin. The root <code>conftest.py</code> loads it for <code>core</code>. A module with its own <code>[tool.pytest.ini_options]</code> is its own pytest root, so it loads the plugin itself with <code>addopts = "-p msflib.utils.tests.postgres"</code>, as <code>ingestion</code>, <code>knowledge</code> and <code>facets</code> do. The plugin provides:</p>
+<ul>
+<li><code>postgres_engine</code>: an engine on a new database with every table on <code>SQLModel.metadata</code>;</li>
+<li><code>postgres_engine_empty</code>: an engine on a new, empty database, for a test that creates its own tables or runs migrations.</li>
+</ul>
+<p>Each test gets a database of its own, dropped afterwards, and is marked <code>integration</code>. A fixture of another scope, such as a module-scoped engine, uses <code>create_scratch_database()</code> itself and marks its Postgres case <code>integration</code>.</p>
+<!-- doc-code: off -->
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_a_second_writer_waits</span><span class="p">(</span><span class="n">postgres_engine</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">postgres_engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">first</span><span class="p">,</span> <span class="n">Session</span><span class="p">(</span><span class="n">postgres_engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">second</span><span class="p">:</span>
+        <span class="o">...</span>
+</code></pre></div>
+<p>Where a suite's conftest builds <code>session</code> from an engine fixture, override that fixture in the live test file so the whole test runs on Postgres:</p>
+<!-- doc-code: off -->
+<div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"engine"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_postgres_engine</span><span class="p">(</span><span class="n">postgres_engine</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">postgres_engine</span>
+</code></pre></div>
+<p>The tests run only when the run opts in (TST-4); otherwise they are skipped. Set <code>RUN_LIVE_POSTGRES_TESTS=1</code> and <code>TEST_POSTGRES_URL</code> to a server where your role can create databases. CI's Postgres container sets both. Locally, Postgres.app or a container works:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">RUN_LIVE_POSTGRES_TESTS</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">TEST_POSTGRES_URL</span><span class="o">=</span>postgresql://postgres:postgres@localhost:5432/postgres
+pytest<span class="w"> </span>modules/knowledge
+</code></pre></div>
+<p>The fixtures use psycopg (v3) where it is installed and psycopg2 otherwise; name a driver in the URL (<code>postgresql+psycopg2://</code>) to choose one.</p>
 <h2 id="linting-and-typing">Linting and typing<a class="headerlink" href="#linting-and-typing" title="Permanent link">&para;</a></h2>
 <p>Ruff, flake8 and mypy are configured at the repository root.</p>
 <ul>
