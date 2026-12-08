@@ -3032,17 +3032,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.conversation.contracts.ConversationScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ConversationScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.conversation.contracts.participants" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3089,23 +3078,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.conversation.contracts.scope.ConversationScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ConversationScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -6665,17 +6637,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.conversation.contracts.ConversationScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ConversationScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.conversation.contracts.participants" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6722,23 +6683,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#msflib.conversation.contracts.scope.ConversationScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ConversationScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -8575,10 +8519,10 @@
 <p>All table access goes through these action classes; mutations use the
 <code>ModelAction</code> <code>super()</code> methods so ModelBase lifecycle events
 (<code>conversation-create-pre-commit</code> etc.) fire automatically.</p>
-<p><code>ConversationAction</code> is the only action that reads by
-:class:<code>~msflib.conversation.contracts.ConversationScope</code> (<code>tenant_id</code> +
-<code>workspace_id</code>) — it is the action behind <code>resolve_conversation</code> (§5.3),
-turning a caller-supplied <code>conversation_id</code> string into a validated row.
+<p><code>ConversationAction</code> is the only action that reads by the request's scope
+(<code>tenant_id</code>, <code>workspace_id</code> and the <code>CONVERSATION_KEY</code> facet) — it is the
+action behind <code>resolve_conversation</code> (§5.3), turning a caller-supplied
+<code>conversation_id</code> string into a validated row.
 Every other action in this module (members, threads, messages, reactions,
 pins, resource links) operates on the already-resolved integer
 <code>conversation_id</code> FK, not the scope contract — see architecture doc §5.2.</p>
@@ -8649,7 +8593,7 @@ mirroring how <code>ConversationAction</code> owns conversation-row persistence.
 
 
 <h4 id="msflib.conversation.actions.ConversationAction.create_with_owner" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_with_owner</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_with_owner</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.actions.ConversationAction.create_with_owner" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8679,7 +8623,7 @@ own input-validation errors) rather than an uncaught
 
 
 <h4 id="msflib.conversation.actions.ConversationAction.create_with_members" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_with_members</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">ConversationKind</span><span class="p">,</span> <span class="n">visibility</span><span class="p">:</span> <span class="n">ConversationVisibility</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">members</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">direct_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">requesting</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_with_members</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">ConversationKind</span><span class="p">,</span> <span class="n">visibility</span><span class="p">:</span> <span class="n">ConversationVisibility</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">members</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">direct_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">requesting</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.actions.ConversationAction.create_with_members" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8704,7 +8648,7 @@ inherent order to key off of otherwise).</p>
 
 
 <h4 id="msflib.conversation.actions.ConversationAction.get_or_create_direct" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_or_create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">ConversationKind</span><span class="p">,</span> <span class="n">direct_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">members</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">requesting</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">get_or_create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">ConversationKind</span><span class="p">,</span> <span class="n">direct_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">members</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span> <span class="n">requesting</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MemberKind</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.actions.ConversationAction.get_or_create_direct" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8735,7 +8679,7 @@ the winner's row instead of raising or creating a duplicate.</p>
 
 
 <h4 id="msflib.conversation.actions.ConversationAction.list_visible" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">list_visible</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">eligibility</span><span class="p">:</span> <span class="n">MemberEligibility</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ConversationKind</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">include_archived</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span></code>
+            <code class="highlight language-python"><span class="n">list_visible</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">eligibility</span><span class="p">:</span> <span class="n">MemberEligibility</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ConversationKind</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">include_archived</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span></code>
 
 <a href="#msflib.conversation.actions.ConversationAction.list_visible" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8929,7 +8873,7 @@ row and deadlocking.</p>
 
 
 <h4 id="msflib.conversation.actions.MemberAction.list_for_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">list_for_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">member_kind</span><span class="p">:</span> <span class="n">MemberKind</span><span class="p">,</span> <span class="n">member_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MemberStatus</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">list_for_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">member_kind</span><span class="p">:</span> <span class="n">MemberKind</span><span class="p">,</span> <span class="n">member_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MemberStatus</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.actions.MemberAction.list_for_member" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -9785,71 +9729,6 @@ matching <code>workspace_id</code>'s existing (already-int) convention.</p>
 
 </div>
 
-<div class="doc doc-object doc-class">
-
-
-
-<h3 id="msflib.conversation.contracts.ConversationScope" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ConversationScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
-  </span>
-
-<a href="#msflib.conversation.contracts.ConversationScope" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="TenantScope(tenant_id: int, workspace_id: int | None)
-
-  
-      dataclass
-   (msflib.scope.TenantScope)" href="../core/scope/#msflib.scope.TenantScope">TenantScope</a></code></p>
-
-
-
-        <p>Validated scope filter values, typed to the conversation model columns.</p>
-<p><code>workspace_id=None</code> means the explicit workspace-less bucket (rendered
-as <code>IS NULL</code>), matching the scope system's explicit-null semantics.</p>
-<p><code>conversation_id</code>/<code>sub_thread_id</code> identify a <em>specific</em> conversation
-(and, optionally, thread within it) rather than acting as a hierarchical
-visibility filter the way they do in the knowledge module — this module
-is the one that resolves those strings into rows in the first place
-(architecture doc §5.3), so most reads bind them by equality once a
-conversation has been resolved. They are <code>None</code> for list-style
-operations that are not yet scoped to one conversation (e.g. "list my
-conversations").</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
 
 
 <div class="doc doc-object doc-module">
@@ -9864,7 +9743,7 @@ conversations").</p>
 
     <div class="doc doc-contents ">
 
-        <p>Who is asking — the actor-side counterpart to :class:<code>ConversationScope</code>.</p>
+        <p>Who is asking — the actor-side counterpart to the request's scope.</p>
 <p><code>Participant</code> is the boundary projection of an authenticated caller (human
 account or agent) into the <code>(kind, id-string)</code> shape membership rows use
 (architecture doc §3.1/§13.1) — never an FK into the account module.</p>
@@ -10011,13 +9890,11 @@ matching <code>workspace_id</code>'s existing (already-int) convention.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Typed compiled-scope contract for the conversation module.</p>
-<p><code>DimensionCompiler</code> validates a <code>ScopeEnvelope</code> against a profile and projects
-it to string-typed sink formats; <code>ConversationScope</code> extends core's <code>TenantScope</code>
-and is the domain-typed projection consumers of <em>this</em> module use — built once
-from the envelope with <code>ScopeEnvelope.extend</code> (<code>conversation.scope.build_scope</code>),
-then passed typed through services -&gt; actions with certain, non-defensive
-attribute access.</p>
+        <p>The conversation module's facets: the conversation and the thread a request names.</p>
+<p>A scope holds them in <code>facets</code> (<code>msflib.scope.TenantScope</code>), set from the request
+with <code>ScopeEnvelope.with_facets</code> (<code>conversation.scope.build_scope</code>). Read one with
+its typed key: <code>scope.facets.get(CONVERSATION_KEY)</code> is the conversation's <code>public_id</code>
+or <code>None</code> when the request names none, as for "list my conversations".</p>
 
 
 
@@ -10037,71 +9914,6 @@ attribute access.</p>
 
 
 
-
-<div class="doc doc-object doc-class">
-
-
-
-<h4 id="msflib.conversation.contracts.scope.ConversationScope" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ConversationScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
-  </span>
-
-<a href="#msflib.conversation.contracts.scope.ConversationScope" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="TenantScope(tenant_id: int, workspace_id: int | None)
-
-  
-      dataclass
-   (msflib.scope.TenantScope)" href="../core/scope/#msflib.scope.TenantScope">TenantScope</a></code></p>
-
-
-
-        <p>Validated scope filter values, typed to the conversation model columns.</p>
-<p><code>workspace_id=None</code> means the explicit workspace-less bucket (rendered
-as <code>IS NULL</code>), matching the scope system's explicit-null semantics.</p>
-<p><code>conversation_id</code>/<code>sub_thread_id</code> identify a <em>specific</em> conversation
-(and, optionally, thread within it) rather than acting as a hierarchical
-visibility filter the way they do in the knowledge module — this module
-is the one that resolves those strings into rows in the first place
-(architecture doc §5.3), so most reads bind them by equality once a
-conversation has been resolved. They are <code>None</code> for list-style
-operations that are not yet scoped to one conversation (e.g. "list my
-conversations").</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
 
 
 
@@ -10473,7 +10285,7 @@ optional <code>ai_core</code> call.</p>
 
 
 <h4 id="msflib.conversation.integrations.ai_bridge.ConversationTranscriptWriter" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ConversationTranscriptWriter</span><span class="p">(</span><span class="n">make_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Session</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">user</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">agent_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">agent_role</span><span class="p">:</span> <span class="n">MemberRole</span> <span class="o">=</span> <span class="n">MemberRole</span><span class="o">.</span><span class="n">member</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">ConversationSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">eligibility</span><span class="p">:</span> <span class="n">MemberEligibility</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">ConversationTranscriptWriter</span><span class="p">(</span><span class="n">make_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Session</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">user</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">agent_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">agent_role</span><span class="p">:</span> <span class="n">MemberRole</span> <span class="o">=</span> <span class="n">MemberRole</span><span class="o">.</span><span class="n">member</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">ConversationSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">eligibility</span><span class="p">:</span> <span class="n">MemberEligibility</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#msflib.conversation.integrations.ai_bridge.ConversationTranscriptWriter" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -12581,7 +12393,7 @@ router raises <code>ValueError</code> when either has no registered check.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Build the typed <code>ConversationScope</code> from a request's <code>ScopeEnvelope</code>.</p>
+        <p>Build a conversation request's scope from its <code>ScopeEnvelope</code>.</p>
 
 
 
@@ -12607,7 +12419,7 @@ router raises <code>ValueError</code> when either has no registered check.</p>
 
 
 <h3 id="msflib.conversation.scope.build_scope" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_scope</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ConversationScope</span></code>
+            <code class="highlight language-python"><span class="n">build_scope</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TenantScope</span></code>
 
 <a href="#msflib.conversation.scope.build_scope" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -12615,8 +12427,8 @@ router raises <code>ValueError</code> when either has no registered check.</p>
     <div class="doc doc-contents ">
 
         <p>Compile <code>envelope</code> through the conversation <code>operation</code> profile.</p>
-<p><code>conversation_id</code> and <code>sub_thread_id</code> are selectors from the validated request;
-they are layered on the envelope's server-decided identity, never read from it. Raises
+<p><code>conversation_id</code> and <code>sub_thread_id</code> are selectors from the validated request,
+set on the scope's facets over the envelope's server-decided identity. Raises
 <code>ScopeError</code> for an envelope the profile rejects, such as one without a tenant.</p>
 
 
@@ -12759,14 +12571,14 @@ they're wiring, not per-call data — while <code>scope</code>/<code>participant
 
 
 <h4 id="msflib.conversation.services.AccessService.resolve_conversation" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_conversation</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">resolve_conversation</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.AccessService.resolve_conversation" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Turn <code>scope.conversation_id</code> into a verified row (exists, tenant
+        <p>Turn the scope's <code>CONVERSATION_KEY</code> facet into a verified row (exists, tenant
 matches, caller may read it), plus the membership row the access
 check already had to load. Everything downstream — checkpointer
 config, memory namespaces, knowledge scope — should flow through a
@@ -12866,7 +12678,7 @@ conversation is.</p>
 
 
 <h4 id="msflib.conversation.services.ChannelService.create_channel" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_channel</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_channel</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.ChannelService.create_channel" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -12890,7 +12702,7 @@ so callers don't have to re-query for a row just inserted.</p>
 
 
 <h4 id="msflib.conversation.services.ChannelService.create_personal" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_personal</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_personal</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.ChannelService.create_personal" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -12910,7 +12722,7 @@ are always this method's own fixed values, not the caller's.</p>
 
 
 <h4 id="msflib.conversation.services.ChannelService.create_direct" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">participants</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Participant</span><span class="p">],</span> <span class="n">requested_kind</span><span class="p">:</span> <span class="n">ConversationKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">participants</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Participant</span><span class="p">],</span> <span class="n">requested_kind</span><span class="p">:</span> <span class="n">ConversationKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.ChannelService.create_direct" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -13760,14 +13572,14 @@ they're wiring, not per-call data — while <code>scope</code>/<code>participant
 
 
 <h5 id="msflib.conversation.services.access.AccessService.resolve_conversation" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_conversation</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">resolve_conversation</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">participant</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.access.AccessService.resolve_conversation" class="headerlink" title="Permanent link">&para;</a></h5>
 
 
     <div class="doc doc-contents ">
 
-        <p>Turn <code>scope.conversation_id</code> into a verified row (exists, tenant
+        <p>Turn the scope's <code>CONVERSATION_KEY</code> facet into a verified row (exists, tenant
 matches, caller may read it), plus the membership row the access
 check already had to load. Everything downstream — checkpointer
 config, memory namespaces, knowledge scope — should flow through a
@@ -14043,7 +13855,7 @@ action classes directly.</p>
 
 
 <h5 id="msflib.conversation.services.channels.ChannelService.create_channel" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_channel</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_channel</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span><span class="p">,</span> <span class="n">created_by</span><span class="p">:</span> <span class="n">Participant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.channels.ChannelService.create_channel" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -14067,7 +13879,7 @@ so callers don't have to re-query for a row just inserted.</p>
 
 
 <h5 id="msflib.conversation.services.channels.ChannelService.create_personal" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_personal</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_personal</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="n">Participant</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">ConversationCreate</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.channels.ChannelService.create_personal" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -14087,7 +13899,7 @@ are always this method's own fixed values, not the caller's.</p>
 
 
 <h5 id="msflib.conversation.services.channels.ChannelService.create_direct" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">ConversationScope</span><span class="p">,</span> <span class="n">participants</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Participant</span><span class="p">],</span> <span class="n">requested_kind</span><span class="p">:</span> <span class="n">ConversationKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">create_direct</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">,</span> <span class="n">participants</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Participant</span><span class="p">],</span> <span class="n">requested_kind</span><span class="p">:</span> <span class="n">ConversationKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Conversation</span><span class="p">,</span> <span class="n">ConversationMember</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.conversation.services.channels.ChannelService.create_direct" class="headerlink" title="Permanent link">&para;</a></h5>
 

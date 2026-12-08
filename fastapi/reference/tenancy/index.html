@@ -4413,7 +4413,7 @@ recovers the winner's canonical row, exactly like
 <p>Mirrors <code>msflib.auth.deps.get_current_workspace</code>/<code>get_current_account</code>:
 resolved once, at the endpoint boundary, from a real DB lookup -- so
 <code>ScopeEnvelope</code> (and the domain-typed scopes compiled from it, e.g.
-<code>ConversationScope</code>) carries the same validated tenant
+<code>DocumentScope</code>) carries the same validated tenant
 identity that gets stamped onto rows at write time, rather than an
 unresolved placeholder passed through from deep inside action/service code.
 Pass the result to <code>msflib.scope.get_scope_dependencies</code>'s
@@ -4769,7 +4769,7 @@ that race raise rather than duplicate, but it does not retry.</p>
         <p>Resolve the real tenant id for a scope-carried <code>tenant_id</code> dimension.</p>
 <p>This is the one place in the codebase that decides how a caller's
 scope/domain-typed-scope <code>tenant_id</code> (a string, per <code>ScopeEnvelope</code>'s
-dimension convention -- see <code>ConversationScope</code>)
+dimension convention -- see <code>TenantScope</code>)
 turns into the real int FK value: prefer <code>dim_value</code> when it's already
 a resolved tenant id (set once, at the endpoint boundary, by a
 <code>get_current_tenant</code>-backed dependency -- see <code>msflib.tenancy.deps</code>

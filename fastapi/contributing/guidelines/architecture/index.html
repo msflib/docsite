@@ -4322,12 +4322,11 @@ has a worked example of each case.</p>
 data rather than a field: registering a facet named like a field of a facet
 holder, or declaring a field named like a registered facet, is an error.
 Dimensions are ordered by priority and then by key, so a compiled key does not
-depend on registration order. <code>msflib.scope.FacetScope</code> (a <code>TenantScope</code>) and
+depend on registration order. Every <code>msflib.scope.TenantScope</code> and
 <code>FacetPlacement</code> hold every facet in one field, <code>facets: Facets</code>, keyed by
 canonical dimension key; a facet's name can therefore never shadow a field or a
 method. A module adds its facet with <code>envelope.with_facets(conversation_id=...)</code>,
-which keeps the facets, the tenant, workspace and account the scope already
-holds, and checks each value against its spec. Code that reads one facet
+which keeps the scope's type, its other fields and facets, and checks each value against its spec. Code that reads one facet
 declares a typed key beside the spec (<code>FacetKey("site_id", int)</code>) and reads
 <code>scope.facets.get(key)</code>, which is typed and raises for a key that names no
 registered facet, so a misspelled name never reads as "not placed"; a module that stores rows reads every
@@ -4338,8 +4337,8 @@ out-of-range id for one is rejected when it is built, and <code>PrincipalContext
 checks its <code>account_id</code> the same way. A registry that has no spec for a
 dimension checks its values with <code>DIMENSION_REGISTRY</code>'s spec, so a row-id
 dimension is a row id everywhere, and a module does not repeat that check.
-Reference: <code>knowledge/planner/scope_rewriter.py</code>, which extends the envelope to
-<code>FacetScope</code>, and <code>ai_core/services/scope_metadata.py</code>.</p>
+Reference: <code>knowledge/planner/scope_rewriter.py</code>, which reads every facet of the
+request's <code>TenantScope</code>, and <code>ai_core/services/scope_metadata.py</code>.</p>
 <h3 id="scp-5-scope-placement-and-reach-tiers-and-facets">SCP-5 · Scope, placement and reach; tiers and facets<a class="headerlink" href="#scp-5-scope-placement-and-reach-tiers-and-facets" title="Permanent link">&para;</a></h3>
 <div class="admonition note">
 <p class="admonition-title">Target design (msflib/fastapi#403)</p>
@@ -4363,7 +4362,7 @@ existing filters were written before this rule and differ from one another: know
 <td><code>*Scope</code></td>
 <td>a request</td>
 <td>Where the request is now. Server-decided, one value per request, held by the request's <code>ScopeEnvelope</code> as <code>envelope.scope</code>. <code>AccountScope</code> adds the account the request runs for, which tiered lookups resolve for.</td>
-<td><code>TenantScope</code>, <code>ConversationScope</code>, <code>AccountScope</code></td>
+<td><code>TenantScope</code>, <code>AccountScope</code>, <code>DocumentScope</code></td>
 </tr>
 <tr>
 <td><code>*Placement</code></td>

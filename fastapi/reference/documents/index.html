@@ -5233,7 +5233,7 @@ and is only cleared when clear_private=True is explicitly requested.</p>
 
         <p>List the records <em>scope</em> can see, newest first.</p>
 <p><code>scope.workspace_id</code> is a required_nullable scope dimension, not a regular
-optional filter like <code>conversation_id</code>/<code>sub_thread_id</code>: it is
+optional filter like the conversation facets: it is
 always applied, and <code>None</code> means "the caller has no workspace
 context" -- which must match only the catchall workspace_id IS NULL
 records (personal/unscoped documents), not skip the filter and leak
@@ -5385,7 +5385,7 @@ doesn't surface documents the account already deleted.</p>
 
 
 <h3 id="msflib.documents.contracts.DocumentScope" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">DocumentScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">DocumentScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">facets</span><span class="p">:</span> <span class="n">Facets</span> <span class="o">=</span> <span class="n">Facets</span><span class="p">())</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -5396,7 +5396,7 @@ doesn't surface documents the account already deleted.</p>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="AccountScope(tenant_id: int, workspace_id: int | None, account_id: int | None = None)
+              Bases: <code><a class="autorefs autorefs-internal" title="AccountScope(tenant_id: int, workspace_id: int | None, account_id: int | None = None, *, facets: Facets = Facets())
 
   
       dataclass
@@ -5404,7 +5404,7 @@ doesn't surface documents the account already deleted.</p>
 
 
 
-        <p>The caller's tenant, workspace and own account, plus the conversation filters.</p>
+        <p>The caller's tenant, workspace and own account; conversation filters are facets.</p>
 <p><code>workspace_id=None</code> is the workspace-less bucket, not "any workspace". Every
 route works in the caller's own documents, so <code>account_id</code> is the caller's.</p>
 

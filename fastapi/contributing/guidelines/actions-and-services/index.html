@@ -4384,8 +4384,8 @@ Don't coerce types inside actions; shape the models and schemas so data
 arrives typed.</p>
 <h3 id="svc-3-multi-dimension-scoped-queries-take-the-typed-scope-object">SVC-3 · Multi-dimension scoped queries take the typed scope object<a class="headerlink" href="#svc-3-multi-dimension-scoped-queries-take-the-typed-scope-object" title="Permanent link">&para;</a></h3>
 <p>A query filtering on two or more scope dimensions takes the module's scope
-contract (a <code>TenantScope</code> subclass such as <code>ConversationScope</code>, or the
-<code>FacetScope</code>, whose <code>facets</code> hold every facet the request is narrowed to) as one parameter, not a growing list of scalars. The request
+contract (<code>TenantScope</code> or a subclass such as <code>DocumentScope</code>; its <code>facets</code> hold
+every facet the request is narrowed to) as one parameter, not a growing list of scalars. The request
 boundary builds it once (SCP-4) and each layer passes it on unchanged; only the
 action unpacks it into column filters. A single scalar such as <code>tenant_id</code> is
 fine when only one dimension applies.</p>

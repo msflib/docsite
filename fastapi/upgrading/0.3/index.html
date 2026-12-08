@@ -3034,6 +3034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scope-every-scope-holds-facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope: every scope holds facets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#knowledge-facets-replace-the-placement-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3956,6 +3967,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scope-every-scope-holds-facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope: every scope holds facets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#knowledge-facets-replace-the-placement-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4052,6 +4074,41 @@ or write tolerates a row that breaks it.</p>
   backfill: the <code>facet</code> table refuses writes through the session that do not come from
   <code>FacetAction</code>.</li>
 </ul>
+<h2 id="scope-every-scope-holds-facets">Scope: every scope holds facets<a class="headerlink" href="#scope-every-scope-holds-facets" title="Permanent link">&para;</a></h2>
+<p><code>TenantScope</code> now has <code>facets: Facets</code> (keyword-only, empty by default), so every
+scope, <code>AccountScope</code> and a module's own subclass included, holds the facets the
+request is narrowed to.</p>
+<ul>
+<li><strong>Removed</strong>: <code>msflib.scope.FacetScope</code>. Use <code>TenantScope</code>, or the scope class you
+  already have: <code>envelope.with_facets(...)</code> keeps the scope's class and sets its
+  facets, and <code>envelope.extend(ScopeType, conversation_id=...)</code> puts a selector named
+  like a registered facet into <code>facets</code>.</li>
+<li><strong>Removed</strong>: <code>msflib.conversation.contracts.ConversationScope</code> and
+  <code>msflib.ai_api.scope.RequestScope</code>. Conversation's services, actions and deps take a
+  <code>TenantScope</code> and read <code>scope.facets.get(CONVERSATION_KEY)</code> and
+  <code>scope.facets.get(SUB_THREAD_KEY)</code> (<code>msflib.conversation.contracts</code>). Replace
+  <code>ConversationScope(tenant_id=..., workspace_id=..., conversation_id="c1")</code> with
+  <code>TenantScope(tenant_id=..., workspace_id=..., facets=Facets.of({"conversation_id":
+  "c1"}))</code>.</li>
+<li><strong>Changed</strong>: <code>DocumentScope</code> has no <code>conversation_id</code> or <code>sub_thread_id</code> field; read
+  them with <code>scope.facets.get(CONVERSATION_KEY)</code> (<code>msflib.documents.contracts</code>). <code>GET
+  /documents</code> and an upload answer 422 for a <code>conversation_id</code> or <code>sub_thread_id</code> over
+  255 characters: the list used to answer 200 with nothing matched, and the upload</li>
+<li>On both routes a blank value names no facet.</li>
+<li><strong>Changed</strong>: a conversation route whose conversation or sub-thread id is no valid
+  facet value, such as one over 255 characters, answers 422.</li>
+<li><strong>Changed</strong>: a scope subclass may not declare a field named like a registered facet
+  (<code>TypeError</code> when the class is defined), and registering a facet named like a field
+  of any <code>TenantScope</code> subclass raises <code>DimensionConflictError</code>. Rename such a field,
+  or drop it and read the facet from <code>scope.facets</code>.</li>
+<li><strong>Changed</strong>: two scopes that differ only in their facets are not equal.</li>
+<li><strong>Changed</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> keeps the request's
+  facets whatever <code>scope_class</code> is, and <code>restore</code> gives them back; a stored envelope
+  with no facets is stored as before. A job queued from a conversation now runs with
+  that conversation's facets.</li>
+<li><strong>Changed</strong>: a <code>MembershipConstraint</code> on a facet the request does not name passes
+  (<code>membership_check_skipped</code>); a missing dimension that is not a facet still denies.</li>
+</ul>
 <h2 id="knowledge-facets-replace-the-placement-columns">Knowledge: facets replace the placement columns<a class="headerlink" href="#knowledge-facets-replace-the-placement-columns" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>New table <code>knowledge_facet</code></strong>: <code>owner_kind</code> (<code>entity</code>, <code>relation</code>, <code>observation</code>, <code>record</code>), <code>owner_key</code> (the owner's <code>uid</code>, or a record's <code>id</code> as text), <code>dimension</code>, <code>value</code>; unique on <code>(owner_kind, owner_key, dimension)</code>, indexed on <code>(dimension, value)</code>.</li>
@@ -4059,8 +4116,8 @@ or write tolerates a row that breaks it.</p>
 <li><strong>Backfill before dropping the columns</strong>: insert one <code>knowledge_facet</code> row per non-null value of the three columns, then set each owner's <code>facet_key</code> with <code>msflib.scope.build_facet_key(facets)</code>. A row with no facets keeps <code>''</code>.</li>
 <li><strong>Entity unique index</strong>: <code>facet_key</code> takes the three columns' place; recreate the index after the backfill.</li>
 <li><strong>Graph and vector copies</strong> carry one <code>facets</code> map in place of the three properties. A copy without the map is not read, since its placement is unknown: graph and vector search return nothing for it until it is re-projected. Re-project existing entities and relations (re-ingest, or call the projection writers) as part of the upgrade.</li>
-<li><strong><code>project_id</code></strong> is no longer registered by knowledge. A host that uses it registers the facet itself, as shown under <a href="../../modules/knowledge/#key-concepts">Key concepts</a>; until it does, <code>with_facets(project_id=...)</code> raises <code>ScopeValidationError</code>, and a request whose own scope holds a <code>project_id</code> value is refused by knowledge with <code>ValueError</code> (extending it to <code>FacetScope</code> would drop the value). A request that holds no <code>project_id</code> reads and writes workspace-general rows as before.</li>
-<li><strong>Removed</strong>: <code>msflib.knowledge.contracts.KnowledgeScope</code> (extend the envelope to <code>msflib.scope.FacetScope</code>, or call <code>with_facets</code>); <code>scope_profiles.PROFILE_REGISTRY</code>, <code>KNOWLEDGE_QUERY_PROFILE</code> and <code>KNOWLEDGE_WRITE_PROFILE</code> (use <code>get_profile_registry()</code>); <code>planner.knowledge_scope_dimensions()</code>; and the <code>settings=</code> argument of the entity, relation and observation actions.</li>
+<li><strong><code>project_id</code></strong> is no longer registered by knowledge. A host that uses it registers the facet itself, as shown under <a href="../../modules/knowledge/#key-concepts">Key concepts</a>; until it does, <code>with_facets(project_id=...)</code> raises <code>ScopeValidationError</code>, and a request whose own scope holds a <code>project_id</code> value is refused by knowledge with <code>ValueError</code> (extending it to <code>TenantScope</code> would drop the value). A request that holds no <code>project_id</code> reads and writes workspace-general rows as before.</li>
+<li><strong>Removed</strong>: <code>msflib.knowledge.contracts.KnowledgeScope</code> (extend the envelope to <code>msflib.scope.TenantScope</code>, or call <code>with_facets</code>); <code>scope_profiles.PROFILE_REGISTRY</code>, <code>KNOWLEDGE_QUERY_PROFILE</code> and <code>KNOWLEDGE_WRITE_PROFILE</code> (use <code>get_profile_registry()</code>); <code>planner.knowledge_scope_dimensions()</code>; and the <code>settings=</code> argument of the entity, relation and observation actions.</li>
 <li><strong>Changed</strong>:<ul>
 <li>The <code>project_id</code>, <code>conversation_id</code> and <code>sub_thread_id</code> fields of <code>KnowledgeEntityCreate</code>, <code>KnowledgeRelationCreate</code> and <code>KnowledgeObservationCreate</code> are gone. The three schemas hold one <code>facets</code> map instead: <code>KnowledgeEntityCreate(..., facets={"conversation_id": "c1"})</code>. Their <code>tenant_id</code> and <code>workspace_id</code> fields are gone too: pass them to the action, <code>create(session, data=..., update={"tenant_id": 1, "workspace_id": 7})</code>. <code>create</code> raises <code>ValueError</code> without a <code>tenant_id</code>, and <code>create_random</code> cannot pass one (it takes no <code>update</code>): build the schema with <code>random()</code> and call <code>create</code>.</li>
 <li><code>promote_scope(session, entity=row)</code> on the entity action, and its <code>relation=</code> and <code>observation=</code> forms on the other two, is <code>promote(session, row=row, dimension="conversation_id")</code>. <code>dimension</code> is the facet to take the row off, with the facets nested under it; <code>"conversation_id"</code> is what <code>promote_scope</code> did.</li>

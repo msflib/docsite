@@ -2593,17 +2593,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_api.scope.RequestScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RequestScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.ai_api.scope.build_request_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4231,17 +4220,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#msflib.ai_api.scope.RequestScope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RequestScope
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.ai_api.scope.build_request_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4587,9 +4565,9 @@ resolves tiered settings for a checked envelope.</p>
 
         <p>Return the envelope sources of the search and ask operations.</p>
 <p><code>get_envelope</code> yields the request's checked access envelope (the
-<code>aiapi.access</code> operation's). Each source extends it to a <code>RequestScope</code> with
-the <code>X-AI-Channel</code> header and the body's conversation and sub-thread (422 for a
-sub-thread without a conversation), for
+<code>aiapi.access</code> operation's). Each source adds the <code>X-AI-Channel</code> header as an
+attribute and the body's conversation and sub-thread as facets (422 for a value its
+facet rejects or a sub-thread without a conversation), for
 <code>get_operation_envelope("aiapi.retrieval.search" | "aiapi.ask", get_envelope=...)</code>
 to check. Each declares its body model, so the selectors come from the body
 FastAPI hands the endpoint.</p>
@@ -4998,67 +4976,12 @@ this router calls -- declared locally so this module never imports
 
 
 
-<div class="doc doc-object doc-class">
-
-
-
-<h3 id="msflib.ai_api.scope.RequestScope" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">RequestScope</span><span class="p">(</span><span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
-  </span>
-
-<a href="#msflib.ai_api.scope.RequestScope" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="TenantScope(tenant_id: int, workspace_id: int | None)
-
-  
-      dataclass
-   (msflib.scope.TenantScope)" href="../core/scope/#msflib.scope.TenantScope">TenantScope</a></code></p>
-
-
-
-        <p>Where an AI request is: its tenant and workspace, and the conversation it selects.</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
 
 <div class="doc doc-object doc-function">
 
 
 <h3 id="msflib.ai_api.scope.build_request_envelope" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_request_envelope</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScopeEnvelope</span><span class="p">[</span><span class="n">RequestScope</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">build_request_envelope</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">conversation_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sub_thread_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScopeEnvelope</span><span class="p">[</span><span class="n">TenantScope</span><span class="p">]</span></code>
 
 <a href="#msflib.ai_api.scope.build_request_envelope" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -5071,7 +4994,8 @@ principal (see <code>msflib.scope.get_scope_dependencies</code>). The operations
 envelope reaches (retrieval, conversation, knowledge) do not run in an account's
 space, so the account is not in the scope. The channel is a policy input, so it is
 an attribute. <code>conversation_id</code> and <code>sub_thread_id</code> are selectors from the
-validated request body. Roles are not added here: the role constraint reads them
+validated request body, set on the scope's facets: <code>ScopeValidationError</code> for a
+value its facet rejects. Roles are not added here: the role constraint reads them
 from the host's <code>RoleLookup</code> at stage 3.</p>
 
 
