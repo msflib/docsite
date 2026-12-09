@@ -4296,7 +4296,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Background work</strong> skips stages 1 to 3: <code>StoredEnvelope.restore(...)</code> gives the scope and the caller with no roles, and the job filters with it. An ingestion job keeps one in <code>IngestionJob.stored_envelope</code> and a stage reads it with <code>context.restore_envelope(ScopeType)</code>; a stage fails a job that has none. Documents passes one with every job a request queues; work with no request publishes a system envelope around its writes, and a drivelink write that publishes none queues its job without one. Knowledge does not yet (planned, #435), so its stages still read the placement of the row.</p>
+<p><strong>Background work</strong> skips stages 1 to 3: <code>StoredEnvelope.restore(...)</code> gives the scope and the caller with no roles, and the job filters with it. An ingestion job keeps one in <code>IngestionJob.stored_envelope</code> and a stage reads it with <code>context.restore_envelope(ScopeType)</code>. Every job is queued with one: a request passes its own, work that follows a job passes that job's, and work no request queued passes <code>StoredEnvelope.for_system(placement)</code>, which has no caller. A hook-queued write that publishes no envelope is refused.</p>
 <ul>
 <li><strong>Only stage 3 is policy.</strong> An enforcement level (<code>log-only</code>, <code>shadow</code>,
   <code>enforce</code>) applies to stage 3 alone; stages 1, 2 and 4 always hold. A check

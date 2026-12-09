@@ -2712,6 +2712,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ingestion.actions.IngestionJobAction.latest_for_subjects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest_for_subjects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ingestion.actions.IngestionJobAction.count_scoped" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3669,6 +3680,17 @@
     <span class="md-ellipsis">
       
         latest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.latest_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest_many
       
     </span>
   </a>
@@ -5089,6 +5111,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ingestion.actions.IngestionJobAction.latest_for_subjects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest_for_subjects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ingestion.actions.IngestionJobAction.count_scoped" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6053,6 +6086,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.latest_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest_many
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.enqueue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6370,7 +6414,7 @@ subject invariant unenforced until the job resolves again.</p>
 
 
 <h4 id="msflib.ingestion.actions.IngestionJobAction.enqueue_unique" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_unique</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_unique</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
 
 <a href="#msflib.ingestion.actions.IngestionJobAction.enqueue_unique" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -6378,8 +6422,8 @@ subject invariant unenforced until the job resolves again.</p>
     <div class="doc doc-contents ">
 
         <p>Create-or-return-existing by dedupe key, race-safe under concurrent inserts.</p>
-<p><code>envelope</code> is the stored envelope of the request that queues the work; a
-job found by its dedupe key keeps the one it was created with.</p>
+<p><code>envelope</code> is the stored envelope the job runs with; a job found by its
+dedupe key keeps the one it was created with.</p>
 <p>Kept here rather than in a service: the nested-transaction +
 IntegrityError-fallback dance is a database write-concurrency
 concern, not domain policy.</p>
@@ -6393,7 +6437,7 @@ concern, not domain policy.</p>
 
 
 <h4 id="msflib.ingestion.actions.IngestionJobAction.enqueue_unique_created" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_unique_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_unique_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
 
 <a href="#msflib.ingestion.actions.IngestionJobAction.enqueue_unique_created" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -6421,6 +6465,25 @@ concern, not domain policy.</p>
     <div class="doc doc-contents ">
 
         <p>Most recent job for a subject, whatever its status.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.ingestion.actions.IngestionJobAction.latest_for_subjects" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">latest_for_subjects</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">IngestionJob</span><span class="p">]</span></code>
+
+<a href="#msflib.ingestion.actions.IngestionJobAction.latest_for_subjects" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Most recent job for each of <code>subject_ids</code> that has one.</p>
+<p>One query per <code>SUBJECT_ID_BATCH_SIZE</code> ids, so no statement binds too many.</p>
 
 
     </div>
@@ -8429,7 +8492,7 @@ on <code>/jobs/trigger</code> before enqueueing. Defaults to
 
 
 <h4 id="msflib.ingestion.services.IngestionDispatchService.enqueue_and_dispatch" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_and_dispatch</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_and_dispatch</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
 
 <a href="#msflib.ingestion.services.IngestionDispatchService.enqueue_and_dispatch" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8447,7 +8510,7 @@ on <code>/jobs/trigger</code> before enqueueing. Defaults to
 
 
 <h4 id="msflib.ingestion.services.IngestionDispatchService.enqueue_and_dispatch_created" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_and_dispatch_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_and_dispatch_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
 
 <a href="#msflib.ingestion.services.IngestionDispatchService.enqueue_and_dispatch_created" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -8755,7 +8818,7 @@ polling the DB to notice.</p>
 
 
 <h5 id="msflib.ingestion.services.dispatch.IngestionDispatchService.enqueue_and_dispatch" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_and_dispatch</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_and_dispatch</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
 
 <a href="#msflib.ingestion.services.dispatch.IngestionDispatchService.enqueue_and_dispatch" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -8773,7 +8836,7 @@ polling the DB to notice.</p>
 
 
 <h5 id="msflib.ingestion.services.dispatch.IngestionDispatchService.enqueue_and_dispatch_created" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_and_dispatch_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_and_dispatch_created</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pipeline_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">dispatch_after_commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span></code>
 
 <a href="#msflib.ingestion.services.dispatch.IngestionDispatchService.enqueue_and_dispatch_created" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -9212,8 +9275,26 @@ the hook.</p>
 <div class="doc doc-object doc-function">
 
 
+<h5 id="msflib.ingestion.services.queue.IngestionSubjectQueue.latest_many" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">latest_many</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">IngestionJob</span><span class="p">]</span></code>
+
+<a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.latest_many" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Most recent job of this kind for each subject that has one, by subject id.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h5 id="msflib.ingestion.services.queue.IngestionSubjectQueue.enqueue" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n">IngestionReason</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">IngestionReason</span><span class="o">.</span><span class="n">create</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
+            <code class="highlight language-python"><span class="n">enqueue</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">target_version</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n">IngestionReason</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">IngestionReason</span><span class="o">.</span><span class="n">create</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IngestionJob</span></code>
 
 <a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.enqueue" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -9222,8 +9303,8 @@ the hook.</p>
 
         <p>Queue one job; <code>placement</code> must be where the subject lives.</p>
 <p><code>envelope</code> is the stored envelope the job runs with: the queuing request's,
-captured, or the one on the job this work follows. It must be in <code>placement</code>.
-A stage that needs a scope fails a job that has none.</p>
+captured, the one on the job this work follows, or a system one for work no
+request queued. It must be in <code>placement</code>.</p>
 <p>Takes the subject's lock first, so a job that is running for it finishes
 (or stands down) before this dedupes against it.</p>
 
@@ -9236,7 +9317,7 @@ A stage that needs a scope fails a job that has none.</p>
 
 
 <h5 id="msflib.ingestion.services.queue.IngestionSubjectQueue.enqueue_snapshot" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">enqueue_snapshot</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">:</span> <span class="n">IngestionSubjectSnapshot</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n">IngestionReason</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">enqueue_snapshot</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">subject_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">:</span> <span class="n">IngestionSubjectSnapshot</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">StoredEnvelope</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n">IngestionReason</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">commit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">IngestionJob</span><span class="p">]</span></code>
 
 <a href="#msflib.ingestion.services.queue.IngestionSubjectQueue.enqueue_snapshot" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -9413,14 +9494,14 @@ raises on some drivers instead of matching nothing.</p>
 
 
 <h4 id="msflib.ingestion.services.scope.load_job_envelope" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">load_job_envelope</span><span class="p">(</span><span class="n">job</span><span class="p">:</span> <span class="n">IngestionJob</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span> <span class="o">|</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="n">load_job_envelope</span><span class="p">(</span><span class="n">job</span><span class="p">:</span> <span class="n">IngestionJob</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredEnvelope</span></code>
 
 <a href="#msflib.ingestion.services.scope.load_job_envelope" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>The stored envelope <code>job</code> was queued with, or <code>None</code> when it has none.</p>
+        <p>The stored envelope <code>job</code> was queued with.</p>
 
 
     </div>
@@ -9440,8 +9521,8 @@ raises on some drivers instead of matching nothing.</p>
 
         <p>The envelope <code>job</code> was queued with, over the <code>scope_class</code> its request stored.</p>
 <p>A job has no request: it filters with this scope, and the principal is the caller
-who queued it. Raises <code>TerminalStageError</code> for a job queued without an envelope, and
-for one that does not restore to <code>scope_class</code>: a retry cannot supply it.</p>
+who queued it, or <code>None</code> for a system envelope. Raises <code>TerminalStageError</code> for
+one that does not restore to <code>scope_class</code>: a retry cannot supply it.</p>
 
 
     </div>

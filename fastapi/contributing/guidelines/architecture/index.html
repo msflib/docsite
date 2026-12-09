@@ -3425,6 +3425,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-6 · Authorization is a scope decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-7 · Membership is a scope constraint
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4117,6 +4139,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#scp-6-authorization-is-a-scope-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-6 · Authorization is a scope decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scp-7-membership-is-a-scope-constraint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SCP-7 · Membership is a scope constraint
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4443,11 +4487,9 @@ before a function takes an envelope, ask what its final filter is for:</p>
   restores the envelope the request saved with it,
   <code>StoredEnvelope.load(text).restore(ScopeType)</code>. An ingestion job has the column
   (<code>IngestionJob.stored_envelope</code>, <code>context.restore_envelope(ScopeType)</code>), and
-  documents queues every job a request starts with one. Work with no request
+  documents and knowledge queue every job with one. Work with no request
   publishes a system envelope around its writes,
-  <code>lifecycle_context(StoredEnvelope.for_system(placement).restore(TenantScope))</code>; a
-  drivelink write that publishes none queues its job without one. Knowledge does not
-  yet (planned, #435).</li>
+  <code>lifecycle_context(StoredEnvelope.for_system(placement).restore(TenantScope))</code>.</li>
 </ul>
 <p>An envelope that is unpacked into a few ids just before the filter, or built
 from a row so a job can call a function, is a sign the function wanted a
@@ -4455,9 +4497,8 @@ scope.</p>
 <p>A worker or an event handler has no request, so it has no envelope: it reads the
 placement of the row it acts for (<code>msflib.scope.PlacementReader</code> reads one
 off any row). For a scope it restores the envelope the request saved with the work
-(<code>StoredEnvelope</code>), as documents' stage does; until knowledge saves one (planned,</p>
-<h1 id="435-its-stages-still-read-the-row-two-sites-that-handed-ai_cores-registry-an-envelope-built-from-a">435) its stages still read the row. Two sites that handed ai_core's registry an envelope built from a<a class="headerlink" href="#435-its-stages-still-read-the-row-two-sites-that-handed-ai_cores-registry-an-envelope-built-from-a" title="Permanent link">&para;</a></h1>
-<p>record were removed in #401.</p>
+(<code>StoredEnvelope</code>), as the documents and knowledge stages do. Two sites that handed
+ai_core's registry an envelope built from a record were removed in #401.</p>
 <p>Don't add core types for stored grants, or module types that duplicate
 authz's. A module may still define its own <code>*Reach</code> for reach it derives
 itself, such as <code>KnowledgeReach</code> from memberships (planned in #403) or

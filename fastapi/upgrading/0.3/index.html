@@ -2957,10 +2957,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" class="md-nav__link">
+  <a href="#ingestion-every-job-is-queued-with-an-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ingestion: a job keeps the envelope it was queued with
+        Ingestion: every job is queued with an envelope
       
     </span>
   </a>
@@ -2972,6 +2972,17 @@
     <span class="md-ellipsis">
       
         Documents: a document's job runs with the envelope of whoever queued it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-records-and-extraction-run-with-a-stored-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Knowledge: records and extraction run with a stored envelope
       
     </span>
   </a>
@@ -3890,10 +3901,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" class="md-nav__link">
+  <a href="#ingestion-every-job-is-queued-with-an-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ingestion: a job keeps the envelope it was queued with
+        Ingestion: every job is queued with an envelope
       
     </span>
   </a>
@@ -3905,6 +3916,17 @@
     <span class="md-ellipsis">
       
         Documents: a document's job runs with the envelope of whoever queued it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-records-and-extraction-run-with-a-stored-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Knowledge: records and extraction run with a stored envelope
       
     </span>
   </a>
@@ -4007,22 +4029,30 @@
 
 <h1 id="upgrading-to-03">Upgrading to 0.3<a class="headerlink" href="#upgrading-to-03" title="Permanent link">&para;</a></h1>
 <p>msflib ships no migrations: a host app migrates its own database. This page lists what a host changes when it moves a module from 0.2 to 0.3. Each module's own page describes the 0.3 behaviour.</p>
-<h2 id="ingestion-a-job-keeps-the-envelope-it-was-queued-with">Ingestion: a job keeps the envelope it was queued with<a class="headerlink" href="#ingestion-a-job-keeps-the-envelope-it-was-queued-with" title="Permanent link">&para;</a></h2>
+<h2 id="ingestion-every-job-is-queued-with-an-envelope">Ingestion: every job is queued with an envelope<a class="headerlink" href="#ingestion-every-job-is-queued-with-an-envelope" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>ingestionjob</code></strong>: add <code>stored_envelope</code> (text, nullable). Existing rows keep <code>NULL</code>.</li>
-<li><strong>New, optional</strong>: <code>envelope=</code> (a <code>msflib.scope.StoredEnvelope</code>) on <code>IngestionJobAction.enqueue_unique</code> and <code>enqueue_unique_created</code>, <code>IngestionDispatchService.enqueue_and_dispatch</code> and <code>enqueue_and_dispatch_created</code>, <code>IngestionSubjectQueue.enqueue</code> and <code>enqueue_snapshot</code>. An envelope in another tenant or workspace than the job's placement is a <code>ValueError</code>.</li>
+<li><strong><code>ingestionjob</code></strong>: add <code>stored_envelope</code> (text, not null). It holds <code>StoredEnvelope.dump()</code> text. Before adding the constraint, give each existing row a system envelope for its own tenant and workspace: the text <code>StoredEnvelope.for_system(TenantPlacement.of(job)).dump()</code> returns, which is <code>{"principal": null, "scope": {"tenant_id": &lt;tenant_id&gt;, "workspace_id": &lt;workspace_id or null&gt;}, "version": 1}</code>. A job backfilled this way runs with no caller and no account, so it resolves tenant and workspace settings only.</li>
+<li><strong>Required</strong>: <code>envelope=</code> (a <code>msflib.scope.StoredEnvelope</code>) on <code>IngestionJobAction.enqueue_unique</code> and <code>enqueue_unique_created</code>, <code>IngestionDispatchService.enqueue_and_dispatch</code> and <code>enqueue_and_dispatch_created</code>, <code>IngestionSubjectQueue.enqueue</code> and <code>enqueue_snapshot</code>; a call without it is a <code>TypeError</code>. A request passes <code>StoredEnvelope.capture(envelope)</code>, work that follows a job passes that job's (<code>load_job_envelope(job)</code>), and work no request queued passes <code>StoredEnvelope.for_system(placement)</code>. An envelope in another tenant or workspace than the job's placement is a <code>ValueError</code>.</li>
 <li><strong>Changed</strong>: <code>PipelineDefinition(subject_scope=...)</code> is replaced by <code>locate_subject=</code>, with no shim; passing <code>subject_scope</code> is a <code>TypeError</code>. The function returns a <code>TenantPlacement</code> in place of a <code>(tenant_id, workspace_id)</code> tuple, or <code>None</code>. <code>SubjectScopeResolver</code> is replaced by <code>SubjectLocator</code>, and documents' <code>document_record_scope</code> by <code>locate_document_record</code>.</li>
 <li><strong>New</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> (<code>msflib.scope</code>) keeps only the fields of <code>scope_class</code>, for a job that restores a narrower scope than the request's, and raises <code>ScopeValidationError</code> when they do not restore to it.</li>
 <li><strong>New</strong>: <code>PipelineDefinition(scope_class=...)</code>, the scope class the kind's stages restore (default <code>TenantScope</code>). <code>POST /jobs/trigger</code> stores the caller's own space (an <code>AccountScope</code> with the caller's account) narrowed to it, so a triggered job runs for the caller who triggered it.</li>
-<li><strong>New</strong>: <code>sync_model_to_queue(scope_class=...)</code>. The hook queues each job with the envelope the write published: wrap the write in <code>lifecycle_context(envelope)</code> (<code>msflib.eventbus</code>) with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. The hook reads only a <code>ScopeEnvelope</code> from the context. A write that publishes none queues a job with no envelope.</li>
+<li><strong><code>sync_model_to_queue</code></strong> queues each job with the envelope the write published, so every write to a synced model must publish one: wrap it in <code>with lifecycle_context(envelope):</code> (<code>msflib.eventbus</code>) with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. The hook reads only a <code>ScopeEnvelope</code> from the context. A write that publishes neither raises <code>ValueError</code> in the hook: with <code>on_error="log"</code> (the default) the row is saved, the error is logged and no job is queued; with <code>on_error="raise"</code> the write fails. <code>scope_class=</code> keeps only the fields of the scope your stages restore.</li>
 <li><strong>New</strong>: <code>StoredEnvelope.for_system(placement)</code> (<code>msflib.scope</code>), the envelope of work no request queued: the placement's tenant and workspace, with no caller.</li>
-<li><strong>A stage of your own</strong> that needs a scope reads it with <code>context.restore_envelope(ScopeClass)</code> (in a raw <code>Stage</code>, <code>restore_job_envelope(context.job, ScopeClass)</code> from <code>msflib.ingestion.services.scope</code>). It raises <code>TerminalStageError</code> for a job with no stored envelope, so queue such work with one.</li>
+<li><strong>New</strong>: a stage's <code>completed_event</code> payload (<code>default_event_payload</code>) has <code>stored_envelope</code>, the job's. Work that follows a job takes it from there, as knowledge does from <code>DocumentIngestionCompletedEvent.stored_envelope</code>.</li>
+<li><strong>A stage of your own</strong> that needs a scope reads it with <code>context.restore_envelope(ScopeClass)</code> (in a raw <code>Stage</code>, <code>restore_job_envelope(context.job, ScopeClass)</code> from <code>msflib.ingestion.services.scope</code>). <code>envelope.principal</code> is <code>None</code> for a system envelope.</li>
 </ul>
 <h2 id="documents-a-documents-job-runs-with-the-envelope-of-whoever-queued-it">Documents: a document's job runs with the envelope of whoever queued it<a class="headerlink" href="#documents-a-documents-job-runs-with-the-envelope-of-whoever-queued-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>A document's job runs for the caller who asked for the work.</strong> An upload, a promote, a delete and a drivelink write each queue their job with that request's envelope; nothing is saved on the record. <strong><code>POST /reindex</code> now re-queues only the caller's own documents</strong> (same tenant, workspace and account), with the caller's envelope, and <code>purge_old_profile_id</code> deletes only the caller's vectors from the old backend; it used to reach every member's documents in the workspace. <code>enqueue_reindex_for_scope</code> takes <code>envelope=</code> (the request's <code>StoredEnvelope</code>, stored as an <code>AccountScope</code>) in place of <code>scope=</code>, and <code>purge_scope_from_backend</code> deletes only the vectors of the envelope's account when its scope has one (a <code>DocumentScope</code>), every account's otherwise. After a backend switch each member reindexes their own documents; to reindex for everyone, call <code>enqueue_reindex_for_scope</code> once per owner from your own code. With <code>DOCUMENTS.RESOLVE_VECTOR_STORE_PER_REQUEST</code> on, the stage resolves the vector store for the job's stored scope and no longer builds one from the record's columns, so a job with no envelope fails with <code>TerminalStageError</code>. With the setting off, nothing changes.</li>
+<li><strong>A document's job runs for the caller who asked for the work.</strong> An upload, a promote, a delete and a drivelink write each queue their job with that request's envelope; nothing is saved on the record. <strong><code>POST /reindex</code> now re-queues only the caller's own documents</strong> (same tenant, workspace and account), and <code>purge_old_profile_id</code> deletes only the caller's vectors from the old backend; it used to reach every member's documents in the workspace. <code>POST /reindex?everyone=true</code> re-queues every account's and needs the new <code>documents.reindex_all</code> permission. <strong><code>documents.router(...)</code> now requires <code>resolver=</code></strong> (authz's <code>RoleService</code>, or <code>msflib.guard.RolePermissionResolver()</code> with a registered, locked role lookup); with authz call <code>msflib.documents.integrations.authz.register_permissions()</code> at startup and add the key to the roles that should hold it. Each document is queued with the envelope of its last job, or the request's when it has none. <code>enqueue_reindex_for_scope</code> is replaced by <code>reindex_documents(session, queue=, envelope=)</code>, which takes a <code>ScopeEnvelope[AccountScope]</code> (<code>account_id=None</code> for every account's), and the purge moves from the router to <code>purge_old_profile</code>. Core adds <code>OwnAccountConstraint</code> (<code>msflib.scope</code>): it allows a request whose scope is the caller's own account. With <code>DOCUMENTS.RESOLVE_VECTOR_STORE_PER_REQUEST</code> on, the stage resolves the vector store for the job's stored scope and no longer builds one from the record's columns.</li>
 <li><strong>Changed</strong>: <code>DocumentScope</code> is now an <code>AccountScope</code>: the router sets its <code>account_id</code> to the caller's, and <code>DocumentRecordAction.get_multi_scoped</code> reads the account from the scope in place of an <code>account_id=</code> argument. <code>DocumentUploadService.upload_file</code> takes only <code>envelope=</code>, the request's envelope over that <code>DocumentScope</code> (no <code>scope=</code> or <code>account_id=</code>): the upload goes into the space its scope names, and <code>queue_document_record</code> takes <code>envelope=</code>, the stored envelope the job runs with: <code>StoredEnvelope.capture(envelope, scope_class=AccountScope)</code> builds it from a request's. <code>ingest_document_content</code> takes <code>scope=</code> and no longer reads one from the document; it raises <code>ValueError</code> when the store is resolved per request and no scope is given.</li>
-<li><strong>Drivelink</strong>: its router gives each node write its access envelope (a <code>DrivelinkScope</code> over the caller's own drive) through <code>lifecycle_context</code>, and documents' hooks queue the job with it, stored as an <code>AccountScope</code>. A node written by your own code outside that router queues a job with no envelope; wrap the write in <code>with lifecycle_context(envelope):</code> with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. <strong>Removed</strong>: the <code>documents.index.deleted</code> event. A drivelink delete queues a <code>delete</code> job like any other, and that job emits <code>documents.ingestion.completed</code> with reason <code>delete</code> once the vectors are gone; knowledge queues its own delete from that event. Listen for it there instead.</li>
+<li><strong>Drivelink</strong>: its router gives each node write its access envelope (a <code>DrivelinkScope</code> over the caller's own drive) through <code>lifecycle_context</code>, and documents' hooks queue the job with it, stored as an <code>AccountScope</code>. A node written by your own code outside that router fails with <code>ValueError</code> while documents' hooks are registered; wrap the write in <code>with lifecycle_context(envelope):</code> with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. <strong>Removed</strong>: the <code>documents.index.deleted</code> event. A drivelink delete queues a <code>delete</code> job like any other, and that job emits <code>documents.ingestion.completed</code> with reason <code>delete</code> once the vectors are gone; knowledge queues its own delete from that event. Listen for it there instead.</li>
+</ul>
+<h2 id="knowledge-records-and-extraction-run-with-a-stored-envelope">Knowledge: records and extraction run with a stored envelope<a class="headerlink" href="#knowledge-records-and-extraction-run-with-a-stored-envelope" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>records.submit</code> and <code>submit_many</code></strong> take <code>envelope=</code> (required) and no longer take <code>account_id=</code>. Pass the request's base envelope, or <code>envelope.extend(AccountScope, account_id=...)</code> for work in an account's own space; <code>account_id=7</code> becomes that extension with <code>account_id=7</code>. The envelope must be in the placement's tenant and workspace. <strong><code>records.retract</code></strong> takes <code>envelope=</code> (required) in place of <code>scope=</code>: the record is found with <code>compile_query_scope(envelope)</code>, and the archival job runs with the envelope. Nothing is saved on the record.</li>
+<li><strong>Whose settings a job uses.</strong> The record stage (when a mapper asks for the LLM parser) and the document extraction stage (unless an extractor claims the document or a <code>parser_factory</code> is given) resolve the model for the job's stored scope. Extraction after ingestion, and its cleanup after a delete, take the envelope of the document job that finished. A job from <code>POST /jobs/trigger</code> runs with the triggering caller's envelope for both <code>knowledge_extraction</code> and <code>knowledge_record</code>.</li>
+<li><strong>Your own record sources</strong> hold no envelope: there is no <code>envelope=</code> option on <code>ModelRecordSource</code> or <code>record_snapshot</code>. A row synced with <code>sync_model_to_queue</code> takes the envelope its write published (see ingestion above); pass <code>scope_class=AccountScope</code>. <code>account=</code> and <code>StructuredRecord.account_id</code> remain as data for the mapper and no longer select the model.</li>
+<li><strong><code>DocumentIngestionCompletedEvent</code></strong> has a required <code>stored_envelope</code>, which the extraction hook passes to its job; emit it with one if you emit it yourself.</li>
 </ul>
 <h2 id="authz-and-membership-one-registered-check-per-dimension">Authz and membership: one registered check per dimension<a class="headerlink" href="#authz-and-membership-one-registered-check-per-dimension" title="Permanent link">&para;</a></h2>
 <ul>
