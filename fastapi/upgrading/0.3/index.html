@@ -4037,7 +4037,7 @@
 <li><strong>New</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> (<code>msflib.scope</code>) keeps only the fields of <code>scope_class</code>, for a job that restores a narrower scope than the request's, and raises <code>ScopeValidationError</code> when they do not restore to it.</li>
 <li><strong>New</strong>: <code>PipelineDefinition(scope_class=...)</code>, the scope class the kind's stages restore (default <code>TenantScope</code>). <code>POST /jobs/trigger</code> stores the caller's own space (an <code>AccountScope</code> with the caller's account) narrowed to it, so a triggered job runs for the caller who triggered it.</li>
 <li><strong><code>sync_model_to_queue</code></strong> queues each job with the envelope the write published, so every write to a synced model must publish one: wrap it in <code>with lifecycle_context(envelope):</code> (<code>msflib.eventbus</code>) with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. The hook reads only a <code>ScopeEnvelope</code> from the context. A write that publishes neither raises <code>ValueError</code> in the hook: with <code>on_error="log"</code> (the default) the row is saved, the error is logged and no job is queued; with <code>on_error="raise"</code> the write fails. <code>scope_class=</code> keeps only the fields of the scope your stages restore.</li>
-<li><strong>New</strong>: <code>StoredEnvelope.for_system(placement)</code> (<code>msflib.scope</code>), the envelope of work no request queued: the placement's tenant and workspace, with no caller.</li>
+<li><strong>New</strong>: <code>StoredEnvelope.for_system(placement)</code> (<code>msflib.scope</code>), the envelope of work no request queued: the placement's tenant, workspace and facets, with no caller.</li>
 <li><strong>New</strong>: a stage's <code>completed_event</code> payload (<code>default_event_payload</code>) has <code>stored_envelope</code>, the job's. Work that follows a job takes it from there, as knowledge does from <code>DocumentIngestionCompletedEvent.stored_envelope</code>.</li>
 <li><strong>A stage of your own</strong> that needs a scope reads it with <code>context.restore_envelope(ScopeClass)</code> (in a raw <code>Stage</code>, <code>restore_job_envelope(context.job, ScopeClass)</code> from <code>msflib.ingestion.services.scope</code>). <code>envelope.principal</code> is <code>None</code> for a system envelope.</li>
 </ul>
@@ -4132,6 +4132,13 @@ request is narrowed to.</p>
   of any <code>TenantScope</code> subclass raises <code>DimensionConflictError</code>. Rename such a field,
   or drop it and read the facet from <code>scope.facets</code>.</li>
 <li><strong>Changed</strong>: two scopes that differ only in their facets are not equal.</li>
+<li><strong>Removed</strong>: <code>msflib.scope.FacetPlacement</code>. <code>TenantPlacement</code> now has <code>facets: Facets</code>
+  (keyword-only, empty by default), so every placement, <code>AccountPlacement</code> included,
+  holds the facets a resource is placed on. <code>TenantPlacement.of(scope)</code> places a new row
+  on the scope's facets; <code>of(row)</code> reads only the row's columns and places it on none,
+  so read a row placed on facets with <code>read_placement</code>. <code>column_values()</code> returns the
+  columns only. <code>read_placement</code>, <code>PlacementReader.read</code> and <code>build_facet_placement</code>
+  return a <code>TenantPlacement</code>. Two placements that differ only in facets are not equal.</li>
 <li><strong>Changed</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> keeps the request's
   facets whatever <code>scope_class</code> is, and <code>restore</code> gives them back; a stored envelope
   with no facets is stored as before. A job queued from a conversation now runs with
