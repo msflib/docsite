@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -4033,7 +4033,7 @@
 <ul>
 <li><strong><code>ingestionjob</code></strong>: add <code>stored_envelope</code> (text, not null). It holds <code>StoredEnvelope.dump()</code> text. Before adding the constraint, give each existing row a system envelope for its own tenant and workspace: the text <code>StoredEnvelope.for_system(TenantPlacement.of(job)).dump()</code> returns, which is <code>{"principal": null, "scope": {"tenant_id": &lt;tenant_id&gt;, "workspace_id": &lt;workspace_id or null&gt;}, "version": 1}</code>. A job backfilled this way runs with no caller and no account, so it resolves tenant and workspace settings only.</li>
 <li><strong>Required</strong>: <code>envelope=</code> (a <code>msflib.scope.StoredEnvelope</code>) on <code>IngestionJobAction.enqueue_unique</code> and <code>enqueue_unique_created</code>, <code>IngestionDispatchService.enqueue_and_dispatch</code> and <code>enqueue_and_dispatch_created</code>, <code>IngestionSubjectQueue.enqueue</code> and <code>enqueue_snapshot</code>; a call without it is a <code>TypeError</code>. A request passes <code>StoredEnvelope.capture(envelope)</code>, work that follows a job passes that job's (<code>load_job_envelope(job)</code>), and work no request queued passes <code>StoredEnvelope.for_system(placement)</code>. An envelope in another tenant or workspace than the job's placement is a <code>ValueError</code>.</li>
-<li><strong>Changed</strong>: <code>PipelineDefinition(subject_scope=...)</code> is replaced by <code>locate_subject=</code>, with no shim; passing <code>subject_scope</code> is a <code>TypeError</code>. The function returns a <code>TenantPlacement</code> in place of a <code>(tenant_id, workspace_id)</code> tuple, or <code>None</code>. <code>SubjectScopeResolver</code> is replaced by <code>SubjectLocator</code>, and documents' <code>document_record_scope</code> by <code>locate_document_record</code>.</li>
+<li><strong>Changed</strong>: <code>PipelineDefinition(subject_scope=...)</code> is replaced by <code>locate_subject=</code>, with no shim; passing <code>subject_scope</code> is a <code>TypeError</code>. The function returns a <code>TenantPlacement</code> in place of a <code>(tenant_id, workspace_id)</code> tuple, or <code>None</code>. <code>SubjectScopeResolver</code> is replaced by <code>SubjectLocator</code>, and documents' <code>document_record_scope</code> by <code>locate_document_record</code>. <code>POST /jobs/trigger</code> compares only the subject's tenant and workspace with the caller's: the job is the caller's, so a subject placed on a conversation is triggered from outside it.</li>
 <li><strong>New</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> (<code>msflib.scope</code>) keeps only the fields of <code>scope_class</code>, for a job that restores a narrower scope than the request's, and raises <code>ScopeValidationError</code> when they do not restore to it.</li>
 <li><strong>New</strong>: <code>PipelineDefinition(scope_class=...)</code>, the scope class the kind's stages restore (default <code>TenantScope</code>). <code>POST /jobs/trigger</code> stores the caller's own space (an <code>AccountScope</code> with the caller's account) narrowed to it, so a triggered job runs for the caller who triggered it.</li>
 <li><strong><code>sync_model_to_queue</code></strong> queues each job with the envelope the write published, so every write to a synced model must publish one: wrap it in <code>with lifecycle_context(envelope):</code> (<code>msflib.eventbus</code>) with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. The hook reads only a <code>ScopeEnvelope</code> from the context. A write that publishes neither raises <code>ValueError</code> in the hook: with <code>on_error="log"</code> (the default) the row is saved, the error is logged and no job is queued; with <code>on_error="raise"</code> the write fails. <code>scope_class=</code> keeps only the fields of the scope your stages restore.</li>
@@ -4134,11 +4134,37 @@ request is narrowed to.</p>
 <li><strong>Changed</strong>: two scopes that differ only in their facets are not equal.</li>
 <li><strong>Removed</strong>: <code>msflib.scope.FacetPlacement</code>. <code>TenantPlacement</code> now has <code>facets: Facets</code>
   (keyword-only, empty by default), so every placement, <code>AccountPlacement</code> included,
-  holds the facets a resource is placed on. <code>TenantPlacement.of(scope)</code> places a new row
-  on the scope's facets; <code>of(row)</code> reads only the row's columns and places it on none,
-  so read a row placed on facets with <code>read_placement</code>. <code>column_values()</code> returns the
-  columns only. <code>read_placement</code>, <code>PlacementReader.read</code> and <code>build_facet_placement</code>
-  return a <code>TenantPlacement</code>. Two placements that differ only in facets are not equal.</li>
+  holds the facets a resource is placed on. Two placements that differ only in facets
+  are not equal.</li>
+<li><strong>Removed</strong>, with no shim: <code>TenantPlacement.of(scope)</code>, <code>of(placement)</code>,
+  <code>column_values()</code>, <code>PlacementReader</code> and <code>read_placement</code>. Use:<ul>
+<li><code>TenantPlacement.within(scope)</code> for the placement of a new row written in a
+  scope (a write path only);</li>
+<li><code>TenantPlacement.of(row, session=None)</code> to read a row's placement through the
+  converter its module registers in <code>msflib.scope.PLACEMENT_CONVERTER_REGISTRY</code>.
+  A type with no converter raises <code>LookupError</code>; a row whose facets are in other
+  rows needs a session (its own, or <code>session=</code>);</li>
+<li><code>PLACEMENT_CONVERTER_REGISTRY.get_for(Model).build_columns(placement)</code> for
+  the column values of a new row. It raises <code>TypeError</code> for a placement whose
+  fields differ from the converter's placement class's, where <code>column_values()</code>
+  dropped them, and for a value whose source is a callable; <code>ValueError</code> for a
+  facet the table has no column for, so a job is queued with a placement that
+  holds no facets;</li>
+<li><code>ColumnPlacementConverter</code> in place of <code>PlacementReader</code>, with <code>tenant</code> and
+  <code>workspace</code> renamed <code>tenant_source</code> and <code>workspace_source</code>.</li>
+</ul>
+</li>
+<li><strong>New</strong>: a host app's own table read with <code>TenantPlacement.of</code> registers a
+  converter, for example
+  <code>PLACEMENT_CONVERTER_REGISTRY.register(Note, ColumnPlacementConverter().bind(Note))</code>.
+  msflib's modules register theirs, and msflib-facets registers one for every
+  <code>FacetKeyMixin</code> table.</li>
+<li><strong>Changed</strong>: a read compares a row's placement with the request's scope
+  (<code>can_read_placement</code>). drivelink reads by the request's scope; authz keeps grants
+  in the tenant and workspace a resource is placed in.</li>
+<li><strong>Renamed</strong>: authz's <code>AccessService.resolve_access</code> and <code>resolve_accesses</code>, and
+  <code>ResourceAccessAction.get_for_account</code> and <code>list_granted</code>, take <code>where=</code> (a scope or
+  a placement; only its tenant and workspace are compared) in place of <code>placement=</code>.</li>
 <li><strong>Changed</strong>: <code>StoredEnvelope.capture(envelope, scope_class=...)</code> keeps the request's
   facets whatever <code>scope_class</code> is, and <code>restore</code> gives them back; a stored envelope
   with no facets is stored as before. A job queued from a conversation now runs with

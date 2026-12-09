@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -4073,6 +4073,11 @@ inside <code>msflib/&lt;name&gt;/</code> is organised.</p>
 </code></pre></div>
 <p>Reference: <code>modules/conversation/msflib/conversation/</code>,
 <code>modules/documents/msflib/documents/</code>.</p>
+<p><strong>A table placed in a tenant or workspace registers a placement converter</strong> when its
+model is defined, so other modules can read it with <code>TenantPlacement.of(row)</code> (SCP-5):
+<code>PLACEMENT_CONVERTER_REGISTRY.register(Model, ColumnPlacementConverter().bind(Model))</code>
+for a table placed by its columns. A <code>FacetKeyMixin</code> table is registered by
+msflib-facets. Reference: <code>drivelink/models/drivelink.py</code>, <code>knowledge/converter.py</code>.</p>
 <h3 id="mod-2-__init__py-never-imports-eagerly">MOD-2 · <code>__init__.py</code> never imports eagerly<a class="headerlink" href="#mod-2-__init__py-never-imports-eagerly" title="Permanent link">&para;</a></h3>
 <p>Keep it empty, or use a lazy <code>__getattr__</code> map with absolute <code>msflib.&lt;name&gt;.…</code>
 paths:</p>

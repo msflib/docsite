@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3786,6 +3786,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ingestion.services.scope.ensure_job_matches_subject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_job_matches_subject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ingestion.services.scope.load_job_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6185,6 +6196,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ingestion.services.scope.ensure_job_matches_subject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_job_matches_subject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ingestion.services.scope.load_job_envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6846,8 +6868,9 @@ same broker.</p>
         <p>One pipeline kind: its stages, and what <code>POST /jobs/trigger</code> needs to queue it.</p>
 <p><code>locate_subject(session, subject_id)</code> returns where the subject lives, or <code>None</code>
 if it does not exist; the trigger refuses a subject outside the caller's tenant and
-workspace. <code>scope_class</code> is the scope the kind's stages restore: the trigger
-stores the request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
+workspace, and compares nothing else: the job is the caller's, not the subject's.
+<code>scope_class</code> is the scope the kind's stages restore: the trigger stores the
+request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
 
 
 
@@ -7277,8 +7300,9 @@ no base class required, only this shape.</p>
         <p>One pipeline kind: its stages, and what <code>POST /jobs/trigger</code> needs to queue it.</p>
 <p><code>locate_subject(session, subject_id)</code> returns where the subject lives, or <code>None</code>
 if it does not exist; the trigger refuses a subject outside the caller's tenant and
-workspace. <code>scope_class</code> is the scope the kind's stages restore: the trigger
-stores the request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
+workspace, and compares nothing else: the job is the caller's, not the subject's.
+<code>scope_class</code> is the scope the kind's stages restore: the trigger stores the
+request's envelope narrowed to it (<code>StoredEnvelope.capture</code>).</p>
 
 
 
@@ -9301,7 +9325,9 @@ the hook.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Queue one job; <code>placement</code> must be where the subject lives.</p>
+        <p>Queue one job, placed at <code>placement</code>: the job's own, not its subject's.</p>
+<p>A job is queued in its subject's tenant and workspace (the stage checks that)
+and shares nothing else with it: not its facets, not its account.</p>
 <p><code>envelope</code> is the stored envelope the job runs with: the queuing request's,
 captured, the one on the job this work follows, or a system one for work no
 request queued. It must be in <code>placement</code>.</p>
@@ -9484,6 +9510,26 @@ they migrate onto it.</p>
 <p>Subject ids reach the stage as strings; an id that is not numeric or is
 too large for the column can not name a row, and binding it to a query
 raises on some drivers instead of matching nothing.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.ingestion.services.scope.ensure_job_matches_subject" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ensure_job_matches_subject</span><span class="p">(</span><span class="n">job</span><span class="p">:</span> <span class="n">IngestionJob</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#msflib.ingestion.services.scope.ensure_job_matches_subject" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Raise <code>TerminalStageError</code> unless <code>job</code> is in its subject's tenant and workspace.</p>
+<p>A job is not placed on facets: the facets it runs on are in its stored envelope, and
+its stages read the subject with that envelope's scope.</p>
 
 
     </div>

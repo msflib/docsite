@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -8164,16 +8164,16 @@ query.</p>
 
 
 <h4 id="msflib.authz.actions.ResourceAccessAction.list_granted" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">list_granted</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">group_ids</span><span class="p">:</span> <span class="n">Select</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ResourceAccessType</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">list_granted</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">group_ids</span><span class="p">:</span> <span class="n">Select</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ResourceAccessType</span><span class="p">]</span></code>
 
 <a href="#msflib.authz.actions.ResourceAccessAction.list_granted" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Every row of <code>resource_type</code> in <code>placement</code> that names the account or one of
-its groups, whatever the resource.</p>
-<p>The placement matches exactly, as in <code>get_for_account</code>; <code>group_ids</code> is the
+        <p>Every row of <code>resource_type</code> in <code>where</code>'s tenant and workspace that names the
+account or one of its groups, whatever the resource.</p>
+<p>The tenant and workspace match exactly, as in <code>get_for_account</code>; <code>group_ids</code> is the
 account's group ids as strings (<code>GroupMemberAction.build_group_subquery</code>).</p>
 
 
@@ -8185,15 +8185,16 @@ account's group ids as strings (<code>GroupMemberAction.build_group_subquery</co
 
 
 <h4 id="msflib.authz.actions.ResourceAccessAction.get_for_account" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_for_account</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">group_ids</span><span class="p">:</span> <span class="n">Select</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ResourceAccessType</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">get_for_account</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">group_ids</span><span class="p">:</span> <span class="n">Select</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ResourceAccessType</span><span class="p">]</span></code>
 
 <a href="#msflib.authz.actions.ResourceAccessAction.get_for_account" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Rows on <code>resource_ids</code> in <code>placement</code> that name the account or one of its groups.</p>
-<p>The placement matches exactly: <code>workspace_id=None</code> selects only the workspace-agnostic
+        <p>Rows on <code>resource_ids</code> in <code>where</code>'s tenant and workspace that name the account
+or one of its groups.</p>
+<p>Both match exactly: <code>workspace_id=None</code> selects only the workspace-agnostic
 bucket, not every workspace.</p>
 <p><code>group_ids</code> is the account's group ids as strings (a subquery, so the statement
 carries no parameter per group; see <code>GroupMemberAction.build_group_subquery</code>).
@@ -10013,7 +10014,7 @@ it no longer implies, including those of removed memberships, are revoked.</p>
 
 
 <h4 id="msflib.authz.services.AccessService.resolve_access" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">is_owner</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">ancestor_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="n">resolve_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">is_owner</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">ancestor_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
 
 <a href="#msflib.authz.services.AccessService.resolve_access" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10021,9 +10022,9 @@ it no longer implies, including those of removed memberships, are revoked.</p>
     <div class="doc doc-contents ">
 
         <p>The account's effective level on a resource, or <code>None</code>.</p>
-<p>Only rows granted in <code>placement</code> count (<code>workspace_id=None</code> is the
-workspace-agnostic bucket, not every workspace): the resource's own placement,
-<code>TenantPlacement.of(resource)</code>.
+<p>Only rows granted in <code>where</code>'s tenant and workspace count (<code>workspace_id=None</code>
+is the workspace-agnostic bucket, not every workspace): the resource's placement,
+or the request's scope when listing.
 <code>ancestor_ids</code> (nearest first) must all be of <code>resource_type</code>.
 The owner is always <code>manager</code>. Queries as <code>resolve_accesses</code> does, so a deep
 ancestor chain is batched the same way.</p>
@@ -10037,7 +10038,7 @@ ancestor chain is batched the same way.</p>
 
 
 <h4 id="msflib.authz.services.AccessService.resolve_accesses" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_accesses</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">owned_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">resolve_accesses</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">owned_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.authz.services.AccessService.resolve_accesses" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10623,7 +10624,7 @@ tier they answer for.</p>
 
 
 <h5 id="msflib.authz.services.access.AccessService.resolve_access" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">is_owner</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">ancestor_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="n">resolve_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">is_owner</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">ancestor_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
 
 <a href="#msflib.authz.services.access.AccessService.resolve_access" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -10631,9 +10632,9 @@ tier they answer for.</p>
     <div class="doc doc-contents ">
 
         <p>The account's effective level on a resource, or <code>None</code>.</p>
-<p>Only rows granted in <code>placement</code> count (<code>workspace_id=None</code> is the
-workspace-agnostic bucket, not every workspace): the resource's own placement,
-<code>TenantPlacement.of(resource)</code>.
+<p>Only rows granted in <code>where</code>'s tenant and workspace count (<code>workspace_id=None</code>
+is the workspace-agnostic bucket, not every workspace): the resource's placement,
+or the request's scope when listing.
 <code>ancestor_ids</code> (nearest first) must all be of <code>resource_type</code>.
 The owner is always <code>manager</code>. Queries as <code>resolve_accesses</code> does, so a deep
 ancestor chain is batched the same way.</p>
@@ -10647,7 +10648,7 @@ ancestor chain is batched the same way.</p>
 
 
 <h5 id="msflib.authz.services.access.AccessService.resolve_accesses" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">resolve_accesses</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">owned_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
+            <code class="highlight language-python"><span class="n">resolve_accesses</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">TenantScope</span> <span class="o">|</span> <span class="n">TenantPlacement</span><span class="p">,</span> <span class="n">owned_ids</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span></code>
 
 <a href="#msflib.authz.services.access.AccessService.resolve_accesses" class="headerlink" title="Permanent link">&para;</a></h5>
 

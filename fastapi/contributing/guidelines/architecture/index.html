@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -4465,7 +4465,7 @@ stored grants on resources, authz owns all four:
 </tr>
 <tr>
 <td>a placement</td>
-<td>a resource row (<code>TenantPlacement.of(row)</code>), or the scope a new row is written in</td>
+<td>a resource row (<code>TenantPlacement.of(row)</code>), or the scope a new row is written in (<code>TenantPlacement.within(scope)</code>)</td>
 <td>a grant</td>
 </tr>
 <tr>
@@ -4475,6 +4475,72 @@ stored grants on resources, authz owns all four:
 </tr>
 </tbody>
 </table>
+<p><strong>Placements and converters.</strong> A placement is the one shape every resource's
+location takes, however its module stores it: flat columns, msflib-facets <code>Facet</code>
+rows, or a table of the module's own. Five rules keep placements comparable:</p>
+<ol>
+<li>Two placements compare on every field, facets included. A placement on a
+   conversation is not the same as one on none.</li>
+<li>A read compares a row with the request's <strong>scope</strong>, never with a placement built
+   from the scope: in SQL through the module's filter, in Python through
+   <code>can_read_placement(scope, placement)</code>.</li>
+<li>Each module that owns a table registers a converter for it in
+   <code>msflib.scope.PLACEMENT_CONVERTER_REGISTRY</code>: <code>read(row, *, session)</code> and
+   <code>read_many(rows, *, session)</code> give the row's placement, and <code>build_columns(placement)</code>
+   gives the columns a new row is stamped with. A converter never drops a stored
+   facet when reading: a facet this process does not register raises. Columns only:
+   <code>ColumnPlacementConverter().bind(Model)</code>. msflib-facets registers one for every
+   <code>FacetKeyMixin</code> table.</li>
+<li>A new row's placement is <code>TenantPlacement.within(scope)</code> (or the module's own
+   placement class), on a write path only. It takes every field the placement has,
+   facets included, from the scope.</li>
+<li>Code that handles another module's rows reads them with
+   <code>TenantPlacement.of(row)</code>, which finds that module's converter (nearest class in
+   the row's MRO) and uses the row's own session when none is passed. A type with no
+   converter raises <code>LookupError</code>.</li>
+</ol>
+<p>A converter's <code>build_columns</code> gives only what its table stores in columns; facets
+kept in other rows are written by the module itself (<code>FacetOwnerCreate.facets</code> for
+msflib-facets). It refuses (<code>TypeError</code>) a placement whose fields differ from its
+own placement class's: a field it has no column for would be dropped, placing the
+row more widely, and one it lacks cannot be stamped. For the same reason a
+<code>ColumnPlacementConverter</code> refuses (<code>ValueError</code>) a workspace or a facet that has
+no column. A table that stores two placement shapes registers a converter per
+class. Reference: <code>scope/converters.py</code>, <code>facets/converter.py</code>,
+<code>knowledge/converter.py</code>.</p>
+<p>A row that is <strong>about</strong> another resource (a job about a document, a dead letter
+about a job, a grant on a file) has its own placement, and is never handed the
+other row's. Three things stay separate for a queued job:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Comes from</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the job's placement</td>
+<td>the request or chain that queued it</td>
+<td>where the job row lives</td>
+</tr>
+<tr>
+<td>the job's stored envelope</td>
+<td>the request whose configuration the work uses</td>
+<td>where the work runs</td>
+</tr>
+<tr>
+<td>the placement of what it writes</td>
+<td>the subject</td>
+<td>where the outputs live</td>
+</tr>
+</tbody>
+</table>
+<p>A job and its subject share a tenant and workspace, which the trigger and the stage
+check, and nothing else: an ingestion job is not placed on its subject's facets.
+A read inside a write path that looks up a row the request names (a parent folder)
+filters with the request's scope, not with the new row's placement.</p>
 <p><strong>What the envelope is for.</strong> A <code>ScopeEnvelope</code> tracks the full context of one
 request (its scope, its principal, its attributes) and is threaded through the
 layers until it reaches the point that filters with it, usually an action. So
@@ -4495,10 +4561,10 @@ before a function takes an envelope, ask what its final filter is for:</p>
 from a row so a job can call a function, is a sign the function wanted a
 scope.</p>
 <p>A worker or an event handler has no request, so it has no envelope: it reads the
-placement of the row it acts for (<code>msflib.scope.PlacementReader</code> reads one
-off any row). For a scope it restores the envelope the request saved with the work
-(<code>StoredEnvelope</code>), as the documents and knowledge stages do. Two sites that handed
-ai_core's registry an envelope built from a record were removed in #401.</p>
+placement of the row it acts for (<code>TenantPlacement.of(row)</code>, through the row's
+registered converter). For a scope it restores the envelope the request saved with the
+work (<code>StoredEnvelope</code>), as the documents and knowledge stages do. Two sites that
+handed ai_core's registry an envelope built from a record were removed in #401.</p>
 <p>Don't add core types for stored grants, or module types that duplicate
 authz's. A module may still define its own <code>*Reach</code> for reach it derives
 itself, such as <code>KnowledgeReach</code> from memberships (planned in #403) or
