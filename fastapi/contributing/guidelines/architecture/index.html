@@ -4838,6 +4838,13 @@ membership is defined and enforced the same way.</p>
   profile's enforcement level like every other grant check (AUZ-12), so a
   profile that lists one is <code>enforce</code>; a constraint not ready to enforce waits
   in a profile of its own.</li>
+<li><strong>A module that lists another module's dimension passes <code>owner_optional=True</code></strong>
+  when a site may not install the owner: documents lists
+  <code>MembershipConstraint("conversation_id", owner_optional=True)</code>. On a site
+  without the owner there is no check, the route is still declared, a request
+  that names no container passes, and one that names a container is denied,
+  since no module manages that id. The module registers no check of its own
+  for the dimension and never admits every caller in its place.</li>
 <li><strong>Opting out is explicit.</strong> An endpoint that admits non-members names an
   operation whose profile leaves that membership out: accepting a workspace
   invite lists tenant membership only. An endpoint that reads no scoped data

@@ -3034,6 +3034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-a-request-that-names-a-conversation-or-thread-is-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: a request that names a conversation or thread is checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3989,6 +4000,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-a-request-that-names-a-conversation-or-thread-is-checked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: a request that names a conversation or thread is checked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4123,6 +4145,10 @@
 <li><strong>Removed</strong>: <code>SourceDocument.conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>. A source adapter describes the source file only and no longer reads facets; drop those arguments from a custom adapter's <code>SourceDocument(...)</code>.</li>
 <li><strong>Changed</strong>: <code>ingest_document_content</code> takes a required <code>placement=</code>, the <code>DocumentPlacement</code> its chunks are stamped with. Build it with <code>build_document_placement(TenantPlacement.of(record, session=session))</code> (<code>msflib.documents.services.ingestion</code>); <code>scope=</code> stays the request that resolves the vector store.</li>
 <li><strong>Core</strong>: <code>private_to_account_id</code> is registered as a facet (<code>is_facet=True</code>). A scope holds it in <code>facets</code>; a scope subclass can no longer declare a <code>private_to_account_id</code> field.</li>
+</ul>
+<h2 id="documents-a-request-that-names-a-conversation-or-thread-is-checked">Documents: a request that names a conversation or thread is checked<a class="headerlink" href="#documents-a-request-that-names-a-conversation-or-thread-is-checked" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>POST /upload</code> and <code>GET /</code> check the <code>conversation_id</code> and <code>sub_thread_id</code> a request names.</strong> The caller must be able to read the conversation, and the thread's conversation, by the checks the conversation module registers for <code>conversation_id</code> and <code>sub_thread_id</code> at startup (<code>register_dimensions(settings)</code>); otherwise the request answers 403. A site without <code>msflib-conversation</code> has no check, and a request that names either answers 403 there: no module manages the ids. A host that manages them itself registers its own checks, <code>MEMBERSHIP_REGISTRY.register("conversation_id", check)</code>.</li>
 </ul>
 <h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
 <ul>

@@ -14940,7 +14940,7 @@ raises <code>ProfileValidationError</code>.</p>
 
 
 <h3 id="msflib.scope.MembershipConstraint" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">MembershipConstraint</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n">MembershipRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_REGISTRY</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">MembershipConstraint</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">owner_optional</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n">MembershipRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.scope.MembershipConstraint" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -14961,6 +14961,11 @@ denies without a principal (<code>no_principal</code>), without a session (<code
 when the scope holds no such dimension (a declared field or a registered facet, not
 any attribute) or no check is registered, when the check raises, and when it answers
 anything but a <code>bool</code>.</p>
+<p><code>owner_optional=True</code> is for a dimension whose owning module a site may not
+install, such as <code>conversation_id</code> in a documents profile. Without a registered
+check, a scope that is not placed on the dimension passes and one that names a
+container is denied (<code>membership_unregistered</code>): no module manages that id. A
+route with such a constraint is declared without the check.</p>
 
 
 
@@ -21307,7 +21312,7 @@ composite passes that on to the constraints it holds.</p>
 
 
 <h4 id="msflib.scope.policy.MembershipConstraint" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">MembershipConstraint</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n">MembershipRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_REGISTRY</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">MembershipConstraint</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">owner_optional</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n">MembershipRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.scope.policy.MembershipConstraint" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -21328,6 +21333,11 @@ denies without a principal (<code>no_principal</code>), without a session (<code
 when the scope holds no such dimension (a declared field or a registered facet, not
 any attribute) or no check is registered, when the check raises, and when it answers
 anything but a <code>bool</code>.</p>
+<p><code>owner_optional=True</code> is for a dimension whose owning module a site may not
+install, such as <code>conversation_id</code> in a documents profile. Without a registered
+check, a scope that is not placed on the dimension passes and one that names a
+container is denied (<code>membership_unregistered</code>): no module manages that id. A
+route with such a constraint is declared without the check.</p>
 
 
 
