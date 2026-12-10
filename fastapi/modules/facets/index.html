@@ -4028,7 +4028,7 @@
 <h2 id="key-concepts">Key concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
 <p><strong>The <code>facet</code> table.</strong> One row per facet a row is placed on: <code>owner_kind</code>, <code>owner_key</code>, <code>dimension</code>, <code>value</code>. It is unique on (<code>owner_kind</code>, <code>owner_key</code>, <code>dimension</code>) and indexed on (<code>dimension</code>, <code>value</code>).</p>
 <p><strong>Owner kind.</strong> <code>owner_kind</code> names the owning table as <code>&lt;package&gt;.&lt;name&gt;</code> in lowercase, for example <code>documents.record</code> or <code>ifusion.task</code>. The package prefix keeps the kinds of different packages apart in the shared table. A kind that is not in this form is refused when the facet row is built.</p>
-<p><strong>Owner key.</strong> <code>owner_key</code> is what a row's facet rows name it by: any text of at most 64 characters that is unique within the kind, such as a <code>uid</code> or the id as text. It never changes, since the facet rows are stored under it: the table refuses a change to it (below).</p>
+<p><strong>Owner key.</strong> <code>owner_key</code> is the owning row's key, as its facet rows store it: any text of at most 64 characters that is unique within the kind, such as a <code>uid</code> or the id as text. It never changes, since the facet rows are stored under it: the table refuses a change to it (below).</p>
 <p><strong><code>facet_key</code>.</strong> The owning row holds <code>facet_key</code>, a hash of its facets (<code>""</code> when it is placed on none). It stands for the facets in the row's unique index and in the reads below. <code>FacetKeyMixin</code> adds the column; a faceted table must use it, since it also carries the table's key guard.</p>
 <p><strong><code>FacetOwnerActionMixin</code>.</strong> The owning table's action mixes it in before <code>ModelAction</code>, with the table as its parameter (<code>FacetOwnerActionMixin[Task]</code>). It is the only way a placement changes, so <code>facet_key</code> and the facet rows always agree:</p>
 <table>
@@ -4039,6 +4039,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>list_facets</code>, <code>list_facets_by_row</code></td>
+<td>Read a row's facets by dimension, or each of several rows' by owner key, from a row the caller already read (so its scope was checked there). A row whose facet rows disagree with its <code>facet_key</code>, as when one was lost, raises <code>ConflictError</code>. Read facets through these rather than <code>FacetAction</code>.</td>
+</tr>
 <tr>
 <td><code>create</code>, <code>create_multi</code></td>
 <td>Create the row, its <code>facet_key</code> and its facet rows in one transaction, from the <code>facets</code> of a <code>FacetOwnerCreate</code> schema.</td>
@@ -4105,7 +4109,7 @@
 </tbody>
 </table>
 <p>A new row may be built with any values, and a row placed on no facet may be inserted or deleted directly. Raw SQL (<code>text()</code>), statements run on a connection (<code>session.connection().execute(...)</code>) and the legacy bulk methods (<code>bulk_insert_mappings</code>, <code>bulk_update_mappings</code>, <code>bulk_save_objects</code>) are not seen: they are for migrations and backfills, which write facet rows themselves; do not use them on faceted tables otherwise. A test that empties every table between tests runs its deletes on the connection for the same reason. A refusal at flush leaves the session to roll back unless it happened inside a savepoint.</p>
-<p><strong><code>FacetAction</code>.</strong> Reads a row's facets (<code>list_facets</code>, <code>list_facets_by_owner</code>). It has no public write.</p>
+<p><strong><code>FacetAction</code>.</strong> Reads a row's facets (<code>list_facets</code>, <code>list_facets_by_owner</code>) without the <code>facet_key</code> check, for the owner's action to build on. It has no public write.</p>
 <p><strong>Placements are checked where they enter.</strong> A placement is valid when every facet is registered and holds a value its dimension accepts, every nested facet comes with the facet it nests under, and at most eight facets may be general (the most a read can hold). <code>FacetOwnerCreate.facets</code> is a <code>PlacementFacets</code> field, so a create schema checks this when the request is read, and a bad placement is a 422. <code>place</code> stores the facets it is given: a caller that builds them itself checks them first with <code>msflib.facets.placement.validate_placement</code>, which returns them normalized. The action does not check them again, and no read or write works around a row stored on facets that are no valid placement; the <a href="../../upgrading/0.3/#facets-placements-are-checked-where-they-enter">upgrade guide</a> says what to do with such rows.</p>
 <p><strong>Reads.</strong> <code>build_scoped_statement(model, scope=...)</code> selects the rows a request at <code>scope</code> reads; <code>build_placed_statement(model, placement=..., match=...)</code> selects rows by where they live, for write-side and maintenance code. Both match tenant, workspace and facets only, and <code>workspace_id=None</code> is its own bucket; neither is an account check, so add your own condition on <code>account_id</code> where rows belong to an account. <code>build_facet_conditions</code> gives the facet part alone; it raises <code>ValueError</code> for a facet that is not registered.</p>
 <table>
@@ -4196,7 +4200,7 @@
 <span class="c1"># envelope.scope.facets hold the request's project</span>
 <span class="n">tasks</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">exec</span><span class="p">(</span><span class="n">build_scoped_statement</span><span class="p">(</span><span class="n">Task</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">envelope</span><span class="o">.</span><span class="n">scope</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 
-<span class="n">FacetAction</span><span class="p">()</span><span class="o">.</span><span class="n">list_facets</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">owner</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>  <span class="c1"># {"project_id": "p1"}</span>
+<span class="n">action</span><span class="o">.</span><span class="n">list_facets</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>  <span class="c1"># {"project_id": "p1"}</span>
 <span class="n">facets</span> <span class="o">=</span> <span class="n">validate_placement</span><span class="p">({})</span>  <span class="c1"># a caller's own facets are checked first</span>
 <span class="n">action</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="n">task</span><span class="p">,</span> <span class="n">facets</span><span class="o">=</span><span class="n">facets</span><span class="p">,</span> <span class="n">commit</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># general in the workspace</span>
 </code></pre></div>
@@ -4206,7 +4210,7 @@
 <li><strong>A 422, or <code>ValidationError</code> building a create schema, naming a facet.</strong> The facet is not registered, its dimension rejects the value, it nests under a facet the placement lacks, or there are more than eight facets that may be general. Register the dimension before the registry is locked at startup, and place a nested facet with its parent.</li>
 <li><strong><code>ValueError: create needs update={'tenant_id': ...}</code>.</strong> The create schema holds no tenant; pass the row's <code>tenant_id</code> (and <code>workspace_id</code>) in <code>update</code>.</li>
 <li><strong><code>ValueError</code> naming <code>facet_key</code> on update.</strong> <code>facet_key</code> is derived; use <code>place</code> or <code>promote</code>.</li>
-<li><strong><code>ConflictError</code> on <code>delete</code> or <code>promote</code>.</strong> The row changed under the action: it was deleted or its id reused since it was read, or its facet rows no longer agree with its <code>facet_key</code>. Read it again; a disagreement needs its facet rows repaired.</li>
+<li><strong><code>ConflictError</code> on <code>delete</code>, <code>promote</code> or <code>list_facets</code>.</strong> The row changed under the action: it was deleted or its id reused since it was read, or its facet rows no longer agree with its <code>facet_key</code>. Read it again; a disagreement needs its facet rows repaired.</li>
 <li><strong><code>no such table: facet</code>.</strong> <code>msflib.facets.models</code> was not imported before <code>create_all</code>.</li>
 </ul>
 <h2 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>

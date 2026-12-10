@@ -3023,6 +3023,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-conversation-sub-thread-and-privacy-are-facet-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: conversation, sub-thread and privacy are facet rows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3967,6 +3978,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-conversation-sub-thread-and-privacy-are-facet-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: conversation, sub-thread and privacy are facet rows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4044,7 +4066,7 @@
 <h2 id="documents-a-documents-job-runs-with-the-envelope-of-whoever-queued-it">Documents: a document's job runs with the envelope of whoever queued it<a class="headerlink" href="#documents-a-documents-job-runs-with-the-envelope-of-whoever-queued-it" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>A document's job runs for the caller who asked for the work.</strong> An upload, a promote, a delete and a drivelink write each queue their job with that request's envelope; nothing is saved on the record. <strong><code>POST /reindex</code> now re-queues only the caller's own documents</strong> (same tenant, workspace and account), and <code>purge_old_profile_id</code> deletes only the caller's vectors from the old backend; it used to reach every member's documents in the workspace. <code>POST /reindex?everyone=true</code> re-queues every account's and needs the new <code>documents.reindex_all</code> permission. <strong><code>documents.router(...)</code> now requires <code>resolver=</code></strong> (authz's <code>RoleService</code>, or <code>msflib.guard.RolePermissionResolver()</code> with a registered, locked role lookup); with authz call <code>msflib.documents.integrations.authz.register_permissions()</code> at startup and add the key to the roles that should hold it. Each document is queued with the envelope of its last job, or the request's when it has none. <code>enqueue_reindex_for_scope</code> is replaced by <code>reindex_documents(session, queue=, envelope=)</code>, which takes a <code>ScopeEnvelope[AccountScope]</code> (<code>account_id=None</code> for every account's), and the purge moves from the router to <code>purge_old_profile</code>. Core adds <code>OwnAccountConstraint</code> (<code>msflib.scope</code>): it allows a request whose scope is the caller's own account. With <code>DOCUMENTS.RESOLVE_VECTOR_STORE_PER_REQUEST</code> on, the stage resolves the vector store for the job's stored scope and no longer builds one from the record's columns.</li>
-<li><strong>Changed</strong>: <code>DocumentScope</code> is now an <code>AccountScope</code>: the router sets its <code>account_id</code> to the caller's, and <code>DocumentRecordAction.get_multi_scoped</code> reads the account from the scope in place of an <code>account_id=</code> argument. <code>DocumentUploadService.upload_file</code> takes only <code>envelope=</code>, the request's envelope over that <code>DocumentScope</code> (no <code>scope=</code> or <code>account_id=</code>): the upload goes into the space its scope names, and <code>queue_document_record</code> takes <code>envelope=</code>, the stored envelope the job runs with: <code>StoredEnvelope.capture(envelope, scope_class=AccountScope)</code> builds it from a request's. <code>ingest_document_content</code> takes <code>scope=</code> and no longer reads one from the document; it raises <code>ValueError</code> when the store is resolved per request and no scope is given.</li>
+<li><strong>Changed</strong>: the documents router works in the caller's <code>AccountScope</code>: it sets <code>account_id</code> to the caller's, and <code>DocumentRecordAction.get_multi_scoped</code> reads the account from the scope in place of an <code>account_id=</code> argument. <code>DocumentUploadService.upload_file</code> takes only <code>envelope=</code>, the request's envelope over the caller's <code>AccountScope</code> (no <code>scope=</code> or <code>account_id=</code>): the upload goes into the space its scope names, and <code>queue_document_record</code> takes <code>envelope=</code>, the stored envelope the job runs with: <code>StoredEnvelope.capture(envelope, scope_class=AccountScope)</code> builds it from a request's. <code>ingest_document_content</code> takes <code>scope=</code> and no longer reads one from the document; it raises <code>ValueError</code> when the store is resolved per request and no scope is given.</li>
 <li><strong>Drivelink</strong>: its router gives each node write its access envelope (a <code>DrivelinkScope</code> over the caller's own drive) through <code>lifecycle_context</code>, and documents' hooks queue the job with it, stored as an <code>AccountScope</code>. A node written by your own code outside that router fails with <code>ValueError</code> while documents' hooks are registered; wrap the write in <code>with lifecycle_context(envelope):</code> with a <code>ScopeEnvelope</code>; work with no request behind it publishes one it restored: the envelope of the job it runs for (<code>context.restore_envelope(...)</code>), or <code>StoredEnvelope.for_system(placement).restore(TenantScope)</code>. <strong>Removed</strong>: the <code>documents.index.deleted</code> event. A drivelink delete queues a <code>delete</code> job like any other, and that job emits <code>documents.ingestion.completed</code> with reason <code>delete</code> once the vectors are gone; knowledge queues its own delete from that event. Listen for it there instead.</li>
 </ul>
 <h2 id="knowledge-records-and-extraction-run-with-a-stored-envelope">Knowledge: records and extraction run with a stored envelope<a class="headerlink" href="#knowledge-records-and-extraction-run-with-a-stored-envelope" title="Permanent link">&para;</a></h2>
@@ -4083,6 +4105,25 @@
 <li><strong><code>msflib.drivelink.actions.DrivelinkAction</code></strong> methods that work in the request's drive take <code>envelope=</code> in place of <code>account_id</code>, <code>workspace_id</code> and <code>drivelink_id</code>: <code>create_folder</code>, <code>create_file_from_blob</code>, <code>list_children</code>, <code>search_nodes</code>, <code>recent_files</code>, <code>starred_nodes</code> and <code>copy_node</code>. <code>get_node_for_owner</code> is removed (<code>get_scoped_node(session, node_id, envelope=...)</code> finds a node in the request's partition). <code>create_random_node</code> takes <code>placement=</code> (a <code>DrivelinkPlacement</code>) in place of <code>account_id</code> and the scope columns. New <code>list_folder_children(session, folder)</code> lists a folder's children in the drive it lives in.</li>
 <li><strong><code>msflib.drivelink.services.DrivelinkService</code></strong> is built with <code>(settings, sharing)</code>. <code>create_file(session, file, parent_id, *, envelope=..., display_name=..., shares=...)</code> takes the request's <code>ScopeEnvelope[DrivelinkScope]</code> in place of <code>account_id</code>, <code>workspace_id</code>, <code>drivelink_id</code> and <code>commit</code>: the node is the envelope principal's, in its scope, and the service commits. <code>create_folder</code> is new and takes the same <code>envelope</code>.</li>
 </ul>
+<h2 id="documents-conversation-sub-thread-and-privacy-are-facet-rows">Documents: conversation, sub-thread and privacy are facet rows<a class="headerlink" href="#documents-conversation-sub-thread-and-privacy-are-facet-rows" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>New dependency and table</strong>: <code>msflib-documents</code> depends on the new <a href="../../modules/facets/"><code>msflib-facets</code></a> package. Add its <code>facet</code> table: <code>owner_kind</code>, <code>owner_key</code>, <code>dimension</code>, <code>value</code>; unique on <code>(owner_kind, owner_key, dimension)</code>, indexed on <code>(dimension, value)</code>.</li>
+<li><strong><code>documentrecord</code></strong>: add <code>facet_key</code> (text, 64, not null, default <code>''</code>, indexed), then drop <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>.</li>
+<li><strong><code>documentuploadnode</code></strong>: drop <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> after the backfill above: an upload's record holds its facets, and nothing reads the node's.</li>
+<li><strong>Backfill before dropping the columns</strong>: for each record insert one <code>facet</code> row per non-null value of the three columns, with <code>owner_kind</code> <code>documents.record</code> and <code>owner_key</code> the record's <code>id</code> as text, then set <code>facet_key</code> with <code>msflib.scope.build_facet_key(facets)</code>. A record with none keeps <code>''</code>.</li>
+<li><strong>List behaviour</strong>: <code>GET /documents</code> and <code>DocumentRecordAction.get_multi_scoped</code> follow the facet rule. A request that names no conversation reads only records on no conversation, where it used to read the caller's records on every conversation. A request that names a conversation reads the general records and that conversation's, and not those on its sub-threads unless it names the sub-thread.</li>
+<li><strong>Renamed</strong>: <code>DocumentRecordAction.promote(record=..., clear_private=...)</code> is <code>widen(...)</code>. <code>promote</code> is now the facet mixin's <code>promote(row=..., dimension=...)</code>.</li>
+<li><strong>Removed</strong>: the <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> attributes of <code>DocumentRecord</code>, <code>DocumentRecordCreate</code> and <code>DocumentRecordUpdate</code>. Read them with <code>DocumentRecordAction().list_facets(session, row=record)</code>, which raises <code>ConflictError</code> when the record's facet rows disagree with its <code>facet_key</code>; create with <code>DocumentRecordCreate(facets=...)</code>.</li>
+<li><strong>Removed</strong>: the <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> fields of <code>DocumentUploadNode</code>, <code>DocumentUploadNodeCreate</code> and <code>DocumentUploadNodeAction.create_node</code>.</li>
+<li><strong>HTTP responses</strong>: <code>DocumentSummary</code>, <code>DocumentUploadResponse</code> and <code>DocumentPromoteResponse</code> replace <code>workspace_id</code>, <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> with one <code>placement</code>: <code>{"workspace_id": 7, "facets": {"conversation_id": "c-1"}}</code>, the record's facets by canonical key, a privacy facet as the account id's digits.</li>
+<li><strong>HTTP errors</strong>: an upload or a list whose <code>conversation_id</code> or <code>sub_thread_id</code> its facet rejects (blank after trimming counts as absent; too long is rejected), or that names a sub-thread without its conversation, is a 422. An upload answered 400 and a list 500 or 200.</li>
+<li><strong>Removed</strong>: <code>DocumentScope</code> (<code>msflib.documents.contracts</code>). The router and the actions take an <code>AccountScope</code> whose conversation and sub-thread are in <code>facets</code>: <code>AccountScope(tenant_id=..., workspace_id=..., account_id=..., facets=Facets.of({...}))</code>. <code>get_multi_scoped</code> reads every facet the scope holds, so a scope that should read the caller's private records holds its account on <code>private_to_account_id</code>, as the router's does.</li>
+<li><strong>Changed</strong>: <code>DocumentRecordAction.upsert_from_upload_node(session, node=..., placement=...)</code> takes the <code>TenantPlacement</code> the record is placed on in place of <code>tenant_id</code>. <code>DocumentsUploadService.upload_file</code> no longer takes <code>is_private</code>: the envelope's scope holds privacy on its facets.</li>
+<li><strong>New operations</strong>: the documents profile registry adds <code>documents.upload</code> and <code>documents.list</code>, with the same checks as <code>documents.access</code>.</li>
+<li><strong>Removed</strong>: <code>SourceDocument.conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>. A source adapter describes the source file only and no longer reads facets; drop those arguments from a custom adapter's <code>SourceDocument(...)</code>.</li>
+<li><strong>Changed</strong>: <code>ingest_document_content</code> takes a required <code>placement=</code>, the <code>DocumentPlacement</code> its chunks are stamped with. Build it with <code>build_document_placement(TenantPlacement.of(record, session=session))</code> (<code>msflib.documents.services.ingestion</code>); <code>scope=</code> stays the request that resolves the vector store.</li>
+<li><strong>Core</strong>: <code>private_to_account_id</code> is registered as a facet (<code>is_facet=True</code>). A scope holds it in <code>facets</code>; a scope subclass can no longer declare a <code>private_to_account_id</code> field.</li>
+</ul>
 <h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>DocumentsUploadService.upload_file(...)</code></strong> drops <code>commit</code> and always commits the upload, its record and its job; passing it is a <code>TypeError</code>. A failed upload is rolled back and its stored file deleted.</li>
@@ -4120,11 +4161,6 @@ request is narrowed to.</p>
   <code>ConversationScope(tenant_id=..., workspace_id=..., conversation_id="c1")</code> with
   <code>TenantScope(tenant_id=..., workspace_id=..., facets=Facets.of({"conversation_id":
   "c1"}))</code>.</li>
-<li><strong>Changed</strong>: <code>DocumentScope</code> has no <code>conversation_id</code> or <code>sub_thread_id</code> field; read
-  them with <code>scope.facets.get(CONVERSATION_KEY)</code> (<code>msflib.documents.contracts</code>). <code>GET
-  /documents</code> and an upload answer 422 for a <code>conversation_id</code> or <code>sub_thread_id</code> over
-  255 characters: the list used to answer 200 with nothing matched, and the upload</li>
-<li>On both routes a blank value names no facet.</li>
 <li><strong>Changed</strong>: a conversation route whose conversation or sub-thread id is no valid
   facet value, such as one over 255 characters, answers 422.</li>
 <li><strong>Changed</strong>: a scope subclass may not declare a field named like a registered facet
