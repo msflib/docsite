@@ -4233,6 +4233,21 @@ request is narrowed to.</p>
   that conversation's facets.</li>
 <li><strong>Changed</strong>: a <code>MembershipConstraint</code> on a facet the request does not name passes
   (<code>membership_check_skipped</code>); a missing dimension that is not a facet still denies.</li>
+<li><strong>New</strong>: a profile may list <code>facet_sources</code> (<code>"path"</code>, <code>"query"</code>, <code>"form"</code>,
+  <code>"body"</code>). <code>get_operation_envelope</code> then reads the facets the profile names from
+  the request and sets them on the envelope; <code>ALL_FACETS</code> in <code>optional</code> allows every
+  registered facet. <code>FacetMembershipConstraint()</code> in the profile checks every facet the
+  envelope holds that has a registered membership check; a facet without one passes.
+  A profile without <code>facet_sources</code> behaves as before.</li>
+<li><strong>New</strong>: <code>DimensionSpec(is_internal=True)</code> marks a facet only the server sets; a
+  profile's <code>facet_sources</code> never read it from a request. It must also be
+  <code>is_facet=True</code>.</li>
+<li><strong>Changed</strong>: <code>MEMBERSHIP_REGISTRY</code> holds a check for <code>private_to_account_id</code> from
+  import (<code>is_own_account</code>). A host that registers its own check for that dimension
+  now passes <code>replace=True</code>.</li>
+<li><strong>Changed</strong>: <code>private_to_account_id</code> is internal (<code>is_internal=True</code>): no profile
+  reads it from a request. A route that makes a request private sets it to the
+  caller's account itself, as documents' upload does for <code>is_private</code>.</li>
 </ul>
 <h2 id="knowledge-facets-replace-the-placement-columns">Knowledge: facets replace the placement columns<a class="headerlink" href="#knowledge-facets-replace-the-placement-columns" title="Permanent link">&para;</a></h2>
 <ul>

@@ -4269,9 +4269,9 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <tr>
 <td><strong>2b. Place</strong>: extend for the operation</td>
 <td>Do the selected parts exist in this place? 404</td>
-<td>The operation's envelope source, the module dependency passed as <code>get_operation_envelope(op, get_envelope=...)</code>: conversation's selector resolution, ai_api's selectors, ai_core's own-account extension.</td>
-<td>Resolve a selector (<code>conversation_id</code>) to a row in this scope, then <code>extend</code> with it. Add facets (<code>with_facets</code>). Add <code>account_id</code> for an operation in an account's space (from the principal, or an access-checked selector). Set attributes such as the channel.</td>
-<td>Change the principal. Add roles. Decide a grant.</td>
+<td>The operation's envelope source, the module dependency passed as <code>get_operation_envelope(op, get_envelope=...)</code>: conversation's selector resolution, ai_api's selectors, ai_core's own-account extension. Then <code>get_operation_envelope</code> itself, for a profile that lists <code>facet_sources</code>: it reads the facets the profile names from the request.</td>
+<td>Resolve a selector (<code>conversation_id</code>) to a row in this scope, then <code>extend</code> with it. Add facets (<code>with_facets</code>): the profile names them and says where a request may give them, and core reads them, so a module names no other module's facet. Add <code>account_id</code> for an operation in an account's space (from the principal, or an access-checked selector). Set attributes such as the channel.</td>
+<td>Change the principal. Add roles. Decide a grant: reading a facet checks no membership, as resolving a workspace checks none.</td>
 </tr>
 <tr>
 <td><strong>2c. Place</strong>: validate containment</td>
@@ -4309,6 +4309,14 @@ receives it and filters on <code>envelope.scope</code>.</p>
   tenant's ids. Within a place the caller can see, a missing grant is 403.</li>
 <li><strong>A filter never decides access.</strong> An action filters on the scope it is given
   and checks no grant (SVC-2); an empty result is not a denial.</li>
+<li><strong>Facets are read at stage 2b and checked at stage 3.</strong> A profile lists a
+  <code>FacetMembershipConstraint</code>, which asks the check registered for each facet the
+  envelope holds. A facet with no registered check has no members (a tag that rows
+  are filtered by) and passes, so the module that registers a facet with members
+  registers its check in the same place. An internal facet (<code>is_internal=True</code>) is
+  set only by the route, never read from a request, so it needs no check; one
+  registered for it checks the route's value, as <code>is_own_account</code> does for
+  <code>private_to_account_id</code>.</li>
 <li><strong>A third party's grant is stage 3 in a service.</strong> When a request names another
   account (a share target, a new group member), the service checks it with
   <code>MEMBERSHIP_REGISTRY.is_member</code>, the check the caller's <code>MembershipConstraint</code>

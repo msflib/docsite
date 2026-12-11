@@ -2188,6 +2188,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.guard.facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        facets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="facets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.facets.find_facet_values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        find_facet_values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.guard.registry" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4154,6 +4182,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.guard.facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        facets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="facets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.facets.find_facet_values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        find_facet_values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.guard.registry" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4622,7 +4678,14 @@ def delete_thing(
    which answers a missing caller with 401 and a missing or foreign place with 404.
    An operation whose scope holds selectors passes its own source,
    <code>get_operation_envelope(operation, get_envelope=...)</code>: a module dependency that
-   resolves them and extends the envelope;</li>
+   resolves them and extends the envelope. For a profile that lists
+   <code>facet_sources</code>, it then reads each facet the profile names from those places
+   of the request (path, query, form, JSON body) and sets them on the envelope, and
+   answers 422 for a facet given two values, one its dimension rejects, and a
+   required facet no constraint of the profile checks that the request leaves
+   out. A route may only narrow where to look: <code>get_operation_envelope(operation,
+   facet_sources=["form"])</code>. Reading decides no access: a
+   <code>FacetMembershipConstraint</code> in the profile checks each facet at step 3;</li>
 <li>checks the envelope against the dimensions the operation's profile lists, and
    answers 404 when a required one is missing or one is not allowed;</li>
 <li>runs the constraints the profile lists, in order and at its enforcement level, and
@@ -4642,8 +4705,9 @@ refuses.</p>
 <code>enforcement</code>. Declaring a route raises <code>ProfileValidationError</code> for an unknown
 <code>operation</code>, and <code>ValueError</code> for a permission with no resolver or with one
 that is not ready (<code>PermissionResolver.check_ready</code>), a membership with no registered
-check, or a role check without a registered, locked role lookup. Each
-operation's dependency is built once.</p>
+check, a role check without a registered, locked role lookup, or <code>facet_sources</code>
+the profile does not list. Each operation's dependency is built once per envelope source and
+facet sources.</p>
 
 
     </div>
@@ -4676,6 +4740,75 @@ so under <code>shadow</code> a denial is recorded and the route still runs. A gu
 <code>ValueError</code> for any other <code>enforcement</code> or profile level, and, when a route is
 declared, for a resolver that is not ready (<code>PermissionResolver.check_ready</code>),
 such as a <code>RolePermissionResolver</code> without a registered, locked role lookup.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="msflib.guard.facets" class="doc doc-heading">
+            <code>facets</code>
+
+
+<a href="#msflib.guard.facets" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <p>The facets a request names, read for an operation's profile (stage 2b).</p>
+<p>A profile lists the facets an operation uses and, in <code>facet_sources</code>, where a request
+may name them. <code>find_facet_values</code> reads those places and returns what it found, typed
+for <code>ScopeEnvelope.with_facets</code>. It decides no access: the profile's constraints do.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.guard.facets.find_facet_values" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">find_facet_values</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">sources</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">FacetSource</span><span class="p">],</span> <span class="n">form</span><span class="p">:</span> <span class="n">FormData</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">FacetValue</span><span class="p">]</span></code>
+
+<a href="#msflib.guard.facets.find_facet_values" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The value the request gives each facet of <code>names</code>, looked for in <code>sources</code>.</p>
+<p><code>form</code> and <code>body</code> are the request's parsed form and raw JSON body, read by the
+caller; of a JSON body, the top-level fields of an object are read. A facet the
+request does not name, or names with blank text, is left out. Each value is
+returned as its dimension holds it: normalized, and an <code>int</code> for a <code>row_id</code>
+facet. Raises <code>ScopeValidationError</code> for a facet given two different values, in
+one place or in two, and for a value its dimension rejects.</p>
 
 
     </div>
