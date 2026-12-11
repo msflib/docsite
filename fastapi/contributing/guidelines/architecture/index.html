@@ -4388,7 +4388,7 @@ request's <code>TenantScope</code>, and <code>ai_core/services/scope_metadata.py
 <p class="admonition-title">Target design (msflib/fastapi#403)</p>
 <p>The vocabulary and naming rules apply now. These parts are planned, not yet in
 code: the shared per-facet filter helper and reach filtering in search. The
-existing filters were written before this rule and differ from one another: knowledge <code>scoped_statement</code>, documents
+existing filters were written before this rule and differ from one another: knowledge <code>build_scoped_statement</code>, documents
 <code>list_for_scope</code>, and ai_core retrieval metadata. #403 brings them in line.</p>
 </div>
 <p>Each word has one meaning:</p>
@@ -4506,8 +4506,7 @@ own placement class's: a field it has no column for would be dropped, placing th
 row more widely, and one it lacks cannot be stamped. For the same reason a
 <code>ColumnPlacementConverter</code> refuses (<code>ValueError</code>) a workspace or a facet that has
 no column. A table that stores two placement shapes registers a converter per
-class. Reference: <code>scope/converters.py</code>, <code>facets/converter.py</code>,
-<code>knowledge/converter.py</code>.</p>
+class. Reference: <code>scope/converters.py</code>, <code>facets/converter.py</code>.</p>
 <p>A row that is <strong>about</strong> another resource (a job about a document, a dead letter
 about a job, a grant on a file) has its own placement, and is never handed the
 other row's. Three things stay separate for a queued job:</p>
