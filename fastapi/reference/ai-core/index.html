@@ -4315,6 +4315,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.ai_core.services.scope_metadata.build_facet_filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_facet_filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.ai_core.services.scope_metadata.compile_retrieval_scope_metadata" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8180,6 +8191,17 @@
     <span class="md-ellipsis">
       
         retrieval_scope_profile_dimensions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.services.scope_metadata.build_facet_filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_facet_filter
       
     </span>
   </a>
@@ -13692,7 +13714,31 @@ value cannot be serialized.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return scope dimensions reserved for retrieval filtering.</p>
+        <p>The scope dimensions reserved for retrieval filtering: every registered facet too.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.ai_core.services.scope_metadata.build_facet_filter" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_facet_filter</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="n">DimensionSpec</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span></code>
+
+<a href="#msflib.ai_core.services.scope_metadata.build_facet_filter" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The metadata filter for one facet of a request that holds <code>value</code> on it.</p>
+<p>The rule of <code>msflib.scope.can_read_facets</code>, as a filter. A request that holds no
+value reads only chunks that have none. One that holds a value reads the chunks with
+that value and the chunks with none, which are general there; when the facet's
+<code>null_match</code> is <code>exact</code> it reads only the chunks with that value. Raises
+<code>InvalidInputError</code> (a 422) for <code>NULL_MARKER</code>, which a backend stores for a chunk
+with none.</p>
 
 
     </div>
@@ -13711,11 +13757,10 @@ value cannot be serialized.</p>
     <div class="doc doc-contents ">
 
         <p>Compile scope metadata for retrieval filtering using one canonical projection path.</p>
-<p><code>tenant_id</code> (required) and <code>workspace_id</code> (required_nullable) use exact
-match, unchanged. <code>conversation_id</code>/<code>sub_thread_id</code>/<code>private_to_account_id</code>
-use hierarchical matching (see <code>_HIERARCHICAL_RETRIEVAL_DIMENSIONS</code> and
-<code>_requesting_account_id</code>). <code>account_id</code> is excluded from the filter
-entirely.</p>
+<p><code>tenant_id</code> (required) and <code>workspace_id</code> (required_nullable) are an exact match.
+Every registered facet is filtered by <code>build_facet_filter</code>, whether or not the
+request holds it; the privacy facet takes its value from <code>_requesting_account_id</code>.
+<code>account_id</code> is not a filter key.</p>
 
 
     </div>
@@ -14558,7 +14603,7 @@ from a scoped <code>VectorStoreProfile</code> instead of static settings.</p>
 <p>Backends must support <code>filter=...</code> kwargs to guarantee scoped retrieval.
 If unsupported, this function raises an explicit error.</p>
 <p>Backend-specific filter translation (e.g. Qdrant's native filter tree,
-Pinecone/Chroma's sentinel-based null handling) happens inside
+Pinecone/Chroma's marker-based null handling) happens inside
 <code>ScopedVectorStore</code> when <code>vector_store</code> is one; this function always
 passes the canonical backend-agnostic filter dict through unchanged.</p>
 
@@ -14715,7 +14760,7 @@ then merges document/source metadata.</p>
 <p>Backends must support <code>filter=...</code> kwargs to guarantee scoped retrieval.
 If unsupported, this function raises an explicit error.</p>
 <p>Backend-specific filter translation (e.g. Qdrant's native filter tree,
-Pinecone/Chroma's sentinel-based null handling) happens inside
+Pinecone/Chroma's marker-based null handling) happens inside
 <code>ScopedVectorStore</code> when <code>vector_store</code> is one; this function always
 passes the canonical backend-agnostic filter dict through unchanged.</p>
 

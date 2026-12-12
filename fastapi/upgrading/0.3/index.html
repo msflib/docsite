@@ -3045,6 +3045,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-core-retrieval-filters-on-every-registered-facet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI core: retrieval filters on every registered facet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4011,6 +4022,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-core-retrieval-filters-on-every-registered-facet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI core: retrieval filters on every registered facet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4144,12 +4166,21 @@
 <li><strong>Changed</strong>: <code>DocumentRecordAction.upsert_from_upload_node(session, node=..., placement=...)</code> takes the <code>TenantPlacement</code> the record is placed on in place of <code>tenant_id</code>. <code>DocumentsUploadService.upload_file</code> no longer takes <code>is_private</code>: the envelope's scope holds privacy on its facets.</li>
 <li><strong>New operations</strong>: the documents profile registry adds <code>documents.upload</code> and <code>documents.list</code>, with the same checks as <code>documents.access</code>.</li>
 <li><strong>Removed</strong>: <code>SourceDocument.conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>. A source adapter describes the source file only and no longer reads facets; drop those arguments from a custom adapter's <code>SourceDocument(...)</code>.</li>
-<li><strong>Changed</strong>: <code>ingest_document_content</code> takes a required <code>placement=</code>, the <code>DocumentPlacement</code> its chunks are stamped with. Build it with <code>build_document_placement(TenantPlacement.of(record, session=session))</code> (<code>msflib.documents.services.ingestion</code>); <code>scope=</code> stays the request that resolves the vector store.</li>
+<li><strong>Changed</strong>: <code>ingest_document_content</code> takes a required <code>placement=</code>, the <code>TenantPlacement</code> its chunks are stamped with: <code>TenantPlacement.of(record, session=session)</code>. <code>scope=</code> stays the request that resolves the vector store.</li>
+<li><strong>Chunks carry every facet</strong>: a chunk's metadata holds one key per facet its record is placed on, a host app's included, where it held only <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>. <code>DocumentPlacement</code> (<code>msflib.documents.contracts</code>, which is removed) and the <code>documents.ingest</code> profile's fixed facet list are gone; the profile now allows every registered facet.</li>
+<li><strong>Removed chunk metadata keys</strong>: each repeated another key. A filter or reader that names one switches to the key on the right: <code>source</code> and <code>source_type</code> to <code>document_type</code>; <code>source_key</code> and <code>document_source_key</code> to <code>source_id</code>; <code>document_path</code> to <code>path</code>; <code>document_mime_type</code> to <code>mime_type</code>; <code>content_type</code> to <code>format</code>. Chunks indexed before the upgrade keep the old keys beside the new ones until re-indexed.</li>
 <li><strong>Core</strong>: <code>private_to_account_id</code> is registered as a facet (<code>is_facet=True</code>). A scope holds it in <code>facets</code>; a scope subclass can no longer declare a <code>private_to_account_id</code> field.</li>
 </ul>
 <h2 id="documents-a-request-that-names-a-conversation-or-thread-is-checked">Documents: a request that names a conversation or thread is checked<a class="headerlink" href="#documents-a-request-that-names-a-conversation-or-thread-is-checked" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>POST /upload</code> and <code>GET /</code> check the <code>conversation_id</code> and <code>sub_thread_id</code> a request names.</strong> The caller must be able to read the conversation, and the thread's conversation, by the checks the conversation module registers for <code>conversation_id</code> and <code>sub_thread_id</code> at startup (<code>register_dimensions(settings)</code>); otherwise the request answers 403. A site without <code>msflib-conversation</code> has no check, and a request that names either answers 403 there: no module manages the ids. A host that manages them itself registers its own checks, <code>MEMBERSHIP_REGISTRY.register("conversation_id", check)</code>.</li>
+</ul>
+<h2 id="ai-core-retrieval-filters-on-every-registered-facet">AI core: retrieval filters on every registered facet<a class="headerlink" href="#ai-core-retrieval-filters-on-every-registered-facet" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Filters</strong>: <code>compile_retrieval_scope_metadata</code> and <code>build_retrieval_filters</code> filter every facet in <code>DIMENSION_REGISTRY</code>, not only <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>. A request that holds no value for a facet reads only content with none; one that holds a value reads content with that value and content with none, or only content with that value when the facet's <code>null_match</code> is <code>exact</code>. The new <code>build_facet_filter(spec, value)</code> (<code>msflib.ai_core.services.scope_metadata</code>) is that rule for one facet.</li>
+<li><strong>Reserved keys</strong>: <code>source_metadata</code> may not name any registered facet. A facet may not be named like a key written on a chunk: ai_core's (<code>CHUNK_METADATA_KEYS</code> in <code>msflib.ai_core.scope_profiles</code>: <code>document_type</code>, <code>source_id</code>, <code>chunk_index</code> and the like) or documents' (<code>DOCUMENT_METADATA_KEYS</code> in <code>msflib.documents.scope_profiles</code>: <code>path</code>, <code>mime_type</code> and the like). Both modules reserve them with the new <code>DIMENSION_REGISTRY.reserve_facet_names(names, holder=...)</code>, so registering such a facet raises <code>DimensionConflictError</code> at startup.</li>
+<li><strong>Profiles</strong>: <code>aicore.retrieval</code> and <code>aicore.caller</code> allow every registered facet (<code>ALL_FACETS</code>), including one registered after ai_core was imported.</li>
+<li><strong>Backends without native missing-key filters</strong> (Chroma, Pinecone, Milvus): the <code>__null__</code> marker is written for every registered facet, and writing <code>__null__</code> as a facet value raises <code>ValueError</code> on every backend. Content indexed before a facet was registered has no marker for it, and a search on these backends then finds none of it. <strong>Re-index</strong> documents and other content after upgrading, and again after registering a new facet. On pgvector, Qdrant, Weaviate and FAISS such content reads as general on the new facet, unless the facet's <code>null_match</code> is <code>exact</code>: then only a request that holds no value on the facet reads it, until it is re-indexed.</li>
 </ul>
 <h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
 <ul>
