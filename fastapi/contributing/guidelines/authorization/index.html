@@ -4269,8 +4269,8 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <tr>
 <td><strong>2b. Place</strong>: extend for the operation</td>
 <td>Do the selected parts exist in this place? 404</td>
-<td>The operation's envelope source, the module dependency passed as <code>get_operation_envelope(op, get_envelope=...)</code>: conversation's selector resolution, ai_api's selectors, ai_core's own-account extension. Then <code>get_operation_envelope</code> itself, for a profile that lists <code>facet_sources</code>: it reads the facets the profile names from the request.</td>
-<td>Resolve a selector (<code>conversation_id</code>) to a row in this scope, then <code>extend</code> with it. Add facets (<code>with_facets</code>): the profile names them and says where a request may give them, and core reads them, so a module names no other module's facet. Add <code>account_id</code> for an operation in an account's space (from the principal, or an access-checked selector). Set attributes such as the channel.</td>
+<td>The operation's envelope source, the module dependency passed as <code>get_operation_envelope(op, get_envelope=...)</code>: conversation's selector resolution, ai_api's selectors, <code>scope_deps.get_own_account_envelope</code> for an operation in the caller's own space. Then <code>get_operation_envelope</code> itself, for a profile that lists <code>facet_sources</code>: it reads the facets the profile names from the request.</td>
+<td>Resolve a selector (<code>conversation_id</code>) to a row in this scope, then <code>extend</code> with it. Add facets (<code>with_facets</code>): the profile names them and says where a request may give them, and core reads them, so a module names no other module's facet. Add <code>account_id</code> for an operation in an account's space (<code>get_own_account_envelope</code> for the caller's own, or an access-checked selector for another's). Set attributes such as the channel.</td>
 <td>Change the principal. Add roles. Decide a grant: reading a facet checks no membership, as resolving a workspace checks none.</td>
 </tr>
 <tr>

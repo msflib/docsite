@@ -4322,7 +4322,12 @@ inherits: defining the class raises <code>TypeError</code>, so no subclass can m
 <code>tenant_id</code> nullable or replace <code>of</code>.
 Register the profile with <code>scope_class=</code> so it is checked against the dataclass at
 startup; the profile stays hand-written because one type can serve operations with
-different required dimensions. Filter on the
+different required dimensions. Prefer to write each profile out as a plain dict
+with literal dimension names, even when two profiles share most of their entries:
+a reader then sees everything an operation checks in one place, and a change to
+one profile cannot reach another. This is a preference, not a rule: a profile
+built from another (<code>{**OTHER_PROFILE, ...}</code>), from key constants or in a loop
+is worth a second look in review, not a rejection. Filter on the
 typed object, never on raw <code>ScopeEnvelope.get_dim(...)</code> calls, and don't parse
 dimension strings by hand. A check asks who is calling from <code>envelope.principal</code>; a
 scope has an <code>account_id</code> field only where code filters or keys on it, as
@@ -4709,12 +4714,13 @@ keys on it. <code>account_id</code> is a dimension, registered by core, for an
 operation that runs in an account's own space (user-tier settings, a memory
 namespace per account): its scope is an <code>AccountScope</code>. The request's base
 envelope (<code>get_base_envelope</code>) has the caller on its principal and no account
-in its scope: the boundary never stamps it. An operation in an account's
-space adds it where its envelope is built, with <code>envelope.extend(AccountScope,
-account_id=...)</code>: the principal's <code>account_id</code> for the caller's own space, or
-an access-checked selector for another account's. Both fields may hold the
-same id and stay separate: a check reads the principal, a filter or key
-reads the scope, and the scope's account is never read as the caller.
+in its scope: the boundary never stamps it. An operation in the caller's own
+space takes <code>scope_deps.get_own_account_envelope</code> as its source; don't write
+the <code>extend</code> by hand in a router. One in another account's space extends the
+base envelope with an access-checked selector, <code>envelope.extend(AccountScope,
+account_id=...)</code>. Both fields may hold the same id and stay separate: a check
+reads the principal, a filter or key reads the scope, and the scope's account
+is never read as the caller.
 5. A global (platform-level) profile or row applies everywhere and needs no request
    scope; creating one takes a reach, not a scope. A request scope always has a
    tenant and fails closed.</p>

@@ -17195,12 +17195,13 @@ endpoint takes the envelope of its operation,
 <code>msflib.guard.build_operation_envelope_factory</code>'s <code>get_operation_envelope</code>,
 which takes this one (or a module's extension of it) and runs the operation's
 constraints.</p>
-<p>The boundary never puts the account into the scope. An operation that runs in an
-account's own space (its user-tier settings, its memory) adds it where its envelope
-is built, with <code>envelope.extend(AccountScope, account_id=...)</code>: the caller's
-<code>envelope.principal.account_id</code> for its own space, or an access-checked selector
-for another account's. From then on a check asks the principal and a filter or key
-reads the scope, even when the two hold the same id.</p>
+<p>The base envelope never puts the account into the scope. A scope's <code>account_id</code>
+is the account an operation works in, and only an operation in an account's own
+space (its user-tier settings, its memory, its drive) holds one. For the caller's
+own space it takes <code>get_own_account_envelope</code>; for another account's it extends
+the base envelope with an access-checked selector,
+<code>envelope.extend(AccountScope, account_id=...)</code>. From then on a check asks the
+principal and a filter or key reads the scope, even when the two hold the same id.</p>
 <p>None of the resolvers checks membership: the operation's envelope dependency
 (<code>msflib.guard.build_operation_envelope_factory</code>) runs its membership constraints
 on this envelope.</p>
@@ -17235,11 +17236,12 @@ on this envelope.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>    DependencyNamespace exposing ``get_base_envelope``, and ``get_visitor_envelope``</code>
+                  <code>    DependencyNamespace exposing ``get_base_envelope``,</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>when <code>get_current_account_or_none</code> is given.</p>
+                <p><code>get_own_account_envelope</code> (the base envelope in the caller's own account),
+and <code>get_visitor_envelope</code> when <code>get_current_account_or_none</code> is given.</p>
               </div>
             </td>
           </tr>
@@ -18750,12 +18752,13 @@ endpoint takes the envelope of its operation,
 <code>msflib.guard.build_operation_envelope_factory</code>'s <code>get_operation_envelope</code>,
 which takes this one (or a module's extension of it) and runs the operation's
 constraints.</p>
-<p>The boundary never puts the account into the scope. An operation that runs in an
-account's own space (its user-tier settings, its memory) adds it where its envelope
-is built, with <code>envelope.extend(AccountScope, account_id=...)</code>: the caller's
-<code>envelope.principal.account_id</code> for its own space, or an access-checked selector
-for another account's. From then on a check asks the principal and a filter or key
-reads the scope, even when the two hold the same id.</p>
+<p>The base envelope never puts the account into the scope. A scope's <code>account_id</code>
+is the account an operation works in, and only an operation in an account's own
+space (its user-tier settings, its memory, its drive) holds one. For the caller's
+own space it takes <code>get_own_account_envelope</code>; for another account's it extends
+the base envelope with an access-checked selector,
+<code>envelope.extend(AccountScope, account_id=...)</code>. From then on a check asks the
+principal and a filter or key reads the scope, even when the two hold the same id.</p>
 <p>None of the resolvers checks membership: the operation's envelope dependency
 (<code>msflib.guard.build_operation_envelope_factory</code>) runs its membership constraints
 on this envelope.</p>
@@ -18790,11 +18793,12 @@ on this envelope.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>    DependencyNamespace exposing ``get_base_envelope``, and ``get_visitor_envelope``</code>
+                  <code>    DependencyNamespace exposing ``get_base_envelope``,</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>when <code>get_current_account_or_none</code> is given.</p>
+                <p><code>get_own_account_envelope</code> (the base envelope in the caller's own account),
+and <code>get_visitor_envelope</code> when <code>get_current_account_or_none</code> is given.</p>
               </div>
             </td>
           </tr>
