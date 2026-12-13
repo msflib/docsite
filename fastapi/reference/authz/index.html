@@ -8523,13 +8523,13 @@ the scope has a workspace, at that workspace (<code>RoleService.get_role_keys_fo
 
         <p>Return a <code>DependencyNamespace</code> with <code>guard</code>, <code>role_lookup</code> and <code>role_service</code>.</p>
 <p><code>guard(key, *, tier=RoleTier.workspace)</code> is <code>msflib.guard.build_guard</code>'s call
-shape, the one module routers take: a route passes when <code>RoleService</code> grants the
-permission key at <code>tier</code>, through the permissions of the caller's assigned roles.
-<code>msflib.guard.ROLE_PERMISSION_MAP</code> does not count: on an authz site the roles that
-grant a key are those whose permissions include it. A site that
-uses authz registers this namespace's <code>role_lookup</code> (the caller's assignments) at
-startup with <code>msflib.scope.ROLE_LOOKUP_REGISTRY.register(...)</code>, then locks it
-with <code>ROLE_LOOKUP_REGISTRY.lock()</code>. An unknown <code>tier</code>
+shape: a route passes when the site's permission resolver grants the permission key
+at <code>tier</code>. A site that uses authz registers two things from this namespace at
+startup, and locks each: <code>role_service</code> as its permission resolver
+(<code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code>), so a key is granted through the
+permissions of the caller's assigned roles and <code>msflib.guard.ROLE_PERMISSION_MAP</code>
+does not count, and <code>role_lookup</code> (the caller's assignments) as its role lookup
+(<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>). An unknown <code>tier</code>
 raises <code>ValueError</code>. <code>enforcement</code> is <code>build_guard</code>'s: <code>"shadow"</code> records a
 denial and lets the route run.</p>
 <p>The identity callables are those of <code>msflib.scope.get_scope_dependencies</code> and are

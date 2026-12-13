@@ -4136,7 +4136,7 @@
 <p>If routes should live under a workspace, put the path parameter in the prefix and use dependencies built with the matching resolver (see <a href="../authentication/#workspaces">Authentication</a>). The repository's workspace tests mount the AI provider router like this:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ai_core.router</span><span class="w"> </span><span class="kn">import</span> <span class="n">provider_router</span> <span class="k">as</span> <span class="n">create_ai_core_router</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.guard</span><span class="w"> </span><span class="kn">import</span> <span class="n">RolePermissionResolver</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_dimensions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">PERMISSION_RESOLVER_HOLDER</span><span class="p">,</span> <span class="n">register_dimensions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
 
 <span class="c1"># Registers the tenant and workspace membership checks; before the dependencies.</span>
@@ -4147,13 +4147,16 @@
 <span class="n">account_deps</span> <span class="o">=</span> <span class="n">get_account_dependencies</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># as in Authentication, "Wire it up"</span>
 <span class="n">ws_user_deps</span> <span class="o">=</span> <span class="n">get_user_dependencies</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># as in Authentication, "Workspaces"</span>
 
+<span class="c1"># What grants permissions, registered once and locked; an authz site: RoleService.</span>
+<span class="n">PERMISSION_RESOLVER_HOLDER</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">RolePermissionResolver</span><span class="p">())</span>
+<span class="n">PERMISSION_RESOLVER_HOLDER</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
+
 <span class="n">ai_core_router</span> <span class="o">=</span> <span class="n">create_ai_core_router</span><span class="p">(</span>
     <span class="n">get_session</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
     <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
     <span class="n">get_current_account</span><span class="o">=</span><span class="n">account_deps</span><span class="o">.</span><span class="n">get_current_account</span><span class="p">,</span>
     <span class="n">get_current_tenant</span><span class="o">=</span><span class="n">tenant_deps</span><span class="o">.</span><span class="n">get_current_tenant</span><span class="p">,</span>
     <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">ws_user_deps</span><span class="o">.</span><span class="n">get_current_workspace</span><span class="p">,</span>
-    <span class="n">resolver</span><span class="o">=</span><span class="n">RolePermissionResolver</span><span class="p">(),</span>  <span class="c1"># authz sites: RoleService</span>
     <span class="n">prefix</span><span class="o">=</span><span class="s2">"/</span><span class="si">{workspace_slug}</span><span class="s2">/ai/providers"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>

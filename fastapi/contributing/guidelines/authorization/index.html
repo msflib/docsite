@@ -4289,7 +4289,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <tr>
 <td><strong>3. Grant</strong>: authorize</td>
 <td>Does the caller hold a grant whose reach covers this place? 403 (401 without a caller)</td>
-<td><code>get_operation_envelope</code> runs the profile's constraints through <code>ConstraintEvaluator</code>. Membership uses the container module's <code>MembershipCheck</code>, permissions use the <code>PermissionResolver</code> (authz <code>RoleService</code>), and roles use the site's one <code>RoleLookup</code> (auth's or authz's), registered and locked by the host in <code>ROLE_LOOKUP_REGISTRY</code> at startup. Channel and other constraints are listed in the profile.</td>
+<td><code>get_operation_envelope</code> runs the profile's constraints through <code>ConstraintEvaluator</code>. Membership uses the container module's <code>MembershipCheck</code>, permissions use the site's one <code>PermissionResolver</code> (authz's <code>RoleService</code>, or <code>RolePermissionResolver</code>), and roles use the site's one <code>RoleLookup</code> (auth's or authz's). The host registers and locks each at startup, in <code>PERMISSION_RESOLVER_HOLDER</code> and <code>ROLE_LOOKUP_REGISTRY</code>. Channel and other constraints are listed in the profile.</td>
 <td>Read roles and permissions from their sources at decision time. Decide, and record the decision. Apply the profile's enforcement level. This is the only stage that is policy.</td>
 <td>Change the envelope.</td>
 </tr>
@@ -4405,7 +4405,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 </tr>
 <tr>
 <td>3</td>
-<td>The operation's profile lists its grants in <code>constraints</code>, and its envelope dependency (<code>msflib.guard.build_operation_envelope_factory</code>) runs them in order: <code>MembershipConstraint(dimension)</code> with the <code>MembershipCheck</code> registered for the dimension (<code>is_workspace_member</code>, tenancy's check, or <code>allow_any_member</code>), then <code>PermissionConstraint(key, tier=)</code> and <code>RoleConstraint</code>, bound to the host's <code>PermissionResolver</code> (authz <code>RoleService</code>); <code>RoleConstraint</code> reads the site's registered <code>RoleLookup</code> (auth attributes or authz assignments)</td>
+<td>The operation's profile lists its grants in <code>constraints</code>, and its envelope dependency (<code>msflib.guard.build_operation_envelope_factory</code>) runs them in order: <code>MembershipConstraint(dimension)</code> with the <code>MembershipCheck</code> registered for the dimension (<code>is_workspace_member</code>, tenancy's check, or <code>allow_any_member</code>), then <code>PermissionConstraint(key, tier=)</code>, which reads the site's registered <code>PermissionResolver</code> (authz's <code>RoleService</code>, or <code>RolePermissionResolver</code>), and <code>RoleConstraint</code>, which reads the site's registered <code>RoleLookup</code> (auth attributes or authz assignments)</td>
 <td>core; the check from the container's module; authz, auth</td>
 </tr>
 <tr>

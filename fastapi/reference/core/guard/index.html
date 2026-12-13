@@ -4522,9 +4522,6 @@ operation's profile lists are checked (membership, permission, role)::</p>
     profile_registry=PROFILE_REGISTRY,
     get_envelope=scope_deps.get_base_envelope,
     get_session=get_session,
-    # msflib-authz's RoleService, or RolePermissionResolver(ROLE_PERMISSION_MAP)
-    # on a site without authz
-    resolver=role_service,
 )
 
 @router.get("")
@@ -4532,7 +4529,7 @@ def list_items(envelope: ScopeEnvelope = Depends(get_operation_envelope("items.r
 </code></pre></div>
 
 <p>A route that needs one permission and has no operation of its own names the key::</p>
-<div class="codehilite"><pre><span></span><code>guard = build_guard(get_envelope=..., get_session=..., resolver=role_service)
+<div class="codehilite"><pre><span></span><code>guard = build_guard(get_envelope=..., get_session=...)
 
 @router.get("", dependencies=[Depends(guard("notifications.manage", tier=RoleTier.tenant))])
 def list_items(): ...
@@ -4554,10 +4551,12 @@ get_readable_node = node_guard("nodes.read", get_resource_id=read_node_id)
 def get_node(node: Node = Depends(get_readable_node)): ...
 </code></pre></div>
 
-<p>A route takes an operation or a guard, never both. <code>resolver</code> answers who holds a
-permission key: authz's <code>RoleService</code> from each role's permissions, or, on a site
-without authz, <code>RolePermissionResolver</code> from <code>ROLE_PERMISSION_MAP</code>, the roles that
-grant each key, and the site's one <code>RoleLookup</code>, registered and locked at startup in
+<p>A route takes an operation or a guard, never both. The site's one permission resolver,
+registered and locked at startup in <code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code>,
+answers who holds a permission key: authz's <code>RoleService</code> from each role's
+permissions, or, on a site without authz, <code>RolePermissionResolver</code> from
+<code>ROLE_PERMISSION_MAP</code>, the roles that grant each key, and the site's one
+<code>RoleLookup</code>, registered and locked the same way in
 <code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>, which says which roles the caller holds. A guard
 checks no membership; an operation lists its <code>MembershipConstraint</code>s in its profile
 (SCP-7).</p>
@@ -4826,14 +4825,14 @@ as its dependency would, then <code>resource</code> as <code>check_resource</cod
 
     <div class="doc doc-contents ">
 
-        <p><code>constraint</code> unchanged, once each role check and membership in it is registered.</p>
+        <p><code>constraint</code> unchanged, once each source a check in it reads is registered.</p>
 <p>It looks inside every <code>CompositeConstraint</code>, so a check nested in an
 <code>AnyConstraint</code> is found too. The operation builder calls it when a route is
 declared; a module that evaluates a profile itself calls it at startup.</p>
-<p>Raises <code>ValueError</code> for a <code>RoleConstraint</code> whose role lookup registry is not
-ready (empty or not locked) or a
-<code>MembershipConstraint</code> with no registered check for its dimension, unless the
-constraint is <code>owner_optional</code>.</p>
+<p>Raises <code>ValueError</code> for a <code>RoleConstraint</code> whose registry, or a
+<code>PermissionConstraint</code> whose holder, is not ready (empty or not locked, or a
+resolver that is not ready), or a <code>MembershipConstraint</code> with no registered check
+for its dimension, unless the constraint is <code>owner_optional</code>.</p>
 
 
     </div>
@@ -4844,7 +4843,7 @@ constraint is <code>owner_optional</code>.</p>
 
 
 <h4 id="msflib.guard.deps.build_operation_envelope_factory" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_operation_envelope_factory</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OperationEnvelopeFactory</span></code>
+            <code class="highlight language-python"><span class="n">build_operation_envelope_factory</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OperationEnvelopeFactory</span></code>
 
 <a href="#msflib.guard.deps.build_operation_envelope_factory" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -4859,7 +4858,6 @@ the request::</p>
     profile_registry=PROFILE_REGISTRY,
     get_envelope=scope_deps.get_base_envelope,
     get_session=get_session,
-    resolver=role_service,
 )
 
 @router.delete("/things/{id}")
@@ -4888,22 +4886,22 @@ def delete_thing(
    answers a denial through <code>msflib.scope.authorize</code>: 401 without a caller, 403
    otherwise.</li>
 </ol>
-<p>A <code>PermissionConstraint</code> a profile lists without a resolver is granted by
-<code>resolver</code>, the site's answer to who holds a permission key: authz's
-<code>RoleService</code> (each role's permissions), or, on a site without authz,
-<code>RolePermissionResolver(ROLE_PERMISSION_MAP)</code>. A <code>RoleConstraint</code> reads the
-site's role lookup, registered and locked in <code>msflib.scope.ROLE_LOOKUP_REGISTRY</code> at
-startup.
+<p>A <code>PermissionConstraint</code> a profile lists is granted by the site's permission
+resolver, registered and locked in <code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code> at
+startup: authz's <code>RoleService</code> (each role's permissions), or, on a site without
+authz, <code>RolePermissionResolver()</code> over <code>ROLE_PERMISSION_MAP</code>. A
+<code>RoleConstraint</code> reads the site's role lookup, registered and locked in
+<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code> the same way.
 <code>enforcement</code> overrides every profile's level, for a host rolling its checks out;
 <code>log-only</code> records a denial and lets the request through, which <code>build_guard</code>
 refuses.</p>
 <p>Wiring is checked early. Building the factory raises <code>ValueError</code> for an unknown
 <code>enforcement</code>. Declaring a route raises <code>ProfileValidationError</code> for an unknown
-<code>operation</code>, and <code>ValueError</code> for a permission with no resolver or with one
-that is not ready (<code>PermissionResolver.check_ready</code>), a membership with no registered
-check, a role check without a registered, locked role lookup, or <code>facet_sources</code>
-the profile does not list. Each operation's dependency is built once per envelope source and
-facet sources.</p>
+<code>operation</code>, and <code>ValueError</code> for a permission without a registered, locked
+resolver or with one that is not ready (<code>PermissionResolver.check_ready</code>), a
+membership with no registered check, a role check without a registered, locked role
+lookup, or <code>facet_sources</code> the profile does not list. Each operation's dependency is
+built once per envelope source and facet sources.</p>
 
 
     </div>
@@ -4914,7 +4912,7 @@ facet sources.</p>
 
 
 <h4 id="msflib.guard.deps.build_guard" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_guard</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Guard</span></code>
+            <code class="highlight language-python"><span class="n">build_guard</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Guard</span></code>
 
 <a href="#msflib.guard.deps.build_guard" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -4925,8 +4923,9 @@ facet sources.</p>
 <p><code>guard(key, tier=...)</code> is the short form for a route that needs one permission
 and has no profile of its own; a route with an operation takes its envelope
 dependency (<code>build_operation_envelope_factory</code>) and no guard. A route passes when
-<code>resolver</code> grants the key at <code>tier</code>: authz's <code>RoleService</code>, or
-<code>RolePermissionResolver(ROLE_PERMISSION_MAP)</code> on a site without authz. The
+the site's permission resolver grants the key at <code>tier</code>: the one registered and
+locked in <code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code>, authz's <code>RoleService</code> or
+<code>RolePermissionResolver()</code> on a site without authz. The
 resolver is asked only when the check runs. The guard checks no membership. A
 denial is a recorded scope decision answered by <code>msflib.scope.authorize</code>: 401
 without a caller, 403 otherwise. The enforcement level is the <code>guard.check</code>
@@ -4934,8 +4933,9 @@ profile's (<code>enforce</code>); <code>enforcement</code> overrides it for a ho
 so under <code>shadow</code> a denial is recorded and the route still runs. A guard is
 <code>enforce</code> or <code>shadow</code>: <code>log-only</code> would let every request through. Raises
 <code>ValueError</code> for any other <code>enforcement</code> or profile level, and, when a route is
-declared, for a resolver that is not ready (<code>PermissionResolver.check_ready</code>),
-such as a <code>RolePermissionResolver</code> without a registered, locked role lookup.</p>
+declared, without a registered, locked resolver or for one that is not ready
+(<code>PermissionResolver.check_ready</code>), such as a <code>RolePermissionResolver</code> without a
+registered, locked role lookup.</p>
 
 
     </div>

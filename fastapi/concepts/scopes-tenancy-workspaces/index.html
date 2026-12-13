@@ -4328,6 +4328,13 @@
     <span class="p">},</span>
 <span class="p">)</span>
 </code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1"># The host, once at startup, before it builds any router</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.guard</span><span class="w"> </span><span class="kn">import</span> <span class="n">RolePermissionResolver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">PERMISSION_RESOLVER_HOLDER</span>
+
+<span class="n">PERMISSION_RESOLVER_HOLDER</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">RolePermissionResolver</span><span class="p">())</span>  <span class="c1"># or authz's RoleService</span>
+<span class="n">PERMISSION_RESOLVER_HOLDER</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
+</code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="c1"># documents/router.py, inside the router factory</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.guard</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_operation_envelope_factory</span>
 
@@ -4335,9 +4342,6 @@
     <span class="n">profile_registry</span><span class="o">=</span><span class="n">PROFILE_REGISTRY</span><span class="p">,</span>
     <span class="n">get_envelope</span><span class="o">=</span><span class="n">scope_deps</span><span class="o">.</span><span class="n">get_base_envelope</span><span class="p">,</span>
     <span class="n">get_session</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
-    <span class="c1"># msflib-authz's RoleService, or RolePermissionResolver(ROLE_PERMISSION_MAP)</span>
-    <span class="c1"># on a site without authz</span>
-    <span class="n">resolver</span><span class="o">=</span><span class="n">role_service</span><span class="p">,</span>
 <span class="p">)</span>
 
 
@@ -4350,9 +4354,9 @@
     <span class="n">document_service</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">envelope</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span> <span class="n">document_id</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li><code>get_operation_envelope(operation)</code> returns the operation's dependency. It is built once per operation, when the route is declared, so an unknown operation, a membership with no registered check, a permission with no resolver or whose resolver is not ready, or a role check without a registered, locked role lookup stops the app at startup. A guard and auth's <code>RoleCheck</code> and <code>WorkspaceRoleCheck</code> refuse to start the same way.</li>
+<li><code>get_operation_envelope(operation)</code> returns the operation's dependency. It is built once per operation, when the route is declared, so an unknown operation, a membership with no registered check, a permission without a registered, locked resolver or whose resolver is not ready, or a role check without a registered, locked role lookup stops the app at startup. A guard and auth's <code>RoleCheck</code> and <code>WorkspaceRoleCheck</code> refuse to start the same way.</li>
 <li>For each request it takes the envelope <code>get_envelope</code> builds (401 for no caller, 404 for no tenant or a foreign workspace). It checks the envelope against the dimensions the profile lists and answers 404 when a required one is missing or one is not allowed. It then runs the profile's constraints in order at the profile's enforcement level, and answers a denial with 403.</li>
-<li>A profile lists <code>PermissionConstraint(key, tier=)</code> and <code>RoleConstraint(roles)</code> without saying who answers. The builder binds the host's <code>resolver</code> to each permission: the site's one answer to who holds a permission key. That is <code>msflib-authz</code>'s <code>RoleService</code>, which reads each role's permissions, or, on a site without authz, <code>msflib.guard.RolePermissionResolver(ROLE_PERMISSION_MAP)</code>, which grants a key to a caller holding a role listed for it at or above its tier. Never both: on an authz site the roles that grant a key are those whose permissions include it. A permission is asked at its tier: a tenant-tier permission is checked at the tenant, whatever workspace the request is in. A <code>RoleConstraint</code> reads the site's one role lookup, which the host registers at startup with <code>ROLE_LOOKUP_REGISTRY.register(...)</code> and then locks with <code>ROLE_LOOKUP_REGISTRY.lock()</code>, so it cannot change after routes are built: <code>msflib-auth</code>'s <code>role_lookup</code> for role attributes, or <code>msflib-authz</code>'s <code>build_role_lookup(...)</code> for assignments. Every role check reads it, so a caller holds the same roles whichever route asks. <code>AnyConstraint([...])</code> accepts any one of the grants it holds, and each is bound the same way.</li>
+<li>A profile lists <code>PermissionConstraint(key, tier=)</code> and <code>RoleConstraint(roles)</code> without saying who answers. Each permission reads the site's permission resolver, the one answer to who holds a permission key, which the host registers once at startup with <code>msflib.scope.PERMISSION_RESOLVER_HOLDER.set(...)</code> and locks with <code>.lock()</code> before it builds routers; no router takes a resolver. That is <code>msflib-authz</code>'s <code>RoleService</code>, which reads each role's permissions, or, on a site without authz, <code>msflib.guard.RolePermissionResolver(ROLE_PERMISSION_MAP)</code>, which grants a key to a caller holding a role listed for it at or above its tier. Never both: on an authz site the roles that grant a key are those whose permissions include it. A permission is asked at its tier: a tenant-tier permission is checked at the tenant, whatever workspace the request is in. A <code>RoleConstraint</code> reads the site's one role lookup, which the host registers at startup with <code>ROLE_LOOKUP_REGISTRY.register(...)</code> and then locks with <code>ROLE_LOOKUP_REGISTRY.lock()</code>, so it cannot change after routes are built: <code>msflib-auth</code>'s <code>role_lookup</code> for role attributes, or <code>msflib-authz</code>'s <code>build_role_lookup(...)</code> for assignments. Every role check reads it, so a caller holds the same roles whichever route asks. <code>AnyConstraint([...])</code> accepts any one of the grants it holds, and each is bound the same way.</li>
 <li>An operation whose scope holds selectors passes its own envelope source: <code>get_operation_envelope("conversation.read", get_envelope=get_conversation_envelope)</code>.</li>
 <li>To change what an operation needs, change its profile. A host that wants different grants for a module's operation registers the operation again before it builds the module's router; the endpoint stays as it is.</li>
 <li>Where an operation needs exactly one permission, give both the same name. They differ when one permission covers several operations, or when an operation needs none.</li>
@@ -4391,8 +4395,8 @@
 <td>The roles assigned in authz, which may include custom roles</td>
 </tr>
 <tr>
-<td>Resolver</td>
-<td><code>RolePermissionResolver(ROLE_PERMISSION_MAP)</code></td>
+<td>Registered in <code>PERMISSION_RESOLVER_HOLDER</code></td>
+<td><code>RolePermissionResolver()</code></td>
 <td><code>RoleService</code></td>
 </tr>
 <tr>

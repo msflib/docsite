@@ -11087,7 +11087,7 @@ decrypt after a restart, so the stored ciphertexts are tried with the seed the c
 
 
 <h4 id="msflib.ai_core.router.ai_provider.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.ai_provider.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -11104,9 +11104,9 @@ registered check):</p>
 <li><code>aicore.use</code>: a member reads the profiles that resolve for their own account.</li>
 <li><code>aicore.manage_own</code>: a member manages their own profiles (the <code>/me</code> routes).</li>
 <li><code>aicore.manage</code>: a caller holding the <code>aicore.manage</code> permission manages the
-  workspace's profiles. <code>resolver</code> says who holds it: authz's <code>RoleService</code>, or
-  <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which gives it to the workspace <code>owner</code>
-  and <code>admin</code> roles.</li>
+  workspace's profiles. The site's registered permission resolver says who holds
+  it: authz's <code>RoleService</code>, or <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which
+  gives it to the workspace <code>owner</code> and <code>admin</code> roles.</li>
 </ul>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see
@@ -11193,7 +11193,7 @@ the dependency that rejects an inactive account (auth's
 
 
 <h4 id="msflib.ai_core.router.vector_store.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.vector_store.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -11209,9 +11209,9 @@ registered check):</p>
 <ul>
 <li><code>aicore.access</code>: a member reads the stores the workspace offers.</li>
 <li><code>aicore.manage</code>: a caller holding the <code>aicore.manage</code> permission manages the
-  workspace's stores. <code>resolver</code> says who holds it: authz's <code>RoleService</code>, or
-  <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which gives it to the workspace <code>owner</code>
-  and <code>admin</code> roles.</li>
+  workspace's stores. The site's registered permission resolver says who holds
+  it: authz's <code>RoleService</code>, or <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which
+  gives it to the workspace <code>owner</code> and <code>admin</code> roles.</li>
 </ul>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see

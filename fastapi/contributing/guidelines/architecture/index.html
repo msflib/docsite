@@ -4741,14 +4741,13 @@ is never read as the caller.
   <code>PermissionConstraint(key, tier=)</code> and <code>RoleConstraint</code>. A profile lists a
   permission or a role without the host's sources. A constraint that holds
   other constraints implements <code>CompositeConstraint.map_constraints</code>, as
-  <code>AnyConstraint</code> does, so the builder can bind what it holds; one that does
-  not leaves a permission inside it unbound, and that denies.</li>
+  <code>AnyConstraint</code> does, so the builder can check what it holds and ask each
+  permission at its tier.</li>
 <li>A route names its operation and takes
   <code>Depends(get_operation_envelope("&lt;module&gt;.&lt;operation&gt;"))</code>, from
-  <code>msflib.guard.build_operation_envelope_factory</code>. The builder takes the host's
-  <code>PermissionResolver</code> once and binds it to each permission a profile lists,
-  and every <code>RoleConstraint</code> reads the site's registered
-  <code>RoleLookup</code>, so remapping an operation's grants changes its
+  <code>msflib.guard.build_operation_envelope_factory</code>. Every <code>PermissionConstraint</code>
+  reads the site's registered <code>PermissionResolver</code> and every <code>RoleConstraint</code>
+  the site's registered <code>RoleLookup</code>, so remapping an operation's grants changes its
   profile and never the endpoint. A host replaces a module's profile by
   registering the operation again before it builds the module's router.</li>
 <li>Build an evaluator with <code>ConstraintEvaluator.for_operation(profile_registry,
@@ -4771,14 +4770,17 @@ is never read as the caller.
 <li>A route that needs one permission and has no operation of its own uses
   <code>msflib.guard.build_guard</code>: <code>guard(key, tier=)</code> is the short form of an
   operation with that one grant. A route takes an envelope dependency or a
-  guard, never both. <code>build_guard</code> takes a <code>PermissionResolver</code>.</li>
+  guard, never both.</li>
 <li>Who holds a permission key is answered by one <code>PermissionResolver</code>, as who
   holds a role is by one <code>RoleLookup</code>: authz's <code>RoleService</code> (each role's
   permissions) on an authz site, or <code>msflib.guard.RolePermissionResolver(ROLE_PERMISSION_MAP)</code>
   (roles listed per key, read from the role lookup) on a site without authz.
   Never both: on an authz site the roles that grant a key are those whose
-  permissions include it. A builder takes
-  that resolver and no role map of its own.</li>
+  permissions include it. The host registers it once at startup with
+  <code>msflib.scope.PERMISSION_RESOLVER_HOLDER.set(...)</code> and locks it with
+  <code>.lock()</code>, before it builds routers. Nothing takes a resolver as a parameter:
+  no router factory, guard builder or constraint. A route that lists a
+  permission refuses to start without a registered, locked resolver.</li>
 <li><code>RoleCheck</code> and <code>WorkspaceRoleCheck</code> (<code>msflib-auth</code>) are the path for simple
   apps; they decide through the evaluator too. Recommend authz role-permission
   for enterprise and multi-tenant apps.</li>

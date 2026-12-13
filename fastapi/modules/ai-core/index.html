@@ -4205,13 +4205,13 @@
 <tbody>
 <tr>
 <td><code>provider_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>resolver</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/providers</code></td>
 </tr>
 <tr>
 <td><code>vector_store_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>resolver</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/vector-stores</code></td>
 </tr>
@@ -4261,7 +4261,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>aicore.use</code> and <code>aicore.manage_own</code> work in the caller's own account, so the caller's user-tier profiles and settings apply to them; the other two hold no account. <code>resolver</code> is the site's answer to who holds a permission key. Pass <code>msflib.guard.RolePermissionResolver()</code> on a site without authz: <code>ROLE_PERMISSION_MAP</code> gives <code>aicore.manage</code> to the workspace <code>owner</code> and <code>admin</code> roles, and not to a tenant role. To give it to other roles, pass <code>RolePermissionResolver(your_map)</code>, where <code>your_map</code> is a <code>msflib.guard.registry.RolePermissionMap</code> that registers the key with the roles you want. On an authz site pass <code>RoleService</code>, call <code>msflib.ai_core.integrations.authz.register_permissions()</code> once at startup (the <code>authz</code> extra), and add the key to the roles that manage AI profiles; a tenant role holding it counts in every workspace of the tenant.</p>
+<p><code>aicore.use</code> and <code>aicore.manage_own</code> work in the caller's own account, so the caller's user-tier profiles and settings apply to them; the other two hold no account. The site's registered permission resolver (<code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code>) answers who holds a permission key. With <code>msflib.guard.RolePermissionResolver()</code>, on a site without authz, <code>ROLE_PERMISSION_MAP</code> gives <code>aicore.manage</code> to the workspace <code>owner</code> and <code>admin</code> roles, and not to a tenant role. To give it to other roles, register <code>RolePermissionResolver(your_map)</code>, where <code>your_map</code> is a <code>msflib.guard.registry.RolePermissionMap</code> that registers the key with the roles you want. An authz site registers its <code>RoleService</code>, calls <code>msflib.ai_core.integrations.authz.register_permissions()</code> once at startup (the <code>authz</code> extra), and adds the key to the roles that manage AI profiles; a tenant role holding it counts in every workspace of the tenant.</p>
 <p>See <a href="../../integration/mounting-routes/">Mounting routes</a> for the general pattern, and the dependency table under "Endpoint dependency wiring" in <code>modules/ai_core/README.md</code> for which identity callables to pass in your host.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Set values through the <code>AI_CORE</code> namespace. How environment variables map depends on how your host settings class includes the module:</p>
