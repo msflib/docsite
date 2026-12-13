@@ -881,6 +881,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../modules/realtime-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    realtime-api
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../modules/learning-structure/" class="md-nav__link">
         
   
@@ -3322,21 +3350,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.conversation.integrations.realtime.conversation_id_of" class="md-nav__link">
+  <a href="#msflib.conversation.integrations.realtime.build_channel_kind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        conversation_id_of
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.conversation.integrations.realtime.conversation_authorizer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        conversation_authorizer
+        build_channel_kind
       
     </span>
   </a>
@@ -3892,6 +3909,17 @@
     <span class="md-ellipsis">
       
         register_membership_checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.conversation.scope_profiles.register_channel_kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_channel_kind
       
     </span>
   </a>
@@ -5080,6 +5108,34 @@
     
   
     msflib.knowledge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../realtime-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    msflib.realtime_api
   
 
     
@@ -6994,21 +7050,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.conversation.integrations.realtime.conversation_id_of" class="md-nav__link">
+  <a href="#msflib.conversation.integrations.realtime.build_channel_kind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        conversation_id_of
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.conversation.integrations.realtime.conversation_authorizer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        conversation_authorizer
+        build_channel_kind
       
     </span>
   </a>
@@ -7564,6 +7609,17 @@
     <span class="md-ellipsis">
       
         register_membership_checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.conversation.scope_profiles.register_channel_kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_channel_kind
       
     </span>
   </a>
@@ -10672,21 +10728,26 @@ that want live conversations; <code>msflib.conversation</code> itself never impo
   <code>sender_*</code>), never message text. The client fetches the message through the normal
   authenticated, access-checked HTTP surface -- a bug or a misconfigured channel can therefore not
   leak a conversation's content, and large messages do not travel through the event store.</li>
-<li><code>conversation_authorizer</code> decides who may listen: exactly the participants that may read the
-  conversation (<code>AccessService</code>), evaluated when a stream or subscription starts.</li>
+<li><code>CONVERSATION_CHANNEL_KIND</code> declares the channel kind: a <code>conversation:&lt;public_id&gt;</code>
+  channel selects <code>conversation_id</code>, and a ticket for it is issued only to a caller the
+  registered <code>conversation_id</code> membership check admits, for a conversation in the
+  request's tenant and workspace (ADR 0009 A8). <code>scope_profiles</code> registers it in
+  <code>CHANNEL_KIND_REGISTRY</code>, unless the host registered the kind <code>build_channel_kind</code>
+  builds over its own <code>ConversationAction</code>.</li>
 </ul>
 <p>Wiring::</p>
 <div class="codehilite"><pre><span></span><code>bridge = ConversationRealtimeBridge(hub)
 bridge.attach(emitter)                        # once, at startup
 
-from msflib.realtime.router import router
-authorizer = route_authorizers({
-    CHANNEL_PREFIX: conversation_authorizer(
-        session_factory=lambda: Session(engine),
-        tenancy_settings=settings.scope("TENANCY"),
-    ),
-})
-app.include_router(router(hub=hub, authenticators=[...], authorizer=authorizer))
+from msflib.realtime_api.router import router  # msflib-realtime-api
+app.include_router(
+    router(
+        hub=hub,
+        get_envelope=scope_deps.get_base_envelope,
+        get_session=get_session,
+        signer=signer,
+    )
+)
 </code></pre></div>
 
 
@@ -10775,37 +10836,19 @@ app.include_router(router(hub=hub, authenticators=[...], authorizer=authorizer))
 <div class="doc doc-object doc-function">
 
 
-<h4 id="msflib.conversation.integrations.realtime.conversation_id_of" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">conversation_id_of</span><span class="p">(</span><span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span></code>
+<h4 id="msflib.conversation.integrations.realtime.build_channel_kind" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_channel_kind</span><span class="p">(</span><span class="n">conversation_action</span><span class="p">:</span> <span class="n">ConversationAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ChannelKind</span></code>
 
-<a href="#msflib.conversation.integrations.realtime.conversation_id_of" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>The conversation a channel belongs to, or <code>None</code> if it is not a conversation channel.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="msflib.conversation.integrations.realtime.conversation_authorizer" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">conversation_authorizer</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">session_factory</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">AbstractContextManager</span><span class="p">[</span><span class="n">Session</span><span class="p">]],</span> <span class="n">tenancy_settings</span><span class="p">:</span> <span class="n">TenancySettings</span><span class="p">,</span> <span class="n">tenant_id_for</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Session</span><span class="p">,</span> <span class="n">StreamIdentity</span><span class="p">],</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">conversation_action</span><span class="p">:</span> <span class="n">ConversationAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Authorizer</span></code>
-
-<a href="#msflib.conversation.integrations.realtime.conversation_authorizer" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#msflib.conversation.integrations.realtime.build_channel_kind" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>May this principal listen to this <code>conversation:&lt;id&gt;</code> channel?</p>
-<p>Yes exactly when <code>AccessService.resolve_conversation</code> would let them read it: the same
-visibility and membership rules as the HTTP surface. <code>principal.id</code> is the account id, as for
-<code>get_participant</code> in <code>deps.py</code>; <code>tenant_id_for</code> defaults to the default tenant,
-resolved with <code>tenancy_settings</code> (the <code>TENANCY</code> scope of the app's settings).</p>
+        <p>The <code>conversation:</code> channel kind, looking conversations up with
+<code>conversation_action</code>.</p>
+<p>A host with its own action registers the kind it builds in <code>CHANNEL_KIND_REGISTRY</code>
+before <code>register_dimensions(settings)</code>; <code>scope_profiles</code> keeps a kind that is
+already registered for the prefix.</p>
 
 
     </div>
@@ -12766,6 +12809,25 @@ the whole conversation, not one thread.</p>
     <div class="doc doc-contents ">
 
         <p>Register the conversation and thread checks; a check the host registered is kept.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.conversation.scope_profiles.register_channel_kind" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_channel_kind</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#msflib.conversation.scope_profiles.register_channel_kind" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register the <code>conversation:</code> channel kind (ADR 0009 A8); a kind the host
+registered for the prefix is kept.</p>
 
 
     </div>

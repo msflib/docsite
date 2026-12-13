@@ -16,7 +16,7 @@
         <link rel="prev" href="../conversation/">
       
       
-        <link rel="next" href="../learning-structure/">
+        <link rel="next" href="../realtime-api/">
       
       
         
@@ -980,10 +980,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authentication" class="md-nav__link">
+  <a href="#tickets-a-stream-is-a-request" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication
+        Tickets: a stream is a request
       
     </span>
   </a>
@@ -991,10 +991,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authorization" class="md-nav__link">
+  <a href="#channel-kinds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authorization
+        Channel kinds
       
     </span>
   </a>
@@ -1087,6 +1087,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../realtime-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    realtime-api
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2858,6 +2886,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/realtime-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    msflib.realtime_api
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/learning/" class="md-nav__link">
         
   
@@ -4029,10 +4085,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authentication" class="md-nav__link">
+  <a href="#tickets-a-stream-is-a-request" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication
+        Tickets: a stream is a request
       
     </span>
   </a>
@@ -4040,10 +4096,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authorization" class="md-nav__link">
+  <a href="#channel-kinds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authorization
+        Channel kinds
       
     </span>
   </a>
@@ -4154,7 +4210,7 @@
 <p><code>msflib.realtime</code> pushes backend events to connected clients over Server-Sent Events (SSE) or WebSocket on named channels, with ordered, resumable delivery and short-lived ticket authentication for browser clients. It is the canonical replacement for per-app SSE code in msflib host apps.</p>
 <p>It handles ordering, replay and cross-worker broadcast. It does not handle client-sent domain messages such as typing indicators.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p><code>msflib.realtime</code> ships inside the <code>msflib</code> core package and is always available once core is installed. For WebSocket support the ASGI server needs a WebSocket adapter:</p>
+<p><code>msflib.realtime</code> ships inside the <code>msflib</code> core package: the hub, the transports, tickets and channel kinds. The endpoints (step 2 below) are the <a href="../realtime-api/"><code>msflib-realtime-api</code></a> module's, which is installed separately. For WebSocket support the ASGI server needs a WebSocket adapter:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies]</span>
 <span class="n">uvicorn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">extras</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"standard"</span><span class="p">],</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"^0.30"</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1"># brings websockets</span>
 
@@ -4186,27 +4242,25 @@
 <p><code>build_hub</code> uses the Redis Streams backend when <code>REALTIME_REDIS_HOST</code> and <code>REALTIME_REDIS_PORT</code> are set, and the in-process memory backend otherwise. The memory backend is fine for development and single-worker deploys.</p>
 <h3 id="2-mount-the-router">2 — Mount the router<a class="headerlink" href="#2-mount-the-router" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">app.core.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">hub</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">TicketSigner</span><span class="p">,</span>
-    <span class="n">bearer_authenticator</span><span class="p">,</span>
-    <span class="n">route_authorizers</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">RealtimeSettings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime.router</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span> <span class="k">as</span> <span class="n">realtime_router</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">TicketSigner</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime_api.router</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span> <span class="k">as</span> <span class="n">realtime_router</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_scope_dependencies</span>
 
 <span class="n">_rt</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"REALTIME"</span><span class="p">)</span><span class="o">.</span><span class="n">unwrap</span><span class="p">()</span>
 <span class="n">_signer</span> <span class="o">=</span> <span class="n">TicketSigner</span><span class="p">(</span>
     <span class="n">secret</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"CORE"</span><span class="p">)</span><span class="o">.</span><span class="n">SECRET_KEY</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="o">=</span><span class="n">_rt</span><span class="o">.</span><span class="n">ticket_ttl_seconds</span>
 <span class="p">)</span>
+<span class="n">scope_deps</span> <span class="o">=</span> <span class="n">get_scope_dependencies</span><span class="p">(</span>
+    <span class="n">get_current_account</span><span class="o">=</span><span class="n">auth_deps</span><span class="o">.</span><span class="n">get_current_account</span><span class="p">,</span>
+    <span class="n">get_current_tenant</span><span class="o">=</span><span class="n">tenant_deps</span><span class="o">.</span><span class="n">get_current_tenant</span><span class="p">,</span>
+    <span class="n">get_current_workspace</span><span class="o">=</span><span class="n">get_current_workspace</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
     <span class="n">realtime_router</span><span class="p">(</span>
         <span class="n">hub</span><span class="o">=</span><span class="n">hub</span><span class="p">,</span>
-        <span class="n">authenticators</span><span class="o">=</span><span class="p">[</span>
-            <span class="n">bearer_authenticator</span><span class="p">(</span><span class="n">resolve_token</span><span class="p">),</span>  <span class="c1"># see §Authentication below</span>
-        <span class="p">],</span>
-        <span class="n">authorizer</span><span class="o">=</span><span class="n">route_authorizers</span><span class="p">({</span><span class="s2">"workspace:"</span><span class="p">:</span> <span class="n">workspace_authorizer</span><span class="p">}),</span>
-        <span class="c1"># enables POST /tickets; also adds ticket auth to stream endpoints</span>
+        <span class="n">get_envelope</span><span class="o">=</span><span class="n">scope_deps</span><span class="o">.</span><span class="n">get_base_envelope</span><span class="p">,</span>
+        <span class="n">get_session</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
         <span class="n">signer</span><span class="o">=</span><span class="n">_signer</span><span class="p">,</span>
         <span class="n">settings</span><span class="o">=</span><span class="n">_rt</span><span class="p">,</span>
     <span class="p">),</span>
@@ -4214,6 +4268,8 @@
     <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"realtime"</span><span class="p">],</span>
 <span class="p">)</span>
 </code></pre></div>
+<p>Build the router after <code>register_dimensions(settings)</code>: it reads the channel kinds
+registered then, and a kind whose dimension has no membership check stops startup.</p>
 <p>Routes added:</p>
 <table>
 <thead>
@@ -4225,77 +4281,98 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GET</code></td>
-<td><code>/stream</code></td>
-<td>SSE stream for one channel; <code>?channel=workspace:7</code>, optional <code>?last_event_id=&lt;n&gt;</code></td>
-</tr>
-<tr>
-<td><code>GET</code></td>
-<td><code>/ws</code></td>
-<td>WebSocket connection; subscribe to many channels after connecting</td>
-</tr>
-<tr>
 <td><code>POST</code></td>
 <td><code>/tickets</code></td>
-<td>Issue a short-lived ticket granting named channels; requires authentication</td>
+<td>Issue a short-lived ticket for the named channels, with the caller's usual credentials</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/stream</code></td>
+<td>SSE stream for one channel: <code>?channel=conversation:&lt;id&gt;&amp;ticket=&lt;ticket&gt;</code>, optional <code>?last_event_id=&lt;n&gt;</code></td>
+</tr>
+<tr>
+<td><code>WS</code></td>
+<td><code>/ws</code></td>
+<td>WebSocket connection opened with <code>?ticket=&lt;ticket&gt;</code>; subscribe to channels after connecting</td>
 </tr>
 </tbody>
 </table>
 <h3 id="3-emit-events">3 — Emit events<a class="headerlink" href="#3-emit-events" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">app.core.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">hub</span>
 
-<span class="n">hub</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="s2">"workspace:7"</span><span class="p">,</span> <span class="s2">"report-ready"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"report_id"</span><span class="p">:</span> <span class="mi">3</span><span class="p">})</span>
+<span class="n">hub</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="s2">"conversation:conv_01..."</span><span class="p">,</span> <span class="s2">"message-posted"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"message_id"</span><span class="p">:</span> <span class="mi">3</span><span class="p">})</span>
 </code></pre></div>
 <p><code>emit</code> is synchronous, thread-safe, and never raises. It can be called from any service, action, background task or Celery worker.</p>
-<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
-<p>Browsers cannot send <code>Authorization</code> headers on <code>EventSource</code> or bare WebSockets. The recommended flow is: use a short-lived ticket for browser clients and a bearer header for server-to-server clients.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">jose</span><span class="w"> </span><span class="kn">import</span> <span class="n">JWTError</span><span class="p">,</span> <span class="n">jwt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationError</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamIdentity</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.schemas.token</span><span class="w"> </span><span class="kn">import</span> <span class="n">TokenPayload</span>  <span class="c1"># or your app's token schema</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StreamIdentity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Map a bearer token to a StreamIdentity, or return None to reject it."""</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">payload</span> <span class="o">=</span> <span class="n">jwt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">SECRET_KEY</span><span class="p">,</span> <span class="n">algorithms</span><span class="o">=</span><span class="p">[</span><span class="n">ALGORITHM</span><span class="p">])</span>
-        <span class="k">return</span> <span class="n">StreamIdentity</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">TokenPayload</span><span class="p">(</span><span class="o">**</span><span class="n">payload</span><span class="p">)</span><span class="o">.</span><span class="n">sub</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="n">JWTError</span><span class="p">,</span> <span class="n">ValidationError</span><span class="p">):</span>
-        <span class="k">return</span> <span class="kc">None</span>
-</code></pre></div>
-<p>A browser client fetches a ticket first, then opens the stream with <code>?ticket=&lt;ticket&gt;</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// 1. Fetch a ticket (requires Authorization header, or a logged-in session cookie)</span>
+<h3 id="tickets-a-stream-is-a-request">Tickets: a stream is a request<a class="headerlink" href="#tickets-a-stream-is-a-request" title="Permanent link">&para;</a></h3>
+<p>Browsers cannot send <code>Authorization</code> headers on <code>EventSource</code> or WebSockets, so a
+stream opens with a ticket (ADR 0009 A8). The client asks for one with its usual
+credentials, then opens the stream with <code>?ticket=&lt;ticket&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 1. Ask for a ticket with the usual credentials</span>
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ticket</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/api/v1/realtime/tickets"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Authorization</span><span class="o">:</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">accessToken</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">channels</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"workspace:7"</span><span class="p">]</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">    </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">channels</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="sb">`conversation:</span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">]</span><span class="w"> </span><span class="p">}),</span>
 <span class="p">}).</span><span class="nx">then</span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">r</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span>
 
-<span class="c1">// 2. Open the stream using the ticket (no Authorization header needed)</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`/api/v1/realtime/stream?channel=workspace:7&amp;ticket=</span><span class="si">${</span><span class="nx">ticket</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="c1">// 2. Open the stream with the ticket</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`/api/v1/realtime/stream?channel=conversation:</span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb">&amp;ticket=</span><span class="si">${</span><span class="nx">ticket</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">es</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">EventSource</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
-<span class="nx">es</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s2">"report-ready"</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">)));</span>
+<span class="nx">es</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s2">"conversation-message-posted"</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">show</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">)));</span>
 </code></pre></div>
-<p>Tickets are stateless, signed, grant exactly the channels they name, and expire (default 60 s). Authorization is evaluated when the stream or subscription starts, not while it is open.</p>
-<h3 id="authorization">Authorization<a class="headerlink" href="#authorization" title="Permanent link">&para;</a></h3>
-<p><code>authorizer</code> decides who may read a channel. Use <code>route_authorizers</code> to dispatch by channel prefix:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamIdentity</span><span class="p">,</span> <span class="n">route_authorizers</span>
+<p><code>POST /tickets</code> checks every channel against the request's envelope, the way an HTTP
+route checks a selector (AUZ-12):</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>The request has no caller</td>
+</tr>
+<tr>
+<td>422</td>
+<td>A channel is malformed</td>
+</tr>
+<tr>
+<td>404</td>
+<td>No channel kind claims the channel, or the row it names is not in the request's tenant and workspace</td>
+</tr>
+<tr>
+<td>403</td>
+<td>The membership check registered for the channel's dimension, or for the request's tenant or workspace, denies</td>
+</tr>
+</tbody>
+</table>
+<p>One refused channel refuses the whole ticket. The ticket holds the account, the tenant
+and the channels; it is signed, expires after <code>ticket_ttl_seconds</code> (default 60 s) and
+can be reused until then. Opening a stream only checks that the channel is one the
+ticket holds. Access is decided when the ticket is issued and is not re-evaluated
+while a stream is open. On a WebSocket, a subscription starts only while a ticket
+that holds its channel is unexpired: after that a <code>subscribe</code> frame answers
+<code>ticket_expired</code> until it carries a new ticket. Subscriptions already open stay open.</p>
+<p>A ticket covers channels in the workspace of the request that asked for it. A client
+following conversations in two workspaces asks for a ticket in each: one SSE stream
+per ticket, or one WebSocket whose <code>subscribe</code> frames carry the second ticket
+(<code>{"type": "subscribe", "channel": "...", "ticket": "..."}</code>). The second ticket
+must be the same account's, in the same tenant.</p>
+<h3 id="channel-kinds">Channel kinds<a class="headerlink" href="#channel-kinds" title="Permanent link">&para;</a></h3>
+<p>A module that owns a kind of channel registers a <code>ChannelKind</code> from its
+<code>scope_profiles</code>, where it registers its dimensions:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime.channels</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHANNEL_KIND_REGISTRY</span><span class="p">,</span> <span class="n">ChannelKind</span>
 
-
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">workspace_authorizer</span><span class="p">(</span><span class="n">principal</span><span class="p">:</span> <span class="n">StreamIdentity</span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="n">workspace_id</span> <span class="o">=</span> <span class="n">channel</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"workspace:"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="k">await</span> <span class="n">user_may_access_workspace</span><span class="p">(</span><span class="n">principal</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">workspace_id</span><span class="p">)</span>
-
-
-<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">(</span>
-    <span class="p">{</span>
-        <span class="s2">"workspace:"</span><span class="p">:</span> <span class="n">workspace_authorizer</span><span class="p">,</span>
-        <span class="s2">"conversation:"</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span><span class="o">...</span><span class="p">),</span>
-    <span class="p">}</span>
+<span class="n">CHANNEL_KIND_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="n">ChannelKind</span><span class="p">(</span><span class="s2">"project:"</span><span class="p">,</span> <span class="n">ProjectScope</span><span class="p">,</span> <span class="s2">"project_id"</span><span class="p">,</span> <span class="n">is_project_in_scope</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>The longest matching prefix wins. A channel no route claims is denied.</p>
+<p><code>project:&lt;id&gt;</code> then selects <code>project_id</code>, the membership check registered for
+<code>project_id</code> decides, and <code>is_project_in_scope(session, envelope)</code> answers whether
+the project is in the request's scope. Each kind is checked through its own
+<code>realtime.subscribe.&lt;dimension&gt;</code> profile: the request's tenant and workspace, then
+the kind's dimension (<a href="../realtime-api/#key-concepts">msflib-realtime-api</a>). A channel no kind claims is denied.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Settings live in the <code>REALTIME</code> namespace.</p>
 <table>
@@ -4365,39 +4442,35 @@
 </tbody>
 </table>
 <h2 id="key-concepts">Key concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
-<p><strong>Channel.</strong> A named string such as <code>"workspace:7"</code> or <code>"conversation:conv_01..."</code>. Any string matching <code>[a-zA-Z0-9._:/-]+</code> is valid. Events are scoped to a channel; a client subscribes to one or more channels.</p>
+<p><strong>Channel.</strong> A named string such as <code>"conversation:conv_01..."</code>: 1 to 200 letters, digits and <code>_ . : -</code>. A client may read a channel only when a registered <code>ChannelKind</code> claims it.</p>
 <p><strong><code>RealtimeHub</code>.</strong> The central object. <code>hub.emit(channel, event, data)</code> pushes an event; <code>hub.stream(channel, last_event_id)</code> is the async generator that SSE and WebSocket transports consume. A hub wraps one backend.</p>
 <p><strong><code>MemoryBackend</code>.</strong> In-process storage. Events emitted by one worker are not visible to clients connected to another worker. Use this for development, tests, and single-worker deploys.</p>
 <p><strong><code>RedisBackend</code>.</strong> Uses Redis Streams. Every worker shares the same stream, so clients served by any worker receive every event. Requires Redis ≥ 5.0 (XADD). The event history is bounded (<code>history_size</code>) and approximated with <code>XADD ... MAXLEN ~</code>.</p>
 <p><strong>Ordered delivery and replay.</strong> Each channel has an increasing integer id (1, 2, 3, ...). A reconnecting client sends <code>Last-Event-ID</code> (or <code>?last_event_id=</code>) and receives exactly the events it missed. If the gap exceeds the retained history, a <code>resync</code> event is sent instead so the client knows to reload its state.</p>
 <p><strong>Slow clients.</strong> A client that cannot keep up is cut off and reconnects; it then replays the backlog from its last id. No events are dropped.</p>
-<p><strong><code>StreamIdentity</code>.</strong> The authenticated party behind a stream: <code>id</code> (the account's stringified primary key or email), optional <code>channels</code> (set by a ticket, meaning no authorizer call is needed) and optional <code>claims</code>.</p>
-<p><strong>Tickets.</strong> <code>POST /tickets</code> accepts <code>{"channels": ["workspace:7"]}</code> and returns <code>{"ticket": "..."}</code>. The ticket is a signed JWT, valid for the named channels only, expiring after <code>ticket_ttl_seconds</code>. <code>TicketSigner</code> issues and verifies tickets; pass the same signer to <code>realtime_router</code>.</p>
+<p><strong>Tickets.</strong> <code>TicketSigner.issue(envelope, channels)</code> signs a <code>Ticket</code> (<code>account_id</code>, <code>tenant_id</code>, <code>channels</code>, <code>expires_at</code>); <code>verify</code> returns it or raises <code>TicketError</code>. Pass the signer to <code>realtime_router</code>.</p>
 <h2 id="integration-conversation-events">Integration: conversation events<a class="headerlink" href="#integration-conversation-events" title="Permanent link">&para;</a></h2>
 <p><code>msflib.conversation</code> ships a realtime bridge in <code>msflib.conversation.integrations.realtime</code>. It forwards every conversation domain event to the channel <code>conversation:&lt;public_id&gt;</code> after the database transaction commits, carrying ids only (never message text).</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sqlmodel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.conversation.integrations.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConversationRealtimeBridge</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.conversation.integrations.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">CHANNEL_PREFIX</span><span class="p">,</span>
-    <span class="n">ConversationRealtimeBridge</span><span class="p">,</span>
-    <span class="n">conversation_authorizer</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">route_authorizers</span>
-
-<span class="c1"># In your app lifespan — pass the app's eventbus emitter:</span>
+<span class="c1"># In your app lifespan, with the app's eventbus emitter:</span>
 <span class="n">detach</span> <span class="o">=</span> <span class="n">ConversationRealtimeBridge</span><span class="p">(</span><span class="n">hub</span><span class="p">)</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">get_app_emitter</span><span class="p">(</span><span class="n">app</span><span class="p">))</span>
-
-<span class="c1"># Add a conversation authorizer to the route_authorizers map:</span>
-<span class="n">authorizer</span> <span class="o">=</span> <span class="n">route_authorizers</span><span class="p">(</span>
-    <span class="p">{</span>
-        <span class="n">CHANNEL_PREFIX</span><span class="p">:</span> <span class="n">conversation_authorizer</span><span class="p">(</span>
-            <span class="n">session_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">),</span>
-            <span class="n">tenancy_settings</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="s2">"TENANCY"</span><span class="p">),</span>
-        <span class="p">),</span>
-    <span class="p">}</span>
-<span class="p">)</span>
 </code></pre></div>
-<p><code>conversation_authorizer</code> resolves whether the principal may read the conversation using the same access rules as the HTTP surface.</p>
+<p>Conversation registers <code>CONVERSATION_CHANNEL_KIND</code> from its <code>scope_profiles</code>, so
+<code>conversation:&lt;public_id&gt;</code> channels need no wiring: a ticket is issued to a caller the
+<code>conversation_id</code> membership check admits (a public conversation admits the
+workspace), for a conversation in the request's tenant and workspace.</p>
+<p>A host with its own <code>ConversationAction</code> registers the kind over it before
+<code>register_dimensions(settings)</code>; conversation keeps a kind that is already registered
+for the prefix:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.conversation.integrations.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_channel_kind</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.realtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHANNEL_KIND_REGISTRY</span>
+
+<span class="n">CHANNEL_KIND_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">build_channel_kind</span><span class="p">(</span><span class="n">conversation_action</span><span class="o">=</span><span class="n">my_action</span><span class="p">))</span>
+</code></pre></div>
+<p>The <code>conversation_id</code> membership check has its own default action. Such a host also
+registers <code>is_conversation_member</code> bound to its action in <code>MEMBERSHIP_REGISTRY</code>,
+which conversation keeps in the same way.</p>
 <h2 id="readiness-checks">Readiness checks<a class="headerlink" href="#readiness-checks" title="Permanent link">&para;</a></h2>
 <p>The module ships two readiness checks discovered automatically by <code>Suite.from_settings</code> when your settings compose <code>RealtimeSettings</code>:</p>
 <table>
@@ -4425,9 +4498,13 @@
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>Realtime redis_host/redis_port are not set</code></strong> (WARNING on startup). Normal for development; the memory backend is active and clients served by a second worker will not receive events. Set <code>REALTIME_REDIS_HOST</code> and <code>REALTIME_REDIS_PORT</code> in production.</li>
-<li><strong>SSE stream closes immediately with 401.</strong> The <code>Authorization</code> header is missing or unrecognised. Browser <code>EventSource</code> cannot send headers; use a ticket: call <code>POST /tickets</code> first and open the stream with <code>?ticket=&lt;ticket&gt;</code>.</li>
-<li><strong>SSE stream closes with 403.</strong> Authentication succeeded but the authorizer denied the channel. Check the <code>authorizer</code> passed to <code>realtime_router</code> and the channel name the client is requesting.</li>
-<li><strong>WebSocket closes with code 4401.</strong> The connection was unauthenticated. The WebSocket handshake does not carry a bearer header for browser clients; use a ticket passed as <code>?ticket=</code> in the URL.</li>
+<li><strong>SSE stream answers 401.</strong> The ticket is forged or expired. Ask <code>POST /tickets</code> for a new one.</li>
+<li><strong>SSE stream answers 422.</strong> The request has no <code>ticket</code> or no <code>channel</code> parameter.</li>
+<li><strong>SSE stream answers 403.</strong> The ticket does not hold the channel. Ask for a ticket that names it.</li>
+<li><strong><code>POST /tickets</code> answers 404.</strong> No registered channel kind claims the channel, or the row it names is in another workspace: ask from a request in that workspace.</li>
+<li><strong>WebSocket closes with code 4401.</strong> The connection opened without a valid <code>?ticket=</code>.</li>
+<li><strong>WebSocket <code>subscribe</code> answers <code>ticket_expired</code>.</strong> The ticket that held the channel has expired. Ask <code>POST /tickets</code> for a new one and send it in the <code>subscribe</code> frame.</li>
+<li><strong><code>POST /tickets</code> answers 404 for every channel.</strong> <code>get_envelope</code> must be <code>get_base_envelope</code>: a kind extends the request's envelope, and one that already holds other values cannot be extended. The log names the cause at INFO.</li>
 <li><strong>Events received by only some clients.</strong> You are using the memory backend with multiple workers. Configure <code>REALTIME_REDIS_HOST</code> and <code>REALTIME_REDIS_PORT</code> to use the Redis backend.</li>
 <li><strong>Client receives <code>resync</code> event.</strong> The client was disconnected long enough that its <code>Last-Event-ID</code> is older than the retained history (<code>REALTIME_HISTORY_SIZE</code> events). The client should reload its state and resume from the new id the server provides.</li>
 <li><strong>WebSocket not supported by the server.</strong> <code>uvicorn</code> is missing the <code>websockets</code> dependency. Install <code>uvicorn[standard]</code> or add <code>websockets</code> directly.</li>
