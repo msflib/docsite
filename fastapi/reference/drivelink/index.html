@@ -6287,7 +6287,7 @@ children of a folder the caller may copy.</p>
 
 
 <h3 id="msflib.drivelink.router.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/drivelink'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">account_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">AccountBase</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_action</span><span class="p">:</span> <span class="n">AccountAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/drivelink'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.drivelink.router.router" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -6313,6 +6313,9 @@ declaring the routes raises <code>ValueError</code> when either is not registere
 </ul>
 <p>A host replaces any of them in <code>scope_profiles.PROFILE_REGISTRY</code> before building
 the router.</p>
+<p>The account a node is shared with is looked up by <code>account_action</code>, or by an
+<code>AccountAction</code> over <code>account_type</code>, the host's account model when it has its
+own. With neither, the lookup is over the account module's model.</p>
 
 
     </div>
@@ -6647,6 +6650,8 @@ principal grants them in the same unit of work.</p>
 <p>Grants live behind <code>sharer</code> (authz's <code>ResourceSharing</code>), which shares a node only
 with a member of its workspace, or of its tenant when it has none, by the checks
 registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
+<p><code>account_action</code> looks up the account a node is shared with. A host with its own
+account model passes one over it; the default is over the account module's model.</p>
 
 
 
@@ -7168,6 +7173,8 @@ principal grants them in the same unit of work.</p>
 <p>Grants live behind <code>sharer</code> (authz's <code>ResourceSharing</code>), which shares a node only
 with a member of its workspace, or of its tenant when it has none, by the checks
 registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
+<p><code>account_action</code> looks up the account a node is shared with. A host with its own
+account model passes one over it; the default is over the account module's model.</p>
 
 
 
