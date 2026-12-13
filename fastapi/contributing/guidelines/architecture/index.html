@@ -4598,7 +4598,11 @@ other row's. Three things stay separate for a queued job:</p>
 </tbody>
 </table>
 <p>A job and its subject share a tenant and workspace, which the trigger and the stage
-check, and nothing else: an ingestion job is not placed on its subject's facets.
+check, and nothing else: an ingestion job is not placed on its subject's facets or
+its owner's account. It lives in the space of the account that queued it, an
+<code>AccountPlacement</code>, or for work no request queued in its tenant and workspace alone,
+a <code>TenantPlacement</code> (<code>msflib.ingestion.scope.place_job</code>); who may see and manage a job is decided on
+that, never on the envelope it runs with.
 A read inside a write path that looks up a row the request names (a parent folder)
 filters with the request's scope, not with the new row's placement.</p>
 <p><strong>What the envelope is for.</strong> A <code>ScopeEnvelope</code> tracks the full context of one
