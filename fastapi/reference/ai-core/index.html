@@ -2811,6 +2811,51 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations.authz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        authz
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="authz">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations.authz.register_permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_permissions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#msflib.ai_core.memory_types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6694,6 +6739,51 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations.authz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        authz
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="authz">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.ai_core.integrations.authz.register_permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        register_permissions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#msflib.ai_core.memory_types" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9639,12 +9729,13 @@ of request-scoped dependencies (the module deps convention, see
 rather than in the router guarantees every consumer shares the same
 dependency callables, so FastAPI's per-request cache resolves settings
 once per request no matter how many dependencies consume them.</p>
-<p><code>get_envelope</code> is the dependency yielding the request's checked envelope: the
+<p><code>get_envelope</code> is the dependency yielding the request's checked envelope: a
 router's <code>get_operation_envelope(...)</code> from
 <code>msflib.guard.build_operation_envelope_factory</code>, which has already checked the
-caller (the provider router's <code>aicore.access</code> profile checks membership). Its
-scope gives the tenant and workspace, whose workspace may be <code>None</code> (the
-workspace-less bucket), and its principal the account.</p>
+caller. Its scope gives the tenant and workspace, whose workspace may be <code>None</code>
+(the workspace-less bucket), and the account when the operation works in an
+account's own space (<code>aicore.use</code>, <code>aicore.manage_own</code>). Nothing here adds an
+account: an envelope without one resolves no user tier.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -9664,7 +9755,7 @@ workspace-less bucket), and its principal the account.</p>
               <div class="doc-md-description">
                 <ul>
 <li><code>get_account_scope</code> / <code>get_workspace_scope</code> — the
-  request's AccountScope, with and without the account.</li>
+  envelope's scope as an AccountScope, as it is and without its account.</li>
 <li><code>get_resolved_ai_settings</code> — AICoreSettings resolved for the
   request's tenant/workspace/account tiers.</li>
 <li><code>get_workspace_ai_settings</code> — same with the user/account
@@ -9743,11 +9834,9 @@ between.</p>
             <td>
               <div class="doc-md-description">
                 <ul>
-<li><code>get_account_scope</code> — the request's AccountScope: its tenant,
-  workspace and account. The account identifies the caller only: store
-  lookups and their settings ignore it, since a store is shared.</li>
-<li><code>get_workspace_scope</code> — tenant and workspace only: for the
-  /manage listing.</li>
+<li><code>get_account_scope</code> — the envelope's scope as an AccountScope. Store
+  lookups and their settings ignore an account, since a store is shared.</li>
+<li><code>get_workspace_scope</code> — tenant and workspace only.</li>
 <li><code>get_registry_service</code> / <code>get_workspace_registry_service</code> —
   VectorStoreRegistryService with settings resolved for the tenant and
   workspace, reusing the shared base service when tiered policy
@@ -9785,6 +9874,115 @@ between.</p>
 
 </div>
 
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="msflib.ai_core.integrations" class="doc doc-heading">
+            <code>msflib.ai_core.integrations</code>
+
+
+<a href="#msflib.ai_core.integrations" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="msflib.ai_core.integrations.authz" class="doc doc-heading">
+            <code>authz</code>
+
+
+<a href="#msflib.ai_core.integrations.authz" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents ">
+
+        <p>Register the ai_core permission key with authz, for a site whose resolver is
+authz's <code>RoleService</code>.</p>
+<p>Call it once at startup, next to <code>register_dimensions(settings)</code>::</p>
+<div class="codehilite"><pre><span></span><code>from msflib.ai_core.integrations.authz import register_permissions
+
+register_permissions()
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.ai_core.integrations.authz.register_permissions" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">register_permissions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#msflib.ai_core.integrations.authz.register_permissions" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register <code>aicore.manage</code> in authz's <code>PERMISSION_REGISTRY</code>; idempotent.</p>
+<p>It is held by workspace roles, and a tenant role holding it counts in every
+workspace of the tenant. <code>RoleService</code> denies a key that is not registered.
+Without authz installed it raises <code>ImportError</code> naming the <code>authz</code> extra.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
 
 
   </div>
@@ -10889,7 +11087,7 @@ decrypt after a restart, so the stored ciphertexts are tried with the seed the c
 
 
 <h4 id="msflib.ai_core.router.ai_provider.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/providers'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.ai_provider.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10897,11 +11095,19 @@ decrypt after a restart, so the stored ciphertexts are tried with the seed the c
     <div class="doc doc-contents ">
 
         <p>Every route is workspace-scoped: a request that resolves no workspace is
-answered with 404, so <code>no_workspace</code> is not supported here. The caller must be
-a member of the request's tenant and workspace: the <code>aicore.access</code> profile
-checks both with the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a
-non-member). Declaring the router raises <code>ValueError</code> when either has no
-registered check.</p>
+answered with 404, so <code>no_workspace</code> is not supported here. Each route takes one
+operation, and every operation requires the caller to be a member of the request's
+tenant and workspace, by the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for
+a non-member; declaring the router raises <code>ValueError</code> when either has no
+registered check):</p>
+<ul>
+<li><code>aicore.use</code>: a member reads the profiles that resolve for their own account.</li>
+<li><code>aicore.manage_own</code>: a member manages their own profiles (the <code>/me</code> routes).</li>
+<li><code>aicore.manage</code>: a caller holding the <code>aicore.manage</code> permission manages the
+  workspace's profiles. <code>resolver</code> says who holds it: authz's <code>RoleService</code>, or
+  <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which gives it to the workspace <code>owner</code>
+  and <code>admin</code> roles.</li>
+</ul>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see
 <code>msflib.tenancy.deps.get_tenant_dependencies</code>) -- yields a <code>Tenant</code>
@@ -10987,7 +11193,7 @@ the dependency that rejects an inactive account (auth's
 
 
 <h4 id="msflib.ai_core.router.vector_store.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">workspace_role_check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">SettingsBase</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">resolver</span><span class="p">:</span> <span class="n">PermissionResolver</span><span class="p">,</span> <span class="n">get_policy_resolver</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/ai/vector-stores'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.ai_core.router.vector_store.router" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -10995,11 +11201,18 @@ the dependency that rejects an inactive account (auth's
     <div class="doc doc-contents ">
 
         <p>Every route is workspace-scoped: a request that resolves no workspace is
-answered with 404, so <code>no_workspace</code> is not supported here. The caller must be
-a member of the request's tenant and workspace: the <code>aicore.access</code> profile
-checks both with the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a
-non-member). Declaring the router raises <code>ValueError</code> when either has no
-registered check.</p>
+answered with 404, so <code>no_workspace</code> is not supported here. Each route takes one
+operation, and both require the caller to be a member of the request's tenant and
+workspace, by the checks registered in <code>MEMBERSHIP_REGISTRY</code> (403 for a
+non-member; declaring the router raises <code>ValueError</code> when either has no
+registered check):</p>
+<ul>
+<li><code>aicore.access</code>: a member reads the stores the workspace offers.</li>
+<li><code>aicore.manage</code>: a caller holding the <code>aicore.manage</code> permission manages the
+  workspace's stores. <code>resolver</code> says who holds it: authz's <code>RoleService</code>, or
+  <code>msflib.guard.ROLE_PERMISSION_MAP</code>, which gives it to the workspace <code>owner</code>
+  and <code>admin</code> roles.</li>
+</ul>
 <p>get_current_tenant: resolved once at the endpoint boundary, the same way
 get_current_workspace/get_current_account are (see
 <code>msflib.tenancy.deps.get_tenant_dependencies</code>) -- yields a <code>Tenant</code>

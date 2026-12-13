@@ -4192,7 +4192,7 @@
 <p>Importing <code>msflib.ai_core.models</code> (which the registry services and routers import) registers <code>aiproviderprofile</code> and <code>vectorstoreprofile</code>, whose <code>tenant_id</code> references <code>tenant</code>. If <code>msflib.tenancy.models.tenant</code> has not been imported, <code>create_all</code> and <code>migrate</code> fail with <code>NoReferencedTableError</code>. Import <code>msflib.tenancy.models.tenant</code> before creating tables. <code>ai_prompt_version</code> has no tenant reference, and the package root <code>msflib.ai_core</code> registers nothing by itself.</p>
 </div>
 <p>The namespace members are <code>get_llm</code>, <code>get_embeddings</code>, <code>get_vector_store</code>, their <code>*_from_registry</code> variants (which resolve database profiles for an <code>AccountScope</code>: <code>get_llm_from_registry</code> for its tenant, workspace and account; <code>get_embeddings_from_registry</code> and <code>get_vector_store_from_registry</code> for its tenant and workspace only, since a store and its embeddings are shared and user-tier store or embedding profiles are rejected; pass them settings resolved without the account to apply tenant and workspace overrides), <code>get_middleware_config</code> and <code>get_summarization_config</code>.</p>
-<p>To expose the profile-management HTTP API, mount the routers from <code>msflib.ai_core.router</code>. Each is a factory that returns an <code>APIRouter</code> and takes keyword arguments only. <code>get_session</code> is a callable FastAPI dependency (not a <code>Session</code> object), and <code>settings</code> is your host settings object. The identity callables differ by router: <code>provider_router</code> and <code>vector_store_router</code> are workspace-only: a request that resolves no workspace gets a 404, so do not pass <code>no_workspace</code> to them. Both check that the caller is a member of the request's tenant and workspace with the checks registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> (the <code>aicore.access</code> profile): a non-member answers 403, and building the router raises <code>ValueError</code> while a check is unregistered. The two admin routers serve callers holding the platform <code>root</code> role: the <code>aicore.admin</code> profile checks it with the site's registered role lookup (403 otherwise), so pass them the dependency that resolves the active account and register a role lookup before building them.</p>
+<p>To expose the profile-management HTTP API, mount the routers from <code>msflib.ai_core.router</code>. Each is a factory that returns an <code>APIRouter</code> and takes keyword arguments only. <code>get_session</code> is a callable FastAPI dependency (not a <code>Session</code> object), and <code>settings</code> is your host settings object. The identity callables differ by router: <code>provider_router</code> and <code>vector_store_router</code> are workspace-only: a request that resolves no workspace gets a 404, so do not pass <code>no_workspace</code> to them. Every route on them checks that the caller is a member of the request's tenant and workspace with the checks registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code>: a non-member answers 403, and building the router raises <code>ValueError</code> while a check is unregistered. Each route takes one of four operations, listed below; the routes that manage what the workspace shares also need the <code>aicore.manage</code> permission, which <code>resolver</code> grants. The two admin routers serve callers holding the platform <code>root</code> role: the <code>aicore.admin</code> profile checks it with the site's registered role lookup (403 otherwise), so pass them the dependency that resolves the active account and register a role lookup before building them.</p>
 <table>
 <thead>
 <tr>
@@ -4205,13 +4205,13 @@
 <tbody>
 <tr>
 <td><code>provider_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>workspace_role_check</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>resolver</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/providers</code></td>
 </tr>
 <tr>
 <td><code>vector_store_router</code></td>
-<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>workspace_role_check</code></td>
+<td><code>get_current_account</code>, <code>get_current_tenant</code>, <code>get_current_workspace</code>, <code>resolver</code></td>
 <td><code>get_policy_resolver</code>, <code>prefix</code>, <code>tags</code></td>
 <td><code>/ai/vector-stores</code></td>
 </tr>
@@ -4229,6 +4229,39 @@
 </tr>
 </tbody>
 </table>
+<p>The workspace routers' operations:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Routes</th>
+<th>Who may call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aicore.access</code></td>
+<td>Store <code>GET /</code>, <code>/effective</code>, <code>/{id}</code></td>
+<td>A member of the workspace</td>
+</tr>
+<tr>
+<td><code>aicore.use</code></td>
+<td>Provider <code>GET /</code>, <code>/effective</code>, <code>/{id}</code></td>
+<td>A member, in their own account</td>
+</tr>
+<tr>
+<td><code>aicore.manage_own</code></td>
+<td>Provider <code>/me</code> routes</td>
+<td>A member, in their own account</td>
+</tr>
+<tr>
+<td><code>aicore.manage</code></td>
+<td>Create, update, deactivate, activate, validate and <code>GET /manage</code> on both routers</td>
+<td>A member holding the <code>aicore.manage</code> permission</td>
+</tr>
+</tbody>
+</table>
+<p><code>aicore.use</code> and <code>aicore.manage_own</code> work in the caller's own account, so the caller's user-tier profiles and settings apply to them; the other two hold no account. <code>resolver</code> is the site's answer to who holds a permission key. Pass <code>msflib.guard.RolePermissionResolver()</code> on a site without authz: <code>ROLE_PERMISSION_MAP</code> gives <code>aicore.manage</code> to the workspace <code>owner</code> and <code>admin</code> roles, and not to a tenant role. To give it to other roles, pass <code>RolePermissionResolver(your_map)</code>, where <code>your_map</code> is a <code>msflib.guard.registry.RolePermissionMap</code> that registers the key with the roles you want. On an authz site pass <code>RoleService</code>, call <code>msflib.ai_core.integrations.authz.register_permissions()</code> once at startup (the <code>authz</code> extra), and add the key to the roles that manage AI profiles; a tenant role holding it counts in every workspace of the tenant.</p>
 <p>See <a href="../../integration/mounting-routes/">Mounting routes</a> for the general pattern, and the dependency table under "Endpoint dependency wiring" in <code>modules/ai_core/README.md</code> for which identity callables to pass in your host.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Set values through the <code>AI_CORE</code> namespace. How environment variables map depends on how your host settings class includes the module:</p>

@@ -4613,7 +4613,9 @@ FastAPI hands the endpoint.</p>
 
         <p>Return reusable FastAPI dependencies for ai_api's settings/service resolution.</p>
 <p><code>get_envelope</code> yields the request's checked envelope, such as
-the router's <code>aiapi.access</code> envelope. Delegates tiered
+the router's <code>aiapi.access</code> envelope, which holds no account. It is extended to
+the caller's own account for ai_core, which resolves a user tier only for an
+envelope that holds one. Delegates tiered
 AICoreSettings/ProviderRegistryService resolution to ai_core (see
 :func:<code>msflib.ai_core.deps.get_provider_dependencies</code>) rather than
 re-implementing it; only adds the request-level <code>k</code> -&gt;
