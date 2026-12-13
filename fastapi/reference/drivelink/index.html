@@ -3056,6 +3056,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.drivelink.services.SharingService.resolve_level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_level
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.drivelink.services.SharingService.require_access" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3289,6 +3300,17 @@
     <span class="md-ellipsis">
       
         require_node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.drivelink.services.sharing.SharingService.resolve_level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_level
       
     </span>
   </a>
@@ -5059,6 +5081,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.drivelink.services.SharingService.resolve_level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_level
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.drivelink.services.SharingService.require_access" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5292,6 +5325,17 @@
     <span class="md-ellipsis">
       
         require_node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.drivelink.services.sharing.SharingService.resolve_level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_level
       
     </span>
   </a>
@@ -6250,14 +6294,25 @@ children of a folder the caller may copy.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Drivelink's node endpoints.</p>
-<p>Every node endpoint takes the <code>drivelink.access</code> operation envelope: the request's
-tenant and workspace, in the caller's own drive, with the
-caller as its principal. Its profile requires the caller to be a member of the
-tenant and, if the request has one, the workspace; a node is shared only with a
-member of the node's workspace (or tenant). Both use the checks registered in
-<code>MEMBERSHIP_REGISTRY</code>; declaring the routes raises <code>ValueError</code> when either is
-not registered.</p>
+        <p>Drivelink's node endpoints, one operation each.</p>
+<p>Every operation requires the caller to be a member of the request's tenant and, if
+it has one, workspace, by the checks registered in <code>MEMBERSHIP_REGISTRY</code>;
+declaring the routes raises <code>ValueError</code> when either is not registered.</p>
+<ul>
+<li><code>drivelink.access</code>: a route that names no node (lists, search, batch) works in
+  the caller's own drive.</li>
+<li><code>drivelink.read</code>, <code>drivelink.edit</code>, <code>drivelink.manage</code>: a route that acts on
+  the node in its path receives it once it is placed where the request is and held
+  at that level. The owner holds <code>manager</code>; a trashed node gives no level to
+  anyone else. A node the caller cannot reach is 404, and one it reads below the
+  level 403.</li>
+<li><code>drivelink.add</code>: a new folder or file goes into the caller's own drive, and
+  the folder it names (a path <code>parent_id</code>, or a body <code>parent_id</code>) is the
+  caller's own. A copy takes it for its destination folder and <code>drivelink.read</code>
+  for its source.</li>
+</ul>
+<p>A host replaces any of them in <code>scope_profiles.PROFILE_REGISTRY</code> before building
+the router.</p>
 
 
     </div>
@@ -6325,6 +6380,11 @@ not registered.</p>
 <a href="#msflib.drivelink.scope_profiles" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
+
+        <p>Drivelink's operations: who may make the request, and which node it may act on.</p>
+<p>Every operation requires the caller to be a member of the request's tenant and
+workspace. An operation in the caller's own drive holds <code>account_id</code>; an operation on
+one node holds none, as the node says whose drive it is in.</p>
 
 
 
@@ -6633,6 +6693,26 @@ registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="msflib.drivelink.services.SharingService.resolve_level" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">resolve_level</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">DrivelinkNode</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#msflib.drivelink.services.SharingService.resolve_level" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The account's level on <code>node</code>: <code>manager</code> for its owner, else what was shared.</p>
+<p>Trash is the owner's state, so a trashed node gives no level to anyone else.
+Every node check asks here: <code>require_access</code> and the node operations' profiles.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="msflib.drivelink.services.SharingService.require_access" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">require_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">DrivelinkNode</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_level</span><span class="p">:</span> <span class="n">AccessLevel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DrivelinkNode</span></code>
 
@@ -6641,8 +6721,7 @@ registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p><code>require_node</code> for a node already loaded in the right scope. Trash is the
-owner's state, so a trashed node is hidden from everyone else.</p>
+        <p><code>require_node</code> for a node already loaded in the right scope.</p>
 
 
     </div>
@@ -7135,6 +7214,26 @@ registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
 <div class="doc doc-object doc-function">
 
 
+<h5 id="msflib.drivelink.services.sharing.SharingService.resolve_level" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">resolve_level</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">DrivelinkNode</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AccessLevel</span> <span class="o">|</span> <span class="kc">None</span></code>
+
+<a href="#msflib.drivelink.services.sharing.SharingService.resolve_level" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The account's level on <code>node</code>: <code>manager</code> for its owner, else what was shared.</p>
+<p>Trash is the owner's state, so a trashed node gives no level to anyone else.
+Every node check asks here: <code>require_access</code> and the node operations' profiles.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h5 id="msflib.drivelink.services.sharing.SharingService.require_access" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">require_access</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">DrivelinkNode</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_level</span><span class="p">:</span> <span class="n">AccessLevel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DrivelinkNode</span></code>
 
@@ -7143,8 +7242,7 @@ registered in <code>MEMBERSHIP_REGISTRY</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p><code>require_node</code> for a node already loaded in the right scope. Trash is the
-owner's state, so a trashed node is hidden from everyone else.</p>
+        <p><code>require_node</code> for a node already loaded in the right scope.</p>
 
 
     </div>

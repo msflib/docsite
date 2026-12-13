@@ -4757,6 +4757,17 @@ is never read as the caller.
   <code>enforcement=</code> only to forward a host's rollout override. Ask it
   <code>permits(envelope, session=...)</code>, and don't map a decision to allow or deny
   by hand.</li>
+<li>An operation that acts on one row also lists <code>resource_constraints</code>, the
+  resource stage (AUZ-12, stage 3b): constraints with <code>needs_resource = True</code>,
+  whose <code>evaluate</code> also takes the loaded row (<code>ResourceConstraint</code>). The
+  evaluator's <code>decide_resource_access</code> runs them on it, at the same level.
+  <code>msflib.guard.ResourceGuard</code> yields the row a route names, in its path or
+  its body, after the request stage of the same profile: a profile with
+  only a resource stage is a sign the route takes two operations. Core gives
+  <code>PlacementConstraint</code> and <code>OwnResourceConstraint</code>; authz gives
+  <code>SharedResourceConstraint</code>, bound to the router's sharing with <code>bind_sharing</code>. <code>AnyConstraint</code> serves both
+  stages, and one that holds a constraint needing the row is listed with them.
+  Don't compare a row's owner or placement inline in a route.</li>
 <li>A route that needs one permission and has no operation of its own uses
   <code>msflib.guard.build_guard</code>: <code>guard(key, tier=)</code> is the short form of an
   operation with that one grant. A route takes an envelope dependency or a

@@ -5247,6 +5247,28 @@
 </tbody>
 </table>
 <p>The owner of a resource is always <code>manager</code>. Both errors subclass <code>ValueError</code>.</p>
+<p>A route that acts on one shared row lets its operation's profile decide, rather than calling <code>require</code> itself. <code>SharedResourceConstraint(level)</code> (<code>msflib.authz.sharing</code>) is a resource constraint: listed in a profile's <code>resource_constraints</code>, it allows a row the caller holds at least <code>level</code> on, denies one it cannot read with <code>not_shared</code> (404), and one it reads below <code>level</code> with <code>INSUFFICIENT_LEVEL</code> (403). <code>msflib.guard.ResourceGuard</code> runs it on the row the route names. The profile names no sharing: the router binds its own with <code>bind_constraint=bind_sharing(sharing)</code>, a <code>ResourceSharing</code> or any <code>LevelSource</code> (an object with <code>resolve_level</code>), and declaring a route with one left unbound raises <code>ValueError</code>. Drivelink's node operations are the example:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.authz.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccessLevel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.authz.sharing</span><span class="w"> </span><span class="kn">import</span> <span class="n">SharedResourceConstraint</span><span class="p">,</span> <span class="n">bind_sharing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.guard</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResourceGuard</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlacementConstraint</span>
+
+<span class="n">NODE_EDIT_PROFILE</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"tenant_id"</span><span class="p">],</span>
+    <span class="s2">"required_nullable"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"workspace_id"</span><span class="p">],</span>
+    <span class="s2">"resource_constraints"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="n">PlacementConstraint</span><span class="p">(),</span>
+        <span class="n">SharedResourceConstraint</span><span class="p">(</span><span class="n">AccessLevel</span><span class="o">.</span><span class="n">editor</span><span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">}</span>
+
+<span class="n">node_guard</span> <span class="o">=</span> <span class="n">ResourceGuard</span><span class="p">(</span>
+    <span class="n">get_operation_envelope</span><span class="o">=</span><span class="n">get_operation_envelope</span><span class="p">,</span>
+    <span class="n">get_session</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
+    <span class="n">load_resource</span><span class="o">=</span><span class="n">node_action</span><span class="o">.</span><span class="n">get</span><span class="p">,</span>
+    <span class="n">bind_constraint</span><span class="o">=</span><span class="n">bind_sharing</span><span class="p">(</span><span class="n">sharing</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
 <h3 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h3>
 <p><code>RoleService</code> emits two events, <code>role-assignment-granted</code> and <code>role-assignment-revoked</code>, with <code>RoleAssignmentEventName.ROLE_ASSIGNMENT_GRANTED</code> and <code>RoleAssignmentEventName.ROLE_ASSIGNMENT_REVOKED</code>. <code>GroupService</code> emits <code>group-member-added</code> and <code>group-member-removed</code>, named <code>GroupMemberEventName.GROUP_MEMBER_ADDED</code> and <code>GroupMemberEventName.GROUP_MEMBER_REMOVED</code>. <code>AccessService</code> emits <code>resource-access-granted</code> and <code>resource-access-revoked</code>, named <code>ResourceAccessEventName.RESOURCE_ACCESS_GRANTED</code> and <code>ResourceAccessEventName.RESOURCE_ACCESS_REVOKED</code>. Import the names and the payload contracts from the package's eventbus.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.authz.eventbus</span><span class="w"> </span><span class="kn">import</span> <span class="n">EVENT_CONTRACTS</span><span class="p">,</span> <span class="n">RoleAssignmentEventName</span>

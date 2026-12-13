@@ -2150,6 +2150,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.guard.deps.ResourceGuard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResourceGuard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ResourceGuard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.deps.ResourceGuard.check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.guard.deps.check_constraint_sources" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2176,6 +2204,17 @@
     <span class="md-ellipsis">
       
         build_guard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.deps.check_resource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check_resource
       
     </span>
   </a>
@@ -4144,6 +4183,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.guard.deps.ResourceGuard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ResourceGuard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ResourceGuard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.deps.ResourceGuard.check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.guard.deps.check_constraint_sources" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4170,6 +4237,17 @@
     <span class="md-ellipsis">
       
         build_guard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.guard.deps.check_resource" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check_resource
       
     </span>
   </a>
@@ -4460,7 +4538,23 @@ def list_items(envelope: ScopeEnvelope = Depends(get_operation_envelope("items.r
 def list_items(): ...
 </code></pre></div>
 
-<p>A route takes one or the other, never both. <code>resolver</code> answers who holds a
+<p>A route that acts on one row takes it from <code>ResourceGuard</code>, once the
+operation's <code>resource_constraints</code> allow the request on it (the resource stage,
+ADR 0009 A5): 404 for a row the caller cannot reach, 403 for one it reads at too low a
+level::</p>
+<div class="codehilite"><pre><span></span><code>node_guard = ResourceGuard(
+    get_operation_envelope=get_operation_envelope,
+    get_session=get_session,
+    load_resource=node_action.get,
+)
+
+get_readable_node = node_guard("nodes.read", get_resource_id=read_node_id)
+
+@router.get("/nodes/{node_id}")
+def get_node(node: Node = Depends(get_readable_node)): ...
+</code></pre></div>
+
+<p>A route takes an operation or a guard, never both. <code>resolver</code> answers who holds a
 permission key: authz's <code>RoleService</code> from each role's permissions, or, on a site
 without authz, <code>RolePermissionResolver</code> from <code>ROLE_PERMISSION_MAP</code>, the roles that
 grant each key, and the site's one <code>RoleLookup</code>, registered and locked at startup in
@@ -4501,7 +4595,9 @@ checks no membership; an operation lists its <code>MembershipConstraint</code>s 
 
     <div class="doc doc-contents ">
 
-        <p>Route dependencies that decide access: an operation's envelope, or a permission guard.</p>
+        <p>Route dependencies that decide access.</p>
+<p>An operation's envelope, a permission guard, and the row an operation acts on once its
+resource stage allows it.</p>
 
 
 
@@ -4588,6 +4684,9 @@ checks no membership; an operation lists its <code>MembershipConstraint</code>s 
 
 
         <p>Builds an operation's dependency: <code>Depends(get_operation_envelope("things.read"))</code>.</p>
+<p><code>profile_registry</code> is the registry its operations are read from.
+<code>check_envelope(operation, envelope, session=...)</code> runs an operation's request
+stage on an envelope an endpoint already holds, and answers as the dependency does.</p>
 
 
 
@@ -4609,6 +4708,103 @@ checks no membership; an operation lists its <code>MembershipConstraint</code>s 
 
 
 
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="msflib.guard.deps.ResourceGuard" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">ResourceGuard</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_operation_envelope</span><span class="p">:</span> <span class="n">OperationEnvelopeFactory</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">load_resource</span><span class="p">:</span> <span class="n">RowLoader</span><span class="p">,</span> <span class="n">bind_constraint</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ScopeConstraint</span><span class="p">],</span> <span class="n">ScopeConstraint</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#msflib.guard.deps.ResourceGuard" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Generic">Generic</span>[<span title="msflib.guard.deps.Row">Row</span>]</code></p>
+
+
+
+        <p>The rows of one type that operations act on, each checked by its operation's profile.</p>
+<p><code>guard(operation, get_resource_id=...)</code> is the dependency a route takes: it
+yields the row once the operation's request stage (its <code>get_operation_envelope</code>
+dependency) and resource stage allow the request::</p>
+<div class="codehilite"><pre><span></span><code>node_guard = ResourceGuard(
+    get_operation_envelope=get_operation_envelope,
+    get_session=get_session,
+    load_resource=node_action.get,
+)
+
+def read_node_id(node_id: int) -&gt; int:
+    return node_id
+
+get_readable_node = node_guard("nodes.read", get_resource_id=read_node_id)
+
+@router.get("/nodes/{node_id}")
+def get_node(node: Node = Depends(get_readable_node)): ...
+</code></pre></div>
+
+<p>The profiles are those of <code>get_operation_envelope</code>'s registry. <code>get_resource_id</code>
+is a dependency returning the id: a path parameter, or a field of the request's
+body model (FastAPI parses the body once and gives the endpoint the same model).
+When it returns <code>None</code> there is no row to check and the dependency yields
+<code>None</code>. A missing row is 404. <code>check(operation, envelope, row, session=...)</code>
+runs both stages of another operation on a row an endpoint already holds.</p>
+<p><code>bind_constraint</code> maps each resource constraint a profile lists to the one that
+runs, for a constraint that reads a source this router holds (authz's
+<code>bind_sharing</code>). Declaring a route raises <code>ProfileValidationError</code> for an unknown
+operation and <code>ValueError</code> for a profile that lists no <code>resource_constraints</code> or
+a constraint left without its source (<code>SourcedConstraint.check_ready</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="msflib.guard.deps.ResourceGuard.check" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">check</span><span class="p">(</span><span class="n">operation</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="n">resource</span><span class="p">:</span> <span class="n">Row</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Row</span></code>
+
+<a href="#msflib.guard.deps.ResourceGuard.check" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>resource</code> once both stages of <code>operation</code> allow the request on it.</p>
+<p>For a second operation an endpoint decides on after its route's own, such as
+a move inside an edit: <code>envelope</code> is checked by <code>operation</code>'s request stage
+as its dependency would, then <code>resource</code> as <code>check_resource</code> does.</p>
+
+
+    </div>
+
+</div>
 
 
 
@@ -4740,6 +4936,28 @@ so under <code>shadow</code> a denial is recorded and the route still runs. A gu
 <code>ValueError</code> for any other <code>enforcement</code> or profile level, and, when a route is
 declared, for a resolver that is not ready (<code>PermissionResolver.check_ready</code>),
 such as a <code>RolePermissionResolver</code> without a registered, locked role lookup.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.guard.deps.check_resource" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">check_resource</span><span class="p">(</span><span class="n">evaluator</span><span class="p">:</span> <span class="n">ConstraintEvaluator</span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n">ScopeEnvelope</span><span class="p">,</span> <span class="n">resource</span><span class="p">:</span> <span class="n">Row</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Row</span></code>
+
+<a href="#msflib.guard.deps.check_resource" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>resource</code>, once <code>evaluator</code>'s resource constraints allow the request on it.</p>
+<p>A denial is 403 when the caller reads the row but holds too low a level on it
+(<code>INSUFFICIENT_LEVEL</code>), and 404 otherwise, so a row the caller cannot reach is
+not disclosed. A <code>shadow</code> denial goes on. For a row only known inside an
+endpoint; a row the request names takes <code>ResourceGuard</code>'s dependency.</p>
 
 
     </div>

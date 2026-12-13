@@ -4230,6 +4230,12 @@ fails one way, and no stage answers another stage's question.</p>
 <td>yes</td>
 </tr>
 <tr>
+<td>3b. Resource</td>
+<td>May the caller act on this row: is it placed where the request reads, and does a grant on it reach the level?</td>
+<td>404, or 403 for a row read at too low a level</td>
+<td>yes</td>
+</tr>
+<tr>
 <td>4. Filter</td>
 <td>Which rows does the request see?</td>
 <td>fewer rows, never an error</td>
@@ -4288,6 +4294,13 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <td>Change the envelope.</td>
 </tr>
 <tr>
+<td><strong>3b. Resource</strong>: authorize on the row</td>
+<td>May the caller act on the row the request names? 404, or 403 when it reads the row below the level</td>
+<td><code>msflib.guard.ResourceGuard</code> loads the row named in the path or the body and runs the profile's <code>resource_constraints</code> through <code>ConstraintEvaluator.decide_resource_access</code>: <code>PlacementConstraint</code> (<code>can_read_placement(envelope.scope, placement)</code>, the placement read through the row's converter), <code>OwnResourceConstraint</code>, authz's <code>SharedResourceConstraint</code>. The request stage of the same profile runs first. An endpoint that loads a row itself calls <code>check(...)</code>.</td>
+<td>Decide on one loaded row, record the decision, apply the profile's level. Hide a row the caller cannot reach (404).</td>
+<td>Filter a list (stage 4 does, in the query). Change the envelope.</td>
+</tr>
+<tr>
 <td><strong>4. Filter</strong></td>
 <td>Which rows does the request see? Fewer rows, never an error</td>
 <td>The endpoint passes the checked envelope to services, then actions, compilers and vector-store filters.</td>
@@ -4306,7 +4319,26 @@ receives it and filters on <code>envelope.scope</code>.</p>
   so it runs first, but it is checked the same way as the others.</li>
 <li><strong>404 hides, 403 refuses.</strong> A place that does not exist, or a workspace of
   another tenant, is 404 at stage 2, so a caller cannot probe for another
-  tenant's ids. Within a place the caller can see, a missing grant is 403.</li>
+  tenant's ids. Within a place the caller can see, a missing grant is 403. At
+  stage 3b a row the caller cannot reach is 404, and one it reads below the
+  operation's level is 403 (<code>INSUFFICIENT_LEVEL</code>).</li>
+<li><strong>Stage 3b is per row.</strong> It runs on a row the request names, after it loads.
+  A list or a search applies reach in its query (stage 4), never by checking
+  each row afterwards.</li>
+<li><strong>One profile holds both stages.</strong> The resource stage of an operation runs
+  after the request stage of the same profile. A profile with only
+  <code>resource_constraints</code>, stacked on another operation's request stage, means
+  the route takes two operations: give it one.</li>
+<li><strong>A constraint and a service ask one source.</strong> The rule a constraint checks
+  lives in one place that both it and a service call: the <code>PermissionResolver</code>,
+  the check in <code>MEMBERSHIP_REGISTRY</code>, a sharing's <code>resolve_level</code>. A service
+  never asks an evaluator, and a rule is never written once as a constraint and
+  again in a service.</li>
+<li><strong>A scope's <code>account_id</code> is the account the operation works in.</strong> Only an
+  operation in an account's own space lists it (a new node in my drive, my
+  settings). An operation on one row lists none: the row's owner is its
+  placement, and the resource stage decides it by ownership or a grant, so the
+  two are never compared.</li>
 <li><strong>A filter never decides access.</strong> An action filters on the scope it is given
   and checks no grant (SVC-2); an empty result is not a denial.</li>
 <li><strong>Facets are read at stage 2b and checked at stage 3.</strong> A profile lists a
@@ -4387,8 +4419,13 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <td>auth</td>
 </tr>
 <tr>
+<td>3b</td>
+<td>The operation's profile lists <code>resource_constraints</code>, and <code>msflib.guard.ResourceGuard</code> runs them on the row: <code>PlacementConstraint()</code>, <code>OwnResourceConstraint()</code>, and <code>SharedResourceConstraint(level)</code> over <code>ResourceAccess</code> rows, which the router binds to its sharing with <code>bind_sharing</code> (drivelink's node operations)</td>
+<td>core, authz, modules</td>
+</tr>
+<tr>
 <td>3</td>
-<td><code>ResourceAccess</code> rows through <code>AccessService</code>, for one resource; share links (planned, #367)</td>
+<td>Share links (planned, #367)</td>
 <td>authz</td>
 </tr>
 <tr>
