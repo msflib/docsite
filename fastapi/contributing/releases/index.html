@@ -4211,7 +4211,7 @@
 <li>Apply every <code>auto_bump</code> change and push them in one commit.</li>
 <li>Create the new tags from that final commit, so every tag created in this run points at one commit SHA, then create GitHub Releases. A tag that already exists is skipped and keeps the commit it was created on.</li>
 </ol>
-<p>Dependents are included by default. If a release includes <code>core</code>, every module that depends on <code>core</code> (directly or transitively) is bumped at the <strong>propagation level</strong> (patch by default; see labels table above), has its pinned <code>rev</code> rewritten to the new tag, and is released after its upstream modules.</p>
+<p>Dependents are included by default. If a release includes <code>core</code>, every module that depends on <code>core</code> (directly or transitively) is bumped at the <strong>propagation level</strong> (patch by default; see labels table above), has its pinned <code>rev</code> rewritten to the new tag, gets the pull request's release notes (the general text and its own <code>### &lt;module&gt;</code> section), and is released after its upstream modules.</p>
 <p><strong>Selective overrides.</strong> An explicit <code>release:&lt;module&gt;:&lt;bump&gt;</code> label on the same PR always takes precedence over the propagation level for that module — <code>append_dependent_modules</code> skips any module already in the plan. This lets you mix levels precisely:</p>
 <ul>
 <li><em>Most at patch, a few at minor</em>: add <code>release:&lt;module&gt;:minor</code> for the specific modules; the rest propagate at patch (the default).</li>
@@ -4275,7 +4275,7 @@ Notes for the auth release only.
 
 Notes for the core release only.
 </code></pre></div>
-<p>Text before the first <code>### &lt;module&gt;</code> heading is general and goes into every released module. Each <code>### &lt;module&gt;</code> section goes only to that module. Names may be wrapped in backticks. General notes come first, and both are added before the generated release metadata. With no section, the release body is only the generated metadata.</p>
+<p>Everything from <code>## Release Notes</code> to the next <code>##</code> heading, or to the end of the body, is release notes, so keep anything that is not (a tool's footer, for example) above the section. Text before the first <code>### &lt;module&gt;</code> heading is general and goes into every released module, the dependents a release adds included. Each <code>### &lt;module&gt;</code> section goes only to that module, so write a module's changes in its own section rather than in the general text. Names may be wrapped in backticks. General notes come first, and both are added before the generated release metadata. With no section, the release body is only the generated metadata.</p>
 <h2 id="how-modules-pin-each-other">How modules pin each other<a class="headerlink" href="#how-modules-pin-each-other" title="Permanent link">&para;</a></h2>
 <p>Every module depends on <code>core</code> and sometimes on other modules through a Poetry git dependency pinned to a release tag. From <code>modules/auth/pyproject.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
