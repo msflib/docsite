@@ -5883,6 +5883,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.KnowledgeEngine.reproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reproject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.knowledge.services.KnowledgeEngine.promote_entity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5906,6 +5917,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.ReprojectResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReprojectResult
+      
+    </span>
+  </a>
   
 </li>
         
@@ -5944,6 +5966,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.engine.ReprojectResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReprojectResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.knowledge.services.engine.KnowledgeEngine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5971,6 +6004,17 @@
     <span class="md-ellipsis">
       
         archive_source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.engine.KnowledgeEngine.reproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reproject
       
     </span>
   </a>
@@ -10572,6 +10616,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.KnowledgeEngine.reproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reproject
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.knowledge.services.KnowledgeEngine.promote_entity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10595,6 +10650,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.ReprojectResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReprojectResult
+      
+    </span>
+  </a>
   
 </li>
         
@@ -10633,6 +10699,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.engine.ReprojectResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReprojectResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.knowledge.services.engine.KnowledgeEngine" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10660,6 +10737,17 @@
     <span class="md-ellipsis">
       
         archive_source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.knowledge.services.engine.KnowledgeEngine.reproject" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reproject
       
     </span>
   </a>
@@ -19518,6 +19606,36 @@ those facet values.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="msflib.knowledge.services.KnowledgeEngine.reproject" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">reproject</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReprojectResult</span></code>
+
+<a href="#msflib.knowledge.services.KnowledgeEngine.reproject" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write stored entities and relations to the graph and vector copies again.</p>
+<p>For maintenance: after an upgrade that changes what a copy holds, or to
+rebuild a copy that was lost. Each row is written with the facets it is
+placed on. <code>tenant_id</code> limits the run to one tenant; <code>None</code> covers every
+tenant. Entities go first, so a relation's vertices exist when its edge is
+written.</p>
+<p>Rows are read in id order and committed per batch of <code>batch_size</code>, and a
+batch's vector upsert follows its commit. Every write is an upsert, so a run
+that failed part-way is safe to repeat. Run it while nothing ingests into the
+tenants it covers: a row changed after its batch was read can be overwritten
+in the copies by the older version. Raises <code>ValueError</code> when the engine
+has neither a graph writer nor a vector writer, and <code>ConflictError</code> for a
+row whose facet rows disagree with its <code>facet_key</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="msflib.knowledge.services.KnowledgeEngine.promote_entity" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">promote_entity</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">entity</span><span class="p">:</span> <span class="n">KnowledgeEntity</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KnowledgeEntity</span></code>
 
@@ -19568,6 +19686,55 @@ when the relation was deleted or moved to another endpoint first.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="msflib.knowledge.services.ReprojectResult" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">ReprojectResult</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">relations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#msflib.knowledge.services.ReprojectResult" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>How many rows <code>KnowledgeEngine.reproject</code> wrote to the projections again.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 
@@ -19723,6 +19890,55 @@ fragment-level eventbus events.</p>
 
 
 
+<h4 id="msflib.knowledge.services.engine.ReprojectResult" class="doc doc-heading">
+              <code class="highlight language-python"><span class="n">ReprojectResult</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">relations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#msflib.knowledge.services.engine.ReprojectResult" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>How many rows <code>KnowledgeEngine.reproject</code> wrote to the projections again.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h4 id="msflib.knowledge.services.engine.KnowledgeEngine" class="doc doc-heading">
               <code class="highlight language-python"><span class="n">KnowledgeEngine</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">compiler</span><span class="p">:</span> <span class="n">KnowledgeCompiler</span><span class="p">,</span> <span class="n">projections</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">KnowledgeProjection</span><span class="p">],</span> <span class="n">entity_action</span><span class="p">:</span> <span class="n">KnowledgeEntityAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">relation_action</span><span class="p">:</span> <span class="n">KnowledgeRelationAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">observation_action</span><span class="p">:</span> <span class="n">KnowledgeObservationAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">facet_action</span><span class="p">:</span> <span class="n">FacetAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">graph_writer</span><span class="p">:</span> <span class="n">AgeGraphWriter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">vector_writer</span><span class="p">:</span> <span class="n">VectorStoreWriter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
 
@@ -19814,6 +20030,36 @@ to desync there. <code>include_nested=True</code> also archives rows nested belo
 placement (<code>at_or_below</code>): a tenant and workspace placement covers the rows
 on every facet in it, and a placement on some facets only the rows that hold
 those facet values.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="msflib.knowledge.services.engine.KnowledgeEngine.reproject" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">reproject</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReprojectResult</span></code>
+
+<a href="#msflib.knowledge.services.engine.KnowledgeEngine.reproject" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write stored entities and relations to the graph and vector copies again.</p>
+<p>For maintenance: after an upgrade that changes what a copy holds, or to
+rebuild a copy that was lost. Each row is written with the facets it is
+placed on. <code>tenant_id</code> limits the run to one tenant; <code>None</code> covers every
+tenant. Entities go first, so a relation's vertices exist when its edge is
+written.</p>
+<p>Rows are read in id order and committed per batch of <code>batch_size</code>, and a
+batch's vector upsert follows its commit. Every write is an upsert, so a run
+that failed part-way is safe to repeat. Run it while nothing ingests into the
+tenants it covers: a row changed after its batch was read can be overwritten
+in the copies by the older version. Raises <code>ValueError</code> when the engine
+has neither a graph writer nor a vector writer, and <code>ConflictError</code> for a
+row whose facet rows disagree with its <code>facet_key</code>.</p>
 
 
     </div>

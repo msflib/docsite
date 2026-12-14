@@ -3065,6 +3065,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#msflib.facets.migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        migration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="migration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.facets.migration.backfill_facet_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        backfill_facet_columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#msflib.facets.models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4873,6 +4901,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#msflib.facets.migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        migration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="migration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#msflib.facets.migration.backfill_facet_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        backfill_facet_columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#msflib.facets.models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5955,6 +6011,80 @@ not seen: they are left to migrations and backfills.</p>
     <div class="doc doc-contents ">
 
         <p>Make the <code>Facet</code> table refuse a write that <code>FacetAction</code> is not making.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="msflib.facets.migration" class="doc doc-heading">
+            <code>msflib.facets.migration</code>
+
+
+<a href="#msflib.facets.migration" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Data steps a host app's own migration calls when columns become facets.</p>
+<p>msflib ships no migrations. A host's revision changes the schema and calls these
+between its steps; <code>docs/upgrading/</code> lists, per release, which tables and columns
+to pass. They take the migration's <code>Connection</code> and name tables and columns
+directly, because the columns they read are no longer on the models.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.facets.migration.backfill_facet_columns" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">backfill_facet_columns</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">owner_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">key_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'id'</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span></code>
+
+<a href="#msflib.facets.migration.backfill_facet_columns" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Turn <code>columns</code> of <code>table_name</code> into facet rows; return how many rows it placed.</p>
+<p>For each row that holds a value in one of <code>columns</code>, this writes one <code>facet</code>
+row per value, named after its column, with <code>owner_kind</code> and the row's
+<code>key_column</code> as <code>owner_key</code>, and sets the row's <code>facet_key</code>. Call it after
+<code>facet</code> and the <code>facet_key</code> column exist and before <code>columns</code> are dropped. It
+does not commit: the migration owns the transaction.</p>
+<p>A row that already has a <code>facet_key</code> is skipped, so a second call places only
+what the first did not. Raises <code>ValueError</code> naming the table and row id when a
+row's values are no placement (<code>validate_placement</code>): a value its facet rejects,
+a facet that is not registered, or a nested facet without its parent. Register
+every facet in <code>columns</code> before the call.</p>
 
 
     </div>

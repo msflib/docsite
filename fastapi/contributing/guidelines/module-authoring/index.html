@@ -3469,6 +3469,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mod-12-migration-helpers-name-no-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MOD-12 · Migration helpers name no release
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4088,6 +4099,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#mod-12-migration-helpers-name-no-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MOD-12 · Migration helpers name no release
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4219,6 +4241,15 @@ never query <code>resource_access</code> directly. The module deletes grants wit
 <code>revoke_all(resources, commit=False)</code> in the same transaction as the rows (SVC-5). Map
 <code>ResourceNotFoundError</code> to 404 and <code>AccessDeniedError</code> to 403.</p>
 <p>Reference: <code>modules/drivelink/msflib/drivelink/services/sharing.py</code>.</p>
+<h3 id="mod-12-migration-helpers-name-no-release">MOD-12 · Migration helpers name no release<a class="headerlink" href="#mod-12-migration-helpers-name-no-release" title="Permanent link">&para;</a></h3>
+<p>msflib ships no migrations: a host's own revision changes its schema. A data step that
+revision calls lives in a <code>migration.py</code> of the module that owns the data it writes
+(<code>msflib.facets.migration</code> for facet rows), takes the migration's <code>Connection</code>, does not
+commit, and takes the tables and columns as arguments, so the next release can call it
+too. It never names one release's old columns. Which tables, columns and steps a
+release needs, in order, go in <code>docs/upgrading/&lt;version&gt;.md</code> as a sample revision,
+written from the last release. A one-off script under <code>scripts/</code> is not a substitute.</p>
+<p>Reference: <code>modules/facets/msflib/facets/migration.py</code>.</p>
 
 
 

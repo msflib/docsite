@@ -3208,6 +3208,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Knowledge: facets replace the placement columns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrating-a-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating a database
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -4240,6 +4257,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Knowledge: facets replace the placement columns">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrating-a-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating a database
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -4417,7 +4451,7 @@
 <li><strong>New dependency and table</strong>: <code>msflib-documents</code> depends on the new <a href="../../modules/facets/"><code>msflib-facets</code></a> package. Add its <code>facet</code> table: <code>owner_kind</code>, <code>owner_key</code>, <code>dimension</code>, <code>value</code>; unique on <code>(owner_kind, owner_key, dimension)</code>, indexed on <code>(dimension, value)</code>.</li>
 <li><strong><code>documentrecord</code></strong>: add <code>facet_key</code> (text, 64, not null, default <code>''</code>, indexed), then drop <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code>.</li>
 <li><strong><code>documentuploadnode</code></strong>: drop <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> after the backfill above: an upload's record holds its facets, and nothing reads the node's.</li>
-<li><strong>Backfill before dropping the columns</strong>: for each record insert one <code>facet</code> row per non-null value of the three columns, with <code>owner_kind</code> <code>documents.record</code> and <code>owner_key</code> the record's <code>id</code> as text, then set <code>facet_key</code> with <code>msflib.scope.build_facet_key(facets)</code>. A record with none keeps <code>''</code>.</li>
+<li><strong>Backfill before dropping the columns</strong>: in the revision, after adding <code>facet_key</code>, call <code>backfill_facet_columns(op.get_bind(), table_name="documentrecord", owner_kind="documents.record", columns=("conversation_id", "sub_thread_id", "private_to_account_id"))</code> from <code>msflib.facets.migration</code>. It writes one <code>facet</code> row per non-null value, with the record's <code>id</code> as <code>owner_key</code>, and sets <code>facet_key</code>; a record with none keeps <code>''</code>. Import <code>msflib.conversation.scope_profiles</code> in the revision first, as the <a href="#migrating-a-database">knowledge sample</a> does.</li>
 <li><strong>List behaviour</strong>: <code>GET /documents</code> and <code>DocumentRecordAction.get_multi_scoped</code> follow the facet rule. A request that names no conversation reads only records on no conversation, where it used to read the caller's records on every conversation. A request that names a conversation reads the general records and that conversation's, and not those on its sub-threads unless it names the sub-thread.</li>
 <li><strong>Renamed</strong>: <code>DocumentRecordAction.promote(record=..., clear_private=...)</code> is <code>widen(...)</code>. <code>promote</code> is now the facet mixin's <code>promote(row=..., dimension=...)</code>.</li>
 <li><strong>Removed</strong>: the <code>conversation_id</code>, <code>sub_thread_id</code> and <code>private_to_account_id</code> attributes of <code>DocumentRecord</code>, <code>DocumentRecordCreate</code> and <code>DocumentRecordUpdate</code>. Read them with <code>DocumentRecordAction().list_facets(session, row=record)</code>, which raises <code>ConflictError</code> when the record's facet rows disagree with its <code>facet_key</code>; create with <code>DocumentRecordCreate(facets=...)</code>.</li>
@@ -4568,9 +4602,10 @@ request is narrowed to.</p>
 <ul>
 <li><strong>New table <code>facet</code></strong>, from the new <a href="../../modules/facets/"><code>msflib-facets</code></a> package that knowledge now depends on: <code>owner_kind</code> (<code>knowledge.entity</code>, <code>knowledge.relation</code>, <code>knowledge.observation</code>, <code>knowledge.record</code>), <code>owner_key</code> (the owner's <code>uid</code>, or a record's <code>id</code> as text), <code>dimension</code>, <code>value</code>; unique on <code>(owner_kind, owner_key, dimension)</code>, indexed on <code>(dimension, value)</code>.</li>
 <li><strong><code>knowledge_entity</code>, <code>knowledge_relation</code>, <code>knowledge_observation</code>, <code>knowledge_record</code></strong>: add <code>facet_key</code> (text, 64, not null, default <code>''</code>, indexed), then drop <code>project_id</code>, <code>conversation_id</code> and <code>sub_thread_id</code>.</li>
-<li><strong>Backfill before dropping the columns</strong>: insert one <code>facet</code> row per non-null value of the three columns, then set each owner's <code>facet_key</code> with <code>msflib.scope.build_facet_key(facets)</code>. A row with no facets keeps <code>''</code>.</li>
+<li><strong>Backfill before dropping the columns</strong>: <code>msflib.facets.migration.backfill_facet_columns</code>, once per table, writes one <code>facet</code> row per non-null value of the three columns and sets the row's <code>facet_key</code>. A row with no facets keeps <code>''</code>.</li>
 <li><strong>Entity unique index</strong>: <code>facet_key</code> takes the three columns' place; recreate the index after the backfill.</li>
-<li><strong>Graph and vector copies</strong> carry one <code>facets</code> map in place of the three properties. A copy without the map is not read, since its placement is unknown: graph and vector search return nothing for it until it is re-projected. Re-project existing entities and relations (re-ingest, or call the projection writers) as part of the upgrade.</li>
+<li><strong>Graph and vector copies</strong> carry one <code>facets</code> map in place of the three properties. A copy without the map is not read, since its placement is unknown: graph and vector search return nothing for it until it is re-projected with <code>KnowledgeEngine.reproject(session)</code>.</li>
+<li><a href="#migrating-a-database">Migrating a database</a> below has these steps in order.</li>
 <li><strong><code>project_id</code></strong> is no longer registered by knowledge. A host that uses it registers the facet itself, as shown under <a href="../../modules/knowledge/#key-concepts">Key concepts</a>; until it does, <code>with_facets(project_id=...)</code> raises <code>ScopeValidationError</code>, and a request whose own scope holds a <code>project_id</code> value is refused by knowledge with <code>ValueError</code> (extending it to <code>TenantScope</code> would drop the value). A request that holds no <code>project_id</code> reads and writes workspace-general rows as before.</li>
 <li><strong>Removed</strong>: <code>msflib.knowledge.contracts.KnowledgeScope</code> (extend the envelope to <code>msflib.scope.TenantScope</code>, or call <code>with_facets</code>); <code>scope_profiles.PROFILE_REGISTRY</code>, <code>KNOWLEDGE_QUERY_PROFILE</code> and <code>KNOWLEDGE_WRITE_PROFILE</code> (use <code>get_profile_registry()</code>); <code>planner.knowledge_scope_dimensions()</code>; and the <code>settings=</code> argument of the entity, relation and observation actions.</li>
 <li><strong>Changed</strong>:<ul>
@@ -4580,6 +4615,99 @@ request is narrowed to.</p>
 </ul>
 </li>
 </ul>
+<h3 id="migrating-a-database">Migrating a database<a class="headerlink" href="#migrating-a-database" title="Permanent link">&para;</a></h3>
+<p>Do these in order. The 0.2 code cannot run on the new schema and the revision imports from 0.3, so steps 2 and 3 are one deploy. Canonical reads (entity lookup, evidence) work once it is done; graph and vector search return nothing for existing rows until step 4.</p>
+<ol>
+<li><strong>Register your facets where the migration can import them.</strong> The backfill refuses a value whose facet is not registered, and a migration does not run <code>register_dimensions(settings)</code>. The revision imports <code>msflib.conversation.scope_profiles</code>, which registers <code>conversation_id</code> and <code>sub_thread_id</code>; a site without the conversation module registers them itself with <code>DIMENSION_REGISTRY.register</code> and drops that import. A host whose rows hold <code>project_id</code> values registers that facet at import, in a module that both the application and the migration import.</li>
+<li><strong>Install knowledge 0.3 and run a revision like the one below.</strong> It is written for PostgreSQL with Alembic; the backfill takes any SQLAlchemy <code>Connection</code> and does not commit.</li>
+<li><strong>Start the 0.3 application.</strong></li>
+<li><strong>Re-project</strong> from a process that has the engine (a shell, a one-off task), as shown after the revision, with the ingestion worker stopped.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="sd">"""knowledge 0.3: facets replace the placement columns."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">alembic</span><span class="w"> </span><span class="kn">import</span> <span class="n">op</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">msflib.conversation.scope_profiles</span>  <span class="c1"># noqa: F401  (conversation facets)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.facets.migration</span><span class="w"> </span><span class="kn">import</span> <span class="n">backfill_facet_columns</span>
+
+<span class="c1"># import myapp.scope  # registers project_id, for a host that used it</span>
+
+<span class="n">COLUMNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"project_id"</span><span class="p">,</span> <span class="s2">"conversation_id"</span><span class="p">,</span> <span class="s2">"sub_thread_id"</span><span class="p">)</span>
+<span class="c1"># Table, its facet rows' owner_kind, and the column they name a row by.</span>
+<span class="n">OWNERS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="s2">"knowledge_entity"</span><span class="p">,</span> <span class="s2">"knowledge.entity"</span><span class="p">,</span> <span class="s2">"uid"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"knowledge_relation"</span><span class="p">,</span> <span class="s2">"knowledge.relation"</span><span class="p">,</span> <span class="s2">"uid"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"knowledge_observation"</span><span class="p">,</span> <span class="s2">"knowledge.observation"</span><span class="p">,</span> <span class="s2">"uid"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"knowledge_record"</span><span class="p">,</span> <span class="s2">"knowledge.record"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">ENTITY_INDEX</span> <span class="o">=</span> <span class="s2">"ux_knowledge_entity_scope_type_lower_name"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_facet_table</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"CURRENT_TIMESTAMP"</span><span class="p">)</span>
+    <span class="n">op</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span>
+        <span class="s2">"facet"</span><span class="p">,</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">Integer</span><span class="p">(),</span> <span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"owner_kind"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"owner_key"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"dimension"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">255</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">255</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"created_at"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">DateTime</span><span class="p">(),</span> <span class="n">server_default</span><span class="o">=</span><span class="n">now</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span><span class="s2">"updated_at"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">DateTime</span><span class="p">(),</span> <span class="n">server_default</span><span class="o">=</span><span class="n">now</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+        <span class="n">sa</span><span class="o">.</span><span class="n">UniqueConstraint</span><span class="p">(</span>
+            <span class="s2">"owner_kind"</span><span class="p">,</span> <span class="s2">"owner_key"</span><span class="p">,</span> <span class="s2">"dimension"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"ux_facet_owner_dimension"</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">op</span><span class="o">.</span><span class="n">create_index</span><span class="p">(</span><span class="s2">"ix_facet_dimension_value"</span><span class="p">,</span> <span class="s2">"facet"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"dimension"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">upgrade</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">inspector</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">inspect</span><span class="p">(</span><span class="n">op</span><span class="o">.</span><span class="n">get_bind</span><span class="p">())</span>
+    <span class="c1"># Documents shares the table: skip it if an earlier revision created it.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">inspector</span><span class="o">.</span><span class="n">has_table</span><span class="p">(</span><span class="s2">"facet"</span><span class="p">):</span>
+        <span class="n">create_facet_table</span><span class="p">()</span>
+    <span class="c1"># knowledge_record exists only where inline records were set up.</span>
+    <span class="n">owners</span> <span class="o">=</span> <span class="p">[</span><span class="n">owner</span> <span class="k">for</span> <span class="n">owner</span> <span class="ow">in</span> <span class="n">OWNERS</span> <span class="k">if</span> <span class="n">inspector</span><span class="o">.</span><span class="n">has_table</span><span class="p">(</span><span class="n">owner</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+    <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">owners</span><span class="p">:</span>
+        <span class="n">facet_key</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">Column</span><span class="p">(</span>
+            <span class="s2">"facet_key"</span><span class="p">,</span> <span class="n">sa</span><span class="o">.</span><span class="n">String</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="n">server_default</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">facet_key</span><span class="p">)</span>
+        <span class="n">op</span><span class="o">.</span><span class="n">create_index</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ix_</span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">_facet_key"</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="p">[</span><span class="s2">"facet_key"</span><span class="p">])</span>
+
+    <span class="c1"># Reads the three columns, so it runs before they are dropped.</span>
+    <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">key_column</span> <span class="ow">in</span> <span class="n">owners</span><span class="p">:</span>
+        <span class="n">backfill_facet_columns</span><span class="p">(</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">get_bind</span><span class="p">(),</span>
+            <span class="n">table_name</span><span class="o">=</span><span class="n">table</span><span class="p">,</span>
+            <span class="n">owner_kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
+            <span class="n">columns</span><span class="o">=</span><span class="n">COLUMNS</span><span class="p">,</span>
+            <span class="n">key_column</span><span class="o">=</span><span class="n">key_column</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="n">op</span><span class="o">.</span><span class="n">drop_index</span><span class="p">(</span><span class="n">ENTITY_INDEX</span><span class="p">,</span> <span class="n">table_name</span><span class="o">=</span><span class="s2">"knowledge_entity"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">table</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">owners</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">COLUMNS</span><span class="p">:</span>
+            <span class="n">op</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">op</span><span class="o">.</span><span class="n">create_index</span><span class="p">(</span>
+        <span class="n">ENTITY_INDEX</span><span class="p">,</span>
+        <span class="s2">"knowledge_entity"</span><span class="p">,</span>
+        <span class="p">[</span>
+            <span class="s2">"tenant_id"</span><span class="p">,</span>
+            <span class="n">sa</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"coalesce(workspace_id, -1)"</span><span class="p">),</span>
+            <span class="s2">"facet_key"</span><span class="p">,</span>
+            <span class="s2">"type"</span><span class="p">,</span>
+            <span class="n">sa</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"lower(name)"</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">unique</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+</code></pre></div>
+<p><code>backfill_facet_columns</code> returns the number of rows it placed. It raises <code>ValueError</code> naming the table and row id for a value its facet rejects (a blank string, a facet that is not registered, or a sub-thread without its conversation); fix or clear that value and run the revision again. A row that already has a <code>facet_key</code> is skipped.</p>
+<div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">knowledge_deps</span><span class="o">.</span><span class="n">get_knowledge_engine</span><span class="p">()</span><span class="o">.</span><span class="n">reproject</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">entities</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">relations</span><span class="p">)</span>
+</code></pre></div>
+<p><code>reproject</code> writes every stored entity and relation to the graph and vector copies with the facets the row is placed on. It commits per batch (<code>batch_size</code>, 500 by default), every write is an upsert, and <code>tenant_id=</code> limits a run to one tenant, so a run that stops part-way is safe to repeat. Run it while nothing ingests: a row changed after its batch was read can be overwritten in the copies by the older version. The vector upsert embeds each entity again, which calls your embeddings provider once per batch. Vertices and edges keep their old <code>project_id</code>, <code>conversation_id</code> and <code>sub_thread_id</code> properties; nothing reads them.</p>
 
 
 
