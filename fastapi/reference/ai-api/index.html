@@ -4668,10 +4668,9 @@ FastAPI hands the endpoint.</p>
     <div class="doc doc-contents ">
 
         <p>Return reusable FastAPI dependencies for ai_api's settings/service resolution.</p>
-<p><code>get_envelope</code> yields the request's checked envelope, such as
-the router's <code>aiapi.access</code> envelope, which holds no account. It is extended to
-the caller's own account for ai_core, which resolves a user tier only for an
-envelope that holds one. Delegates tiered
+<p><code>get_envelope</code> yields the request's checked envelope, such as the router's
+<code>aiapi.own_space</code> envelope; settings resolve for its scope, with its account's
+user tier when it names one (see <code>get_provider_dependencies</code>). Delegates tiered
 AICoreSettings/ProviderRegistryService resolution to ai_core (see
 :func:<code>msflib.ai_core.deps.get_provider_dependencies</code>) rather than
 re-implementing it; only adds the request-level <code>k</code> -&gt;
@@ -4704,8 +4703,6 @@ re-implementing it; only adds the request-level <code>k</code> -&gt;
 <li><code>get_registry_service</code> — ProviderRegistryService bound to the
   resolved settings (delegates to ai_core; see
   :func:<code>msflib.ai_core.deps.get_provider_dependencies</code>).</li>
-<li><code>get_account_scope</code> — the request's AccountScope in the caller's
-  own space, for choosing its LLM (user-tier profiles apply).</li>
 </ul>
               </div>
             </td>
