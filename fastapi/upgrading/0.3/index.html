@@ -3189,6 +3189,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scope-a-dimension-has-one-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope: a dimension has one name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#knowledge-facets-replace-the-placement-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4210,6 +4221,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scope-a-dimension-has-one-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope: a dimension has one name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#knowledge-facets-replace-the-placement-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4524,6 +4546,23 @@ request is narrowed to.</p>
 <li><strong>Changed</strong>: <code>private_to_account_id</code> is internal (<code>is_internal=True</code>): no profile
   reads it from a request. A route that makes a request private sets it to the
   caller's account itself, as documents' upload does for <code>is_private</code>.</li>
+</ul>
+<h2 id="scope-a-dimension-has-one-name">Scope: a dimension has one name<a class="headerlink" href="#scope-a-dimension-has-one-name" title="Permanent link">&para;</a></h2>
+<p>A dimension is looked up by its canonical key only.</p>
+<ul>
+<li><strong>Removed</strong>: <code>DimensionSpec.aliases</code> and <code>DimensionRegistry.resolve_alias()</code>, and
+  the built-in aliases <code>org_id</code> (of <code>tenant_id</code>) and <code>user_account_id</code> (of
+  <code>account_id</code>). No envelope, profile, facet or stored row accepted an alias, so only
+  a spec that passes <code>aliases=</code> changes: drop the argument, and rename any caller that
+  still used an alias to the canonical key.</li>
+<li><strong>Changed</strong>: <code>DIMENSION_REGISTRY.has(key)</code> and <code>get(key)</code> take the canonical key
+  only. A key alias such as <code>"t"</code> or <code>"c"</code> is no longer found, and neither trims
+  whitespace any more. A dimension's <code>parent_key</code> must be the parent's canonical key.</li>
+<li><strong>Added</strong>: <code>DIMENSION_REGISTRY.has_facet(key)</code>, whether <code>key</code> is the canonical key
+  of a registered facet. Use it in place of <code>has(key) and get(key).is_facet</code>.</li>
+<li><strong>Unchanged</strong>: <code>key_alias</code> still names the dimension in a compiled
+  <code>key_value_pairs</code> string, so stored provider and vector-store identity keys and
+  LangGraph checkpoint thread ids keep their form.</li>
 </ul>
 <h2 id="knowledge-facets-replace-the-placement-columns">Knowledge: facets replace the placement columns<a class="headerlink" href="#knowledge-facets-replace-the-placement-columns" title="Permanent link">&para;</a></h2>
 <ul>
