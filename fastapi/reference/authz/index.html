@@ -8585,7 +8585,7 @@ startup, and locks each: <code>role_service</code> as its permission resolver
 (<code>msflib.scope.PERMISSION_RESOLVER_HOLDER</code>), so a key is granted through the
 permissions of the caller's assigned roles and <code>msflib.guard.ROLE_PERMISSION_MAP</code>
 does not count, and <code>role_lookup</code> (the caller's assignments) as its role lookup
-(<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>). An unknown <code>tier</code>
+(<code>msflib.scope.ROLE_LOOKUP_HOLDER</code>). An unknown <code>tier</code>
 raises <code>ValueError</code>. <code>enforcement</code> is <code>build_guard</code>'s: <code>"shadow"</code> records a
 denial and lets the route run.</p>
 <p>The identity callables are those of <code>msflib.scope.get_scope_dependencies</code> and are
@@ -10027,11 +10027,11 @@ the resource's own module (e.g. drivelink), not here.</p>
 request they do not resolve is rejected (401 for the account, 404 for the tenant). Wire
 the tenant from <code>msflib.tenancy</code> if the app wants its default-tenant behaviour. A site
 without workspaces passes <code>msflib.scope.no_workspace</code>.</p>
-<p>Membership is checked with the checks registered in <code>MEMBERSHIP_REGISTRY</code> for
+<p>Membership is checked with the checks registered in <code>MEMBERSHIP_CHECK_REGISTRY</code> for
 <code>tenant_id</code> and <code>workspace_id</code>, which the tenancy and workspaces modules register
 at startup: the caller's by the <code>authz.access_groups</code> profile, and the account
 <code>add_group_member</code> adds by <code>GroupService</code>. A host changes a check with
-<code>MEMBERSHIP_REGISTRY.register(dimension, check, replace=True)</code>, such as
+<code>MEMBERSHIP_CHECK_REGISTRY.register(dimension, check, replace=True)</code>, such as
 <code>allow_any_member</code> for a site without membership rows.</p>
 
 
@@ -10475,7 +10475,7 @@ commits once.</p>
         <p>Add the account <code>envelope.scope</code> names to a group; commits its own unit of work.</p>
 <p>The envelope's principal is the account adding it. The added account must be a
 member of the scope's tenant and, if it has one, its workspace, by the checks
-registered in <code>MEMBERSHIP_REGISTRY</code>: the ones the operation's
+registered in <code>MEMBERSHIP_CHECK_REGISTRY</code>: the ones the operation's
 <code>MembershipConstraint</code> checks the caller with. Raises <code>NotFoundError</code> for a
 group that does not exist or an account that is not a member, and <code>LookupError</code>
 when no check is registered for a dimension it needs.</p>
@@ -11184,7 +11184,7 @@ do not commit; only methods in this package compose them.</p>
         <p>Add the account <code>envelope.scope</code> names to a group; commits its own unit of work.</p>
 <p>The envelope's principal is the account adding it. The added account must be a
 member of the scope's tenant and, if it has one, its workspace, by the checks
-registered in <code>MEMBERSHIP_REGISTRY</code>: the ones the operation's
+registered in <code>MEMBERSHIP_CHECK_REGISTRY</code>: the ones the operation's
 <code>MembershipConstraint</code> checks the caller with. Raises <code>NotFoundError</code> for a
 group that does not exist or an account that is not a member, and <code>LookupError</code>
 when no check is registered for a dimension it needs.</p>
@@ -12055,7 +12055,7 @@ service that adds a rule of its own (drivelink hides a trashed node from non-own
         <p>Access, shares and discovery for one resource type.</p>
 <p><code>chains(session, resources)</code> returns each resource's ancestor ids, nearest first, all
 of this resource type. <code>account_exists</code> and the membership checks registered in
-<code>MEMBERSHIP_REGISTRY</code> validate a share target: a resource in a workspace shares within
+<code>MEMBERSHIP_CHECK_REGISTRY</code> validate a share target: a resource in a workspace shares within
 it, one outside any workspace shares within its tenant. <code>label</code> names the resource
 in error messages.</p>
 
@@ -12761,7 +12761,7 @@ and its delete; it never queries <code>resource_access</code> itself.</p>
         <p>Access, shares and discovery for one resource type.</p>
 <p><code>chains(session, resources)</code> returns each resource's ancestor ids, nearest first, all
 of this resource type. <code>account_exists</code> and the membership checks registered in
-<code>MEMBERSHIP_REGISTRY</code> validate a share target: a resource in a workspace shares within
+<code>MEMBERSHIP_CHECK_REGISTRY</code> validate a share target: a resource in a workspace shares within
 it, one outside any workspace shares within its tenant. <code>label</code> names the resource
 in error messages.</p>
 

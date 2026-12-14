@@ -6203,7 +6203,7 @@ tenant level, inside no workspace, so a host usually passes
 <li><code>role_lookup</code>                 — the <code>RoleLookup</code> reading the account's
   role attribute (<code>root</code> as <code>platform:root</code>, any other as
   <code>tenant:&lt;role&gt;</code>), for a host to register in
-  <code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>. <code>RoleCheck</code> reads the registered
+  <code>msflib.scope.ROLE_LOOKUP_HOLDER</code>. <code>RoleCheck</code> reads the registered
   lookup, whichever module's it is.</li>
 </ul>
               </div>
@@ -6229,7 +6229,7 @@ tenant level, inside no workspace, so a host usually passes
     <div class="doc doc-contents ">
 
         <p>Return reusable dependencies for workspace+user identity &amp; authorization.</p>
-<p>Membership is the check registered in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> for
+<p>Membership is the check registered in <code>msflib.scope.MEMBERSHIP_CHECK_REGISTRY</code> for
 <code>workspace_id</code> (the workspaces module registers <code>is_workspace_member</code> at startup).
 <code>get_current_user</code> answers 403 when it rejects the account, or when no check is
 registered, so a banned or kicked member reaches neither the route nor
@@ -6363,7 +6363,7 @@ resolver = PathParameterResolver()
   it decides on the request's envelope with the roles the registered lookup reads.</li>
 <li><code>role_lookup</code>                     — the <code>RoleLookup</code> reading the account's
   role and the workspace user's type, for a host that keeps roles as
-  attributes to register in <code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>.</li>
+  attributes to register in <code>msflib.scope.ROLE_LOOKUP_HOLDER</code>.</li>
 </ul>
               </div>
             </td>
@@ -7352,7 +7352,7 @@ when no check is registered.</p>
 
         <p>The evaluator a role check asks whether the caller holds any of <code>required</code>.</p>
 <p>The caller's roles are those the site's registered role lookup
-(<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>) returns at the request's scope, read when
+(<code>msflib.scope.ROLE_LOOKUP_HOLDER</code>) returns at the request's scope, read when
 the check decides (stage 3); nothing stamps them on the envelope.</p>
 <p><code>permits(envelope)</code> decides and records the check in the request's scope,
 including the denial of an envelope without a caller. It runs at the <code>guard.check</code>
@@ -7380,7 +7380,7 @@ the check then denies. Without a registered, locked role lookup it raises <code>
         <p>Return a <code>RoleLookup</code> reading the same attributes <code>RoleCheck</code> and
 <code>WorkspaceRoleCheck</code> read.</p>
 <p><code>root</code> counts everywhere. Any other account role counts at the request's tenant
-when the check registered in <code>MEMBERSHIP_REGISTRY</code> for <code>tenant_id</code> accepts the
+when the check registered in <code>MEMBERSHIP_CHECK_REGISTRY</code> for <code>tenant_id</code> accepts the
 account there; without <code>AccountModel</code> no account role is read. The workspace
 user's type counts when the scope has a workspace, the account has a user row in it,
 and the check registered for <code>workspace_id</code> accepts it. A role whose check is not

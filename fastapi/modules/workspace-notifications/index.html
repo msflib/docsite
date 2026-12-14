@@ -4102,7 +4102,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.account.models.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.api.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_keystore_factory</span><span class="p">,</span> <span class="n">get_session_factory</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_account_dependencies</span><span class="p">,</span> <span class="n">get_user_dependencies</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">,</span> <span class="n">no_workspace</span><span class="p">,</span> <span class="n">register_dimensions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">ROLE_LOOKUP_HOLDER</span><span class="p">,</span> <span class="n">no_workspace</span><span class="p">,</span> <span class="n">register_dimensions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.tenancy.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tenant_dependencies</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserAction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msflib.workspaces.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCreate</span><span class="p">,</span> <span class="n">UserUpdate</span>
@@ -4138,8 +4138,8 @@
     <span class="n">session_dep</span><span class="o">=</span><span class="n">get_session</span><span class="p">,</span>
     <span class="n">account_dependencies</span><span class="o">=</span><span class="n">account_deps</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">ws_deps</span><span class="o">.</span><span class="n">role_lookup</span><span class="p">)</span>
-<span class="n">ROLE_LOOKUP_REGISTRY</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
+<span class="n">ROLE_LOOKUP_HOLDER</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ws_deps</span><span class="o">.</span><span class="n">role_lookup</span><span class="p">)</span>
+<span class="n">ROLE_LOOKUP_HOLDER</span><span class="o">.</span><span class="n">lock</span><span class="p">()</span>
 <span class="n">admin_role_check</span> <span class="o">=</span> <span class="n">ws_deps</span><span class="o">.</span><span class="n">WorkspaceRoleCheck</span><span class="p">(</span><span class="n">roles</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">,</span> <span class="s2">"owner"</span><span class="p">])</span>
 
 <span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>

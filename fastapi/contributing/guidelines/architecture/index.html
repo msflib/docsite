@@ -4346,8 +4346,8 @@ used (as conversation's <code>ai_bridge</code> access dependency does). A model 
 output never supplies either kind.</p>
 <p>Resolvers decide which tenant or workspace a request runs in; they do not check
 membership. Membership has one source: the check registered for the container's
-dimension in <code>msflib.scope.MEMBERSHIP_REGISTRY</code> (SCP-7). <code>MembershipConstraint</code>
-checks the caller with it (403), and <code>MEMBERSHIP_REGISTRY.is_member</code> checks an
+dimension in <code>msflib.scope.MEMBERSHIP_CHECK_REGISTRY</code> (SCP-7). <code>MembershipConstraint</code>
+checks the caller with it (403), and <code>MEMBERSHIP_CHECK_REGISTRY.is_member</code> checks an
 account the request names (404). No router, guard, service or role lookup takes a
 <code>MembershipCheck</code> as a parameter, so two checks in one request cannot disagree.
 Don't fall back to a default tenant or to "any account" when a check is missing: a
@@ -4845,8 +4845,8 @@ is never read as the caller.
   apps; they decide through the evaluator too. Recommend authz role-permission
   for enterprise and multi-tenant apps.</li>
 <li>A site has one answer to who holds which roles: its role lookup, which the
-  host registers once at startup with <code>msflib.scope.ROLE_LOOKUP_REGISTRY.register(...)</code>
-  and locks with <code>ROLE_LOOKUP_REGISTRY.lock()</code>,
+  host registers once at startup with <code>msflib.scope.ROLE_LOOKUP_HOLDER.set(...)</code>
+  and locks with <code>ROLE_LOOKUP_HOLDER.lock()</code>,
   before it builds routers. It is <code>msflib-auth</code>'s <code>role_lookup</code> (role attributes;
   <code>msflib.auth.roles.build_role_lookup</code>) or <code>msflib-authz</code>'s
   <code>build_role_lookup(...)</code> (assignments, backfilled from the attributes). Neither
@@ -4935,7 +4935,7 @@ membership is defined and enforced the same way.</p>
   once (API-7); no layer threads a check or a session further. A role lookup
   that counts a role only for members reads the check from the registry rather
   than taking it as an argument, and a service that checks an account the
-  request names calls <code>MEMBERSHIP_REGISTRY.is_member(...)</code>. Nothing takes a
+  request names calls <code>MEMBERSHIP_CHECK_REGISTRY.is_member(...)</code>. Nothing takes a
   <code>MembershipCheck</code> as a parameter: one registered check per dimension is the
   only source.</li>
 <li><strong>Background work runs no membership check.</strong> A job, a worker or an eventbus
@@ -4980,7 +4980,7 @@ membership is defined and enforced the same way.</p>
 </tr>
 <tr>
 <td>Service</td>
-<td>Checks the accounts a request names (a share target, a new group member) with <code>MEMBERSHIP_REGISTRY.is_member</code>, and raises a domain error that the router answers with 404 (ERR-1).</td>
+<td>Checks the accounts a request names (a share target, a new group member) with <code>MEMBERSHIP_CHECK_REGISTRY.is_member</code>, and raises a domain error that the router answers with 404 (ERR-1).</td>
 </tr>
 <tr>
 <td>Action</td>

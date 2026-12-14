@@ -4345,7 +4345,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
 <tr>
 <td><strong>3. Grant</strong>: authorize</td>
 <td>Does the caller hold a grant whose reach covers this place? 403 (401 without a caller)</td>
-<td><code>get_operation_envelope</code> runs the profile's constraints through <code>ConstraintEvaluator</code>. Membership uses the container module's <code>MembershipCheck</code>, permissions use the site's one <code>PermissionResolver</code> (authz's <code>RoleService</code>, or <code>RolePermissionResolver</code>), and roles use the site's one <code>RoleLookup</code> (auth's or authz's). The host registers and locks each at startup, in <code>PERMISSION_RESOLVER_HOLDER</code> and <code>ROLE_LOOKUP_REGISTRY</code>. Channel and other constraints are listed in the profile.</td>
+<td><code>get_operation_envelope</code> runs the profile's constraints through <code>ConstraintEvaluator</code>. Membership uses the container module's <code>MembershipCheck</code>, permissions use the site's one <code>PermissionResolver</code> (authz's <code>RoleService</code>, or <code>RolePermissionResolver</code>), and roles use the site's one <code>RoleLookup</code> (auth's or authz's). The host registers and locks each at startup, in <code>PERMISSION_RESOLVER_HOLDER</code> and <code>ROLE_LOOKUP_HOLDER</code>. Channel and other constraints are listed in the profile.</td>
 <td>Read roles and permissions from their sources at decision time. Decide, and record the decision. Apply the profile's enforcement level. This is the only stage that is policy.</td>
 <td>Change the envelope.</td>
 </tr>
@@ -4387,7 +4387,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
   the route takes two operations: give it one.</li>
 <li><strong>A constraint and a service ask one source.</strong> The rule a constraint checks
   lives in one place that both it and a service call: the <code>PermissionResolver</code>,
-  the check in <code>MEMBERSHIP_REGISTRY</code>, a sharing's <code>resolve_level</code>. A service
+  the check in <code>MEMBERSHIP_CHECK_REGISTRY</code>, a sharing's <code>resolve_level</code>. A service
   never asks an evaluator, and a rule is never written once as a constraint and
   again in a service.</li>
 <li><strong>A scope's <code>account_id</code> is the account the operation works in.</strong> Only an
@@ -4407,7 +4407,7 @@ receives it and filters on <code>envelope.scope</code>.</p>
   <code>private_to_account_id</code>.</li>
 <li><strong>A third party's grant is stage 3 in a service.</strong> When a request names another
   account (a share target, a new group member), the service checks it with
-  <code>MEMBERSHIP_REGISTRY.is_member</code>, the check the caller's <code>MembershipConstraint</code>
+  <code>MEMBERSHIP_CHECK_REGISTRY.is_member</code>, the check the caller's <code>MembershipConstraint</code>
   uses, and raises a domain error that the router answers
   with 404 (ERR-1).</li>
 <li><strong>Background work skips stages 1 to 3.</strong> A job or event handler has no request:

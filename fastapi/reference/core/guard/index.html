@@ -4613,7 +4613,7 @@ answers who holds a permission key: authz's <code>RoleService</code> from each r
 permissions, or, on a site without authz, <code>RolePermissionResolver</code> from
 <code>ROLE_PERMISSION_MAP</code>, the roles that grant each key, and the site's one
 <code>RoleLookup</code>, registered and locked the same way in
-<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code>, which says which roles the caller holds. A guard
+<code>msflib.scope.ROLE_LOOKUP_HOLDER</code>, which says which roles the caller holds. A guard
 checks no membership; an operation lists its <code>MembershipConstraint</code>s in its profile
 (SCP-7).</p>
 
@@ -4885,8 +4885,8 @@ as its dependency would, then <code>resource</code> as <code>check_resource</cod
 <p>It looks inside every <code>CompositeConstraint</code>, so a check nested in an
 <code>AnyConstraint</code> is found too. The operation builder calls it when a route is
 declared; a module that evaluates a profile itself calls it at startup.</p>
-<p>Raises <code>ValueError</code> for a <code>RoleConstraint</code> whose registry, or a
-<code>PermissionConstraint</code> whose holder, is not ready (empty or not locked, or a
+<p>Raises <code>ValueError</code> for a <code>RoleConstraint</code> or <code>PermissionConstraint</code> whose
+holder is not ready (empty or not locked, or a
 resolver that is not ready), or a <code>MembershipConstraint</code> with no registered check
 for its dimension, unless the constraint is <code>owner_optional</code>.</p>
 
@@ -4947,7 +4947,7 @@ resolver, registered and locked in <code>msflib.scope.PERMISSION_RESOLVER_HOLDER
 startup: authz's <code>RoleService</code> (each role's permissions), or, on a site without
 authz, <code>RolePermissionResolver()</code> over <code>ROLE_PERMISSION_MAP</code>. A
 <code>RoleConstraint</code> reads the site's role lookup, registered and locked in
-<code>msflib.scope.ROLE_LOOKUP_REGISTRY</code> the same way.
+<code>msflib.scope.ROLE_LOOKUP_HOLDER</code> the same way.
 <code>enforcement</code> overrides every profile's level, for a host rolling its checks out;
 <code>log-only</code> records a denial and lets the request through, which <code>build_guard</code>
 refuses.</p>
@@ -5255,7 +5255,7 @@ ROLE_PERMISSION_MAP.register(
 
 
 <h4 id="msflib.guard.resolvers.RolePermissionResolver" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">RolePermissionResolver</span><span class="p">(</span><span class="n">role_permission_map</span><span class="p">:</span> <span class="n">RolePermissionMap</span> <span class="o">=</span> <span class="n">ROLE_PERMISSION_MAP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">role_lookup_registry</span><span class="p">:</span> <span class="n">RoleLookupRegistry</span> <span class="o">=</span> <span class="n">ROLE_LOOKUP_REGISTRY</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">RolePermissionResolver</span><span class="p">(</span><span class="n">role_permission_map</span><span class="p">:</span> <span class="n">RolePermissionMap</span> <span class="o">=</span> <span class="n">ROLE_PERMISSION_MAP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">role_lookup_holder</span><span class="p">:</span> <span class="n">RoleLookupHolder</span> <span class="o">=</span> <span class="n">ROLE_LOOKUP_HOLDER</span><span class="p">)</span></code>
 
 <a href="#msflib.guard.resolvers.RolePermissionResolver" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -5266,7 +5266,7 @@ ROLE_PERMISSION_MAP.register(
 
         <p>Grants a permission key to a caller holding a role <code>role_permission_map</code> lists for it.</p>
 <p>A listed role counts at the check's tier or above it. The caller's roles are those
-the site's <code>RoleLookup</code>, registered in <code>role_lookup_registry</code>, returns where the request
+the site's <code>RoleLookup</code>, held in <code>role_lookup_holder</code>, returns where the request
 is. A key with no listed role at or above the tier grants nothing. A site with no
 registered and locked role lookup is a wiring error: <code>check_ready</code> raises for it when a route
 is declared, and a request that still reaches <code>allows</code> is denied and logged.</p>
