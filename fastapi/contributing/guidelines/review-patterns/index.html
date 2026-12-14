@@ -3949,6 +3949,11 @@ of rounds. The cure is to remove the class (RVP-2), not to answer each instance.
 <td>CNC-1–6, CNC-11</td>
 </tr>
 <tr>
+<td>Shared state in one process</td>
+<td>request state on a shared object, a check and its act outside one lock, I/O under a lock, a value built twice, a session shared across threads, a check and its act split by an <code>await</code></td>
+<td>CNC-13–22</td>
+</tr>
+<tr>
 <td>Transaction contract</td>
 <td>commit inside a building block, savepoint on SQLite, early return leaves a lock, event after a closed session</td>
 <td>CNC-7, CNC-8, SVC-4, SVC-10</td>
@@ -4003,6 +4008,10 @@ of rounds. The cure is to remove the class (RVP-2), not to answer each instance.
    second one see, and what error does it get? (CNC-1–4)</li>
 <li><strong>Slow step in the middle?</strong> Is anything checked before a slow call and
    trusted after it? (CNC-5, CNC-6)</li>
+<li><strong>Shared in the process?</strong> Does the change write to a module variable,
+   class attribute, singleton, cache or registry? Is it immutable, or does one
+   lock cover each check and the act it decides (CNC-15, CNC-17)? Does a check
+   and its act sit on one side of every <code>await</code>? (CNC-13–20)</li>
 <li><strong>Who commits?</strong> Does the function honour its commit contract on every
    return path, including the early ones? (CNC-7)</li>
 <li><strong>Edges of every input.</strong> NULL, <code>0</code>, negative, empty, whitespace, 256
@@ -4015,9 +4024,9 @@ of rounds. The cure is to remove the class (RVP-2), not to answer each instance.
 <li><strong>Python 3.10.</strong> Any import or call that needs 3.11+? (EDG-4)</li>
 <li><strong>Claims.</strong> Does a docstring, README or docs page promise more than the code
    enforces? (CNC-10)</li>
-<li><strong>Tests.</strong> Is there a test for the serial case, the lost race (CNC-11), each
-   edge value, and the denial path? Does the regression test fail first?
-   (TST-6)</li>
+<li><strong>Tests.</strong> Is there a test for the serial case, the lost race (CNC-11), a
+    forced thread interleaving (CNC-22), each edge value, and the denial path?
+    Does the regression test fail first? (TST-6)</li>
 <li><strong>Simpler?</strong> Could the same behaviour be done with less: fewer parameters,
     types or layers? What can be removed without losing something required?
     (AGT-12)</li>
