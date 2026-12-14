@@ -4391,8 +4391,10 @@ scope has an <code>account_id</code> field only where code filters or keys on it
 equality or hierarchical match belongs to the action method.
 A dimension is described once, by its <code>DimensionSpec</code>, and registered in
 <code>msflib.scope.DIMENSION_REGISTRY</code>: core registers the built-ins, and a module or a
-host app registers its own at import or startup (a host's <code>project_id</code>, for
-one).</p>
+host app registers its own at import or startup (the conversation module's
+<code>conversation_id</code> and <code>sub_thread_id</code>, a host's <code>project_id</code>). A module that names another module's dimension in a profile, a
+column or a filter key names it as text and registers nothing: on a site without
+the owner the dimension is unregistered and nothing is placed on it.</p>
 <p>A module registers its dimensions at module scope in its <code>scope_profiles.py</code>,
 beside its profiles. A package's <code>__init__.py</code> is lazy (MOD-2), so importing the
 package registers nothing: the dimensions appear when <code>scope_profiles</code> is first
@@ -4420,8 +4422,9 @@ has a worked example of each case.</p>
   the dimension (a row outside any conversation).</li>
 <li><code>parent_key</code>: the dimension it nests under (<code>sub_thread_id</code> under
   <code>conversation_id</code>).</li>
-<li><code>is_facet</code>: whether rows are placed on the dimension. <code>conversation_id</code> and
-  <code>sub_thread_id</code> are facets; <code>role</code> and <code>channel</code> are not.</li>
+<li><code>is_facet</code>: whether rows are placed on the dimension. The conversation module's
+  <code>conversation_id</code> and <code>sub_thread_id</code> are facets; <code>role</code> and <code>channel</code> are not.
+  Core registers one facet of its own, the internal <code>private_to_account_id</code>.</li>
 </ul>
 <p>Several modules contribute facets, so the set is open, and a facet's name is
 data rather than a field: registering a facet named like a field of a facet
@@ -4919,10 +4922,22 @@ membership is defined and enforced the same way.</p>
 <li><strong>A module that lists another module's dimension passes <code>owner_optional=True</code></strong>
   when a site may not install the owner: documents lists
   <code>MembershipConstraint("conversation_id", owner_optional=True)</code>. On a site
-  without the owner there is no check, the route is still declared, a request
-  that names no container passes, and one that names a container is denied,
-  since no module manages that id. The module registers no check of its own
-  for the dimension and never admits every caller in its place.</li>
+  without the owner the route is still declared. A facet no module registers
+  exists nowhere on the site: no scope holds it and no new row is placed on
+  it. Rows placed on it earlier are in no read, but chunks indexed with it are
+  no longer filtered on it, so before the module is removed its rows are taken
+  off the facet or deleted (a reindex stamps the facets a row still holds), and
+  the ingestion queue drains, since a queued job whose envelope holds the facet
+  fails to restore it. The constraint passes, and a request that names the facet
+  is served as if it had not, with a log line: an unknown query or form field
+  is no error. A route sets the facets a request names with
+  <code>envelope.with_facets(**drop_unregistered(values, where=...))</code>, or reads them
+  through its profile's <code>facet_sources</code>, which passes them through
+  <code>drop_unregistered</code> too. A
+  dimension that is registered with no check is different: a request that
+  names no container passes and one that names a container is denied, since
+  no module manages that id. The module registers no check of its own for the
+  dimension and never admits every caller in its place.</li>
 <li><strong>Opting out is explicit.</strong> An endpoint that admits non-members names an
   operation whose profile leaves that membership out: accepting a workspace
   invite lists tenant membership only. An endpoint that reads no scoped data

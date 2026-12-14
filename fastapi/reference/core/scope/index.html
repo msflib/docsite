@@ -3978,10 +3978,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.drop_unregistered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        drop_unregistered
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.get_dimension_value" class="md-nav__link">
     <span class="md-ellipsis">
       
         get_dimension_value
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.is_given" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_given
       
     </span>
   </a>
@@ -4799,6 +4821,28 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.facets.drop_unregistered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        drop_unregistered
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.facets.is_given" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_given
+      
+    </span>
+  </a>
   
 </li>
         
@@ -9854,10 +9898,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.drop_unregistered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        drop_unregistered
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.get_dimension_value" class="md-nav__link">
     <span class="md-ellipsis">
       
         get_dimension_value
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.is_given" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_given
       
     </span>
   </a>
@@ -10675,6 +10741,28 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.facets.drop_unregistered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        drop_unregistered
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.facets.is_given" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_given
+      
+    </span>
+  </a>
   
 </li>
         
@@ -14822,8 +14910,9 @@ A selector named after a registered facet goes into <code>facets</code>.</p>
 
         <p>This envelope with <code>values</code> set on its scope's facets.</p>
 <p>The facets already held are kept; a <code>None</code> value removes one. Raises
-<code>ScopeValidationError</code> for a key that is not a registered facet or a value its
-dimension rejects.</p>
+<code>ScopeValidationError</code> for a key that is not a registered facet, a value its
+dimension rejects, and a facet left without the facet it nests under
+(<code>DimensionSpec.parent_key</code>), such as a thread without its conversation.</p>
 
 
     </div>
@@ -15670,10 +15759,11 @@ when the scope holds no such dimension (a declared field or a registered facet, 
 any attribute) or no check is registered, when the check raises, and when it answers
 anything but a <code>bool</code>.</p>
 <p><code>owner_optional=True</code> is for a dimension whose owning module a site may not
-install, such as <code>conversation_id</code> in a documents profile. Without a registered
-check, a scope that is not placed on the dimension passes and one that names a
-container is denied (<code>membership_unregistered</code>): no module manages that id. A
-route with such a constraint is declared without the check.</p>
+install, such as <code>conversation_id</code> in a documents profile. A dimension no module
+registers passes once there is a caller and a session: no scope can be placed on
+it. Without a registered check, a scope that is not placed on the dimension passes
+and one that names a container is denied (<code>membership_unregistered</code>): no module
+manages that id. A route with such a constraint is declared without the check.</p>
 
 
 
@@ -17973,6 +18063,28 @@ workspace-less bucket, not "any workspace".</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="msflib.scope.drop_unregistered" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">drop_unregistered</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span></code>
+
+<a href="#msflib.scope.drop_unregistered" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>values</code> without the names no module registers, such as another module's facet
+on a site without that module.</p>
+<p>A name left out with a value (not <code>None</code>, not blank text) is logged, saying that
+<code>where</code> gave it: at info the first time a process leaves the name out, at debug
+after. A registered name is kept, for the caller to check.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="msflib.scope.get_dimension_value" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">get_dimension_value</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span></code>
 
@@ -17984,6 +18096,24 @@ workspace-less bucket, not "any workspace".</p>
         <p>The value <code>scope</code> holds for dimension <code>key</code>: its own field, or the facet it carries.</p>
 <p>A facet the scope is not placed on is <code>None</code>. Raises <code>UnknownDimensionError</code> when
 <code>key</code> is neither a declared field of <code>scope</code> nor a registered facet of its <code>Facets</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="msflib.scope.is_given" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_given</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#msflib.scope.is_given" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>value</code> names something: it is not <code>None</code> and not blank text.</p>
 
 
     </div>
@@ -20128,6 +20258,46 @@ a mistyped key fails here and never reads as "not placed".</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="msflib.scope.facets.drop_unregistered" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">drop_unregistered</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">V</span><span class="p">]</span></code>
+
+<a href="#msflib.scope.facets.drop_unregistered" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>values</code> without the names no module registers, such as another module's facet
+on a site without that module.</p>
+<p>A name left out with a value (not <code>None</code>, not blank text) is logged, saying that
+<code>where</code> gave it: at info the first time a process leaves the name out, at debug
+after. A registered name is kept, for the caller to check.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.scope.facets.is_given" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_given</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#msflib.scope.facets.is_given" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>value</code> names something: it is not <code>None</code> and not blank text.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="msflib.scope.facets.get_dimension_value" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">get_dimension_value</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span></code>
 
@@ -21481,8 +21651,9 @@ A selector named after a registered facet goes into <code>facets</code>.</p>
 
         <p>This envelope with <code>values</code> set on its scope's facets.</p>
 <p>The facets already held are kept; a <code>None</code> value removes one. Raises
-<code>ScopeValidationError</code> for a key that is not a registered facet or a value its
-dimension rejects.</p>
+<code>ScopeValidationError</code> for a key that is not a registered facet, a value its
+dimension rejects, and a facet left without the facet it nests under
+(<code>DimensionSpec.parent_key</code>), such as a thread without its conversation.</p>
 
 
     </div>
@@ -22564,10 +22735,11 @@ when the scope holds no such dimension (a declared field or a registered facet, 
 any attribute) or no check is registered, when the check raises, and when it answers
 anything but a <code>bool</code>.</p>
 <p><code>owner_optional=True</code> is for a dimension whose owning module a site may not
-install, such as <code>conversation_id</code> in a documents profile. Without a registered
-check, a scope that is not placed on the dimension passes and one that names a
-container is denied (<code>membership_unregistered</code>): no module manages that id. A
-route with such a constraint is declared without the check.</p>
+install, such as <code>conversation_id</code> in a documents profile. A dimension no module
+registers passes once there is a caller and a session: no scope can be placed on
+it. Without a registered check, a scope that is not placed on the dimension passes
+and one that names a container is denied (<code>membership_unregistered</code>): no module
+manages that id. A route with such a constraint is declared without the check.</p>
 
 
 

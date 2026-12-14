@@ -3090,6 +3090,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conversation-the-module-registers-conversation_id-and-sub_thread_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation: the module registers conversation_id and sub_thread_id
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drivelink-services-take-the-requests-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4100,6 +4111,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#conversation-the-module-registers-conversation_id-and-sub_thread_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation: the module registers conversation_id and sub_thread_id
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drivelink-services-take-the-requests-envelope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4320,6 +4342,40 @@
 <li><strong>ai_api's <code>aiapi.retrieval.search</code> and <code>aiapi.ask</code> profiles enforce</strong> (they were <code>log-only</code>), and the <code>SCOPE_CONSTRAINTS_ENFORCE</code> variable is removed. A caller without one of the <code>user</code>, <code>admin</code> or <code>root</code> account roles, or a request on a channel other than <code>api</code>, now answers 403 where it was logged and let through. To keep recording without blocking while you roll this out, register the operation again with <code>"enforcement_level": "shadow"</code> before building the router; the <a href="../../modules/ai-api/#configuration">AI API page</a> has the snippet.</li>
 <li><strong><code>msflib.conversation.deps.get_conversation_dependencies(...)</code></strong> checks the <code>conversation.access</code> profile itself and returns that dependency as <code>get_access_envelope</code>, which <code>router(...)</code> takes on every route; the other dependencies read the caller and the place from it. A host that passes its own <code>dependencies=</code> namespace keeps that member.</li>
 </ul>
+<h2 id="conversation-the-module-registers-conversation_id-and-sub_thread_id">Conversation: the module registers <code>conversation_id</code> and <code>sub_thread_id</code><a class="headerlink" href="#conversation-the-module-registers-conversation_id-and-sub_thread_id" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Core no longer registers <code>conversation_id</code> and <code>sub_thread_id</code>.</strong> The conversation module does, when <code>msflib.conversation.scope_profiles</code> is imported, with the specs core had (facets, key aliases <code>c</code> and <code>th</code>, <code>sub_thread_id</code> nested under <code>conversation_id</code>). <code>register_dimensions(settings)</code> imports it for a host whose settings compose <code>ConversationSettings</code>, so such a host changes nothing. A process that first imports the conversation module after the registry is locked gets <code>LockedRegistryError</code>.</li>
+<li>
+<p><strong>Without the conversation module, a site has no conversation facet unless the host registers one.</strong> <code>envelope.with_facets(conversation_id=...)</code> raises there (pass the values through <code>msflib.scope.drop_unregistered(values, where=...)</code> first to leave the facet out and log it), and knowledge places nothing on a conversation. A host that used <code>conversation_id</code> with ids of its own, as a facet or as the <code>conversation_id</code> it sends to the AI routes, registers the dimension itself before <code>register_dimensions(settings)</code>, and <code>sub_thread_id</code> with it if its requests name threads:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.scope</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIMENSION_REGISTRY</span><span class="p">,</span> <span class="n">DimensionSpec</span><span class="p">,</span> <span class="n">NullMatch</span>
+
+<span class="n">DIMENSION_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="n">DimensionSpec</span><span class="p">(</span>
+        <span class="n">canonical_key</span><span class="o">=</span><span class="s2">"conversation_id"</span><span class="p">,</span>
+        <span class="n">key_alias</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span>
+        <span class="n">priority</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span>
+        <span class="n">null_match</span><span class="o">=</span><span class="n">NullMatch</span><span class="o">.</span><span class="n">wildcard</span><span class="p">,</span>
+        <span class="n">is_facet</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">DIMENSION_REGISTRY</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+    <span class="n">DimensionSpec</span><span class="p">(</span>
+        <span class="n">canonical_key</span><span class="o">=</span><span class="s2">"sub_thread_id"</span><span class="p">,</span>
+        <span class="n">key_alias</span><span class="o">=</span><span class="s2">"th"</span><span class="p">,</span>
+        <span class="n">priority</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="n">null_match</span><span class="o">=</span><span class="n">NullMatch</span><span class="o">.</span><span class="n">wildcard</span><span class="p">,</span>
+        <span class="n">parent_key</span><span class="o">=</span><span class="s2">"conversation_id"</span><span class="p">,</span>
+        <span class="n">is_facet</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong><code>msflib.scope.BUILT_IN_DIMENSIONS</code> and <code>create_default_registry()</code></strong> no longer hold the two; a test that built a registry from them and used a conversation facet registers it.</p>
+</li>
+<li><strong>Documents still names <code>conversation_id</code> and <code>sub_thread_id</code></strong> in its upload and list profiles: without the conversation module, and unless the host registers them, the facets exist nowhere on the site, so a documents request that names a conversation is served as if it had not, with a log line, and nothing is placed on one. The AI routes do the same. A document placed on a conversation before the module was removed is in no list. ai-core reads and filters on the facets that are registered, so it needs no change.</li>
+<li><strong>Chunks stamped with a conversation need the dimension registered.</strong> Retrieval filters on registered facets only: with <code>conversation_id</code> registered, a search that names no conversation reads only chunks that have none. On a site with no conversation module that indexed documents with a <code>conversation_id</code> (0.2 accepted one on upload), those chunks carry the key and nothing filters on it, so a workspace search returns them. Before upgrading such a site, choose one: register the two dimensions yourself as above, so those chunks stay filtered; leave <code>conversation_id</code> and <code>sub_thread_id</code> out of the documents backfill below, which makes those documents readable by the whole workspace, then reindex them so their chunks drop the key; or delete those documents. A reindex alone does not help: it stamps the facets the record holds, and where a facet the record holds is not registered the job fails reading the record. A host that registers the two itself and later installs the conversation module removes its own registration: two registrations of one name stop startup with <code>DimensionConflictError</code>. The same holds for any facet whose module you remove later: while the module is still installed, take its documents off the facet or delete them. For a conversation, promoting a document does it and updates its chunks, and makes the document readable by the whole workspace. Let the ingestion queue drain before removing the module too: a queued job whose stored envelope holds the facet fails when it restores it (<code>ScopeValidationError</code>). Jobs backfilled by this upgrade hold no facets, so the upgrade itself is not affected.</li>
+</ul>
 <h2 id="drivelink-services-take-the-requests-envelope">Drivelink: services take the request's envelope<a class="headerlink" href="#drivelink-services-take-the-requests-envelope" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>A drivelink request's scope is an <code>msflib.scope.AccountScope</code></strong>: the request's tenant, workspace and drive (<code>account_id</code>). The router puts the caller's own drive there. A node's placement is an <code>msflib.scope.AccountPlacement</code>, read with <code>AccountPlacement.of(node)</code>. Drivelink has no scope or placement class of its own. The <code>drivelink.access</code> profile requires <code>account_id</code>, and <code>AccountPlacement</code> raises <code>ValueError</code> without one or for one that is not a row id.</li>
@@ -4357,7 +4413,7 @@
 </ul>
 <h2 id="documents-a-request-that-names-a-conversation-or-thread-is-checked">Documents: a request that names a conversation or thread is checked<a class="headerlink" href="#documents-a-request-that-names-a-conversation-or-thread-is-checked" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>POST /upload</code> and <code>GET /</code> check the <code>conversation_id</code> and <code>sub_thread_id</code> a request names.</strong> The caller must be able to read the conversation, and the thread's conversation, by the checks the conversation module registers for <code>conversation_id</code> and <code>sub_thread_id</code> at startup (<code>register_dimensions(settings)</code>); otherwise the request answers 403. A site without <code>msflib-conversation</code> has no check, and a request that names either answers 403 there: no module manages the ids. A host that manages them itself registers its own checks, <code>MEMBERSHIP_CHECK_REGISTRY.register("conversation_id", check)</code>.</li>
+<li><strong><code>POST /upload</code> and <code>GET /</code> check the <code>conversation_id</code> and <code>sub_thread_id</code> a request names.</strong> The caller must be able to read the conversation, and the thread's conversation, by the checks the conversation module registers for <code>conversation_id</code> and <code>sub_thread_id</code> at startup (<code>register_dimensions(settings)</code>); otherwise the request answers 403. A site without <code>msflib-conversation</code> has neither facet: a request that names either is served as if it had not, with a log line (see the conversation section above). A host that manages the ids itself registers the two dimensions and its own checks, <code>MEMBERSHIP_CHECK_REGISTRY.register("conversation_id", check)</code>.</li>
 </ul>
 <h2 id="ai-core-retrieval-filters-on-every-registered-facet">AI core: retrieval filters on every registered facet<a class="headerlink" href="#ai-core-retrieval-filters-on-every-registered-facet" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4396,6 +4452,10 @@ request is narrowed to.</p>
   already have: <code>envelope.with_facets(...)</code> keeps the scope's class and sets its
   facets, and <code>envelope.extend(ScopeType, conversation_id=...)</code> puts a selector named
   like a registered facet into <code>facets</code>.</li>
+<li><strong>Changed</strong>: both raise <code>ScopeValidationError</code> for a facet left without the facet its
+  <code>DimensionSpec.parent_key</code> names, such as <code>sub_thread_id</code> without <code>conversation_id</code>.
+  A guarded route answers 422. <code>msflib.ai_api.schema</code>'s request models no longer
+  check this themselves.</li>
 <li><strong>Removed</strong>: <code>msflib.conversation.contracts.ConversationScope</code> and
   <code>msflib.ai_api.scope.RequestScope</code>. Conversation's services, actions and deps take a
   <code>TenantScope</code> and read <code>scope.facets.get(CONVERSATION_KEY)</code> and
