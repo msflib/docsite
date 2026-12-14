@@ -839,6 +839,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#readiness-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readiness checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#troubleshooting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4012,6 +4023,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#readiness-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readiness checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#troubleshooting" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4366,6 +4388,9 @@
 <span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">MyAdapter</span><span class="p">())</span>
 </code></pre></div>
 <p>Your own code then creates a <code>DocumentRecord</code> whose <code>source_type</code> matches the adapter (using <code>DocumentRecordAction().create(session, data=DocumentRecordCreate(...), update={"tenant_id": ..., "workspace_id": ..., "account_id": ...})</code>: the create schema carries none of the three, so pass them through <code>update=</code>) and enqueues it with <code>queue_document_record</code>, passing <code>envelope=StoredEnvelope.capture(envelope, scope_class=AccountScope)</code>. The ready-made upsert helpers are <code>upsert_from_upload_node</code> and <code>upsert_from_drivelink_node</code>. This adapter snippet was not run.</p>
+<h2 id="readiness-checks">Readiness checks<a class="headerlink" href="#readiness-checks" title="Permanent link">&para;</a></h2>
+<p><code>msflib.documents.readiness</code> is collected automatically when the host composes <code>DocumentsSettings</code>. Its one read-only check, <code>documents.facets.registered</code>, reads the shared <code>facet</code> table and fails when rows are placed on a dimension no module registers as a facet: a removed module's facet, or a dimension that is no longer a facet. It names the first six such facets, in name order, with their row counts, and counts the rest (<code>and 2 more</code>). That happens when a module that owned a facet is removed, or when its dimension is no longer registered at startup. Retrieval filters chunks on registered facets only, so the chunks of such rows are no longer kept to their facet and a search of the workspace returns them. Install the owning module or register the dimension. To drop a facet for good, take its documents off it or delete them while its module is still installed: a reindex stamps the facets a record holds, and fails where one is not registered.</p>
+<p>Run it with <code>python -m msflib.core.readiness --suite app.readiness:suite</code>; see <a href="../../integration/readiness/">Readiness checks</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Jobs stay <code>queued</code> and records never become <code>indexed</code>.</strong> The worker is not running, or it did not call <code>register_text_document_pipeline(stage=...)</code>, or it uses a different <code>INGESTION.BROKER_URL</code> from the web process. All three are required. Check the job's status and history on the ingestion router.</li>
