@@ -4592,6 +4592,10 @@
 <td><code>GET /google/login</code>, <code>POST /google/callback</code></td>
 <td>Google OAuth. Return 403 unless <code>ENABLE_GOOGLE_OAUTH</code> is true.</td>
 </tr>
+<tr>
+<td><code>POST /google/token</code></td>
+<td>Login with a Google ID token from a native app (Flutter, Android, iOS). 401 for a token Google did not sign for an accepted audience; 403 unless <code>ENABLE_GOOGLE_OAUTH</code> is true.</td>
+</tr>
 </tbody>
 </table>
 <p>The router takes optional hooks: <code>access_token_claims_decorator(account, context)</code> adds claims to the JWT, <code>access_token_decorator(payload, context)</code> rewrites the login response, <code>send_reset_pwd_email_override</code> replaces the recovery email sender, <code>access_token_response_type</code> replaces the <code>Token</code> response model, <code>auth_payload_type</code> validates extra data a client sends to the Google callback, and <code>account_action</code> replaces the action the router uses to look up accounts and record logins and password resets (see <a href="../../integration/subclassing-actions/">Subclassing actions</a>). Because those writes go through the action, password resets fire the account's <code>update-pre-commit</code> and <code>update-post-commit</code> events. Logins fire those events only when the account model defines a <code>last_login_date</code> field (the update is skipped otherwise).</p>
@@ -4705,6 +4709,11 @@
 <td><code>GOOGLE_REDIRECT_URI</code></td>
 <td>empty</td>
 <td>Default redirect when the client does not send one.</td>
+</tr>
+<tr>
+<td><code>GOOGLE_OAUTH_AUDIENCES</code></td>
+<td>empty</td>
+<td>Client ids <code>POST /google/token</code> accepts as the token's audience. Empty means <code>GOOGLE_OAUTH_CLIENT_ID</code>. Read on each request.</td>
 </tr>
 </tbody>
 </table>
@@ -4912,7 +4921,7 @@
 <li><strong><code>POST /email-verification</code></strong> with <code>{"email"}</code> sends a code to an account whose email is not verified. It is the resend: for a code that expired, ran out of guesses or never arrived, for accounts that existed before verification was turned on, for an account whose email changed, and for accounts created by another route than registration.</li>
 <li><strong><code>POST /verify-email</code></strong> with <code>{"email", "code"}</code> records the email as verified and emits <code>account-email-verified</code>.</li>
 <li><strong><code>REQUIRE_EMAIL_VERIFICATION=true</code></strong> refuses every login with 403 "Email not verified" until then. The router refuses to start with it when no <code>email_verification</code> is given.</li>
-<li>A Google login whose <code>verified_email</code> is true, and a login by code, both prove the address and record it.</li>
+<li>A Google login whose <code>verified_email</code> (or <code>email_verified</code>, as Google's v3 userinfo and ID tokens name it) is true, and a login by code, both prove the address and record it.</li>
 </ul>
 <p>Without <code>email_verification</code> the two routes answer as usual and do nothing. Any object with <code>is_verified(*, session, account)</code> and <code>mark_verified(*, session, account)</code> can stand in for <code>IdentityVerifier</code>. The shape (<code>msflib.auth.services.verification.IdentityVerifier</code>) is not tied to email: one verifier covers one kind of identity, and the router takes the one for email as <code>email_verification</code>. The codes themselves (<code>OneTimeCodeManager</code>) are keyed by recipient, so a phone number works the same way once there is a sender for it.</p>
 <h3 id="login-by-code">Login by code<a class="headerlink" href="#login-by-code" title="Permanent link">&para;</a></h3>

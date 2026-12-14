@@ -1484,6 +1484,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Google sign-in">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#native-apps-flutter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Native apps (Flutter)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4081,6 +4098,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Google sign-in">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#native-apps-flutter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Native apps (Flutter)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4431,7 +4465,7 @@
 <p class="admonition-title">Not run in this guide</p>
 <p>This section follows the source and the module's tests. It needs real Google credentials, so it was not exercised end to end.</p>
 </div>
-<p>Google sign-in is off by default. Set <code>AUTH.ENABLE_GOOGLE_OAUTH</code>, <code>GOOGLE_OAUTH_CLIENT_ID</code>, <code>GOOGLE_OAUTH_CLIENT_SECRET</code> and <code>GOOGLE_REDIRECT_URI</code> (flat environment names work with the subclassed settings style). While the flag is off, both Google routes answer <code>403</code>.</p>
+<p>Google sign-in is off by default. Set <code>AUTH.ENABLE_GOOGLE_OAUTH</code>, <code>GOOGLE_OAUTH_CLIENT_ID</code>, <code>GOOGLE_OAUTH_CLIENT_SECRET</code> and <code>GOOGLE_REDIRECT_URI</code> (flat environment names work with the subclassed settings style). While the flag is off, every Google route answers <code>403</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Behaviour may change (<a href="https://github.com/msflib/fastapi/issues/280">#280</a>)</p>
 <p>The nested <code>NS__KEY</code> environment style only works for composed (field) settings, not for subclassed hosts. With subclassed settings, use the flat names.</p>
@@ -4439,7 +4473,20 @@
 <ul>
 <li><code>GET /google/login?redirect_uri=...</code> redirects the browser to Google. The OAuth state is kept in the request session, so add Starlette's <code>SessionMiddleware</code> to the app, as the module's own tests do.</li>
 <li><code>POST /google/callback</code> takes a JSON body <code>{"code": ..., "redirect_uri": ..., "auth_data": ...}</code>, exchanges the code, reads the Google profile and returns the same token response as <code>/login</code>.</li>
+<li><code>POST /google/token</code> takes <code>{"id_token": ..., "auth_data": ...}</code> for native apps (Flutter, Android, iOS), which sign in with Google themselves and get an ID token instead of a redirect. See <a href="#native-apps-flutter">Native apps</a>.</li>
 </ul>
+<h3 id="native-apps-flutter">Native apps (Flutter)<a class="headerlink" href="#native-apps-flutter" title="Permanent link">&para;</a></h3>
+<p>A Flutter app signs in with the <code>google_sign_in</code> package and sends the ID token it gets to <code>POST /google/token</code>. The server checks that Google signed the token (against Google's published keys, cached for as long as Google allows), that its issuer is Google, that it has not expired, and that its audience is one of <code>AUTH.GOOGLE_OAUTH_AUDIENCES</code>. With that list empty, the audience must be <code>GOOGLE_OAUTH_CLIENT_ID</code>. The route needs no client secret and no session middleware.</p>
+<p>Set the app's <code>serverClientId</code> to the web client id: Google then issues the token for that id on Android and iOS alike, and one audience is enough. A token checked by another client id, or with no email, is refused. The answer is the same as the callback's: the token response, <code>202</code> when a <a href="../../modules/auth/#second-factor">second factor</a> is due, and the same account creation rules. A token that fails the check answers <code>401</code>; with no audience configured, or when Google's keys cannot be fetched, the route answers <code>503</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">await</span><span class="w"> </span><span class="n">GoogleSignIn</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">initialize</span><span class="p">(</span><span class="nl">serverClientId:</span><span class="w"> </span><span class="n">webClientId</span><span class="p">);</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">account</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">GoogleSignIn</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">authenticate</span><span class="p">();</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">idToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">account</span><span class="p">.</span><span class="n">authentication</span><span class="p">.</span><span class="n">idToken</span><span class="p">;</span>
+<span class="kd">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<span class="w">  </span><span class="n">Uri</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'</span><span class="si">$</span><span class="n">api</span><span class="s1">/auth/google/token'</span><span class="p">),</span>
+<span class="w">  </span><span class="nl">headers:</span><span class="w"> </span><span class="p">{</span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="p">},</span>
+<span class="w">  </span><span class="nl">body:</span><span class="w"> </span><span class="n">jsonEncode</span><span class="p">({</span><span class="s1">'id_token'</span><span class="o">:</span><span class="w"> </span><span class="n">idToken</span><span class="p">}),</span>
+<span class="p">);</span>
+</code></pre></div>
 <p>If no account has the Google email, the router creates none by itself. With <code>AUTH.ALLOW_GOOGLE_OAUTH_SIGNUP</code> on, it emits <code>google-account-create</code> and requires a listener to create the account; with no listener it answers <code>500</code>. With the flag off, it answers <code>400</code> and the user must register normally. The listener receives a <code>GoogleUserInfo</code> and <code>{"session": session}</code>. Register it on the app emitter (<code>app_emitter.on</code>); a listener on the global <code>emitter</code> is not seen, and the request still answers <code>500</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
 
@@ -4454,7 +4501,7 @@
         <span class="n">data</span><span class="o">=</span><span class="n">AccountCreate</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">user_info</span><span class="o">.</span><span class="n">email</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_urlsafe</span><span class="p">(</span><span class="mi">32</span><span class="p">)),</span>
     <span class="p">)</span>
 </code></pre></div>
-<p>To collect extra data from the client on first sign-in, pass <code>auth_payload_type=</code> (a Pydantic class). The callback validates <code>auth_data</code> against it before calling Google and puts the result in <code>user_info.auth_payload</code>.</p>
+<p>To collect extra data from the client on first sign-in, pass <code>auth_payload_type=</code> (a Pydantic class). Both routes validate <code>auth_data</code> against it before calling Google and put the result in <code>user_info.auth_payload</code>.</p>
 <h2 id="workspaces">Workspaces<a class="headerlink" href="#workspaces" title="Permanent link">&para;</a></h2>
 <p>An account can belong to several workspaces. The workspace dependencies answer two questions per request: which workspace is this for, and is the caller a member?</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.auth.deps</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_user_dependencies</span>
