@@ -3178,6 +3178,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.authz.permission_registry.PermissionRegistry.allows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.authz.permission_registry.PermissionRegistry.list_keys_for_tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_keys_for_tier
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -6569,6 +6591,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.authz.permission_registry.PermissionRegistry.allows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        allows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.authz.permission_registry.PermissionRegistry.list_keys_for_tier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_keys_for_tier
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -9938,6 +9982,44 @@ that tenant's workspaces. Which keys a role bundles is data (RolePermission).</p
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.authz.permission_registry.PermissionRegistry.allows" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">allows</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tier</span><span class="p">:</span> <span class="n">RoleTier</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+
+<a href="#msflib.authz.permission_registry.PermissionRegistry.allows" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether a <code>tier</code> role may hold <code>key</code>; an unregistered key: never.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.authz.permission_registry.PermissionRegistry.list_keys_for_tier" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">list_keys_for_tier</span><span class="p">(</span><span class="n">tier</span><span class="p">:</span> <span class="n">RoleTier</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span></code>
+
+<a href="#msflib.authz.permission_registry.PermissionRegistry.list_keys_for_tier" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Registered keys a <code>tier</code> role may hold.</p>
+<p>Excludes keys restricted to other tiers, and keys a <code>prefix.*</code> key of
+those would cover.</p>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -10166,7 +10248,7 @@ treated as the system role.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Bundle the currently registered permission keys into the seeded roles.</p>
+        <p>Bundle the keys registered in <code>service.permissions</code> into the seeded roles.</p>
 <ul>
 <li>every seeded role: each key its tier may hold (<code>authz.manage_roles</code> is not
   bundled into workspace roles, nor is a <code>prefix.*</code> key covering it).</li>
@@ -10535,7 +10617,7 @@ when no check is registered for a dimension it needs.</p>
 
 
 <h3 id="msflib.authz.services.RoleService" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">RoleService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">role_action</span><span class="p">:</span> <span class="n">DefaultRoleAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_permission_action</span><span class="p">:</span> <span class="n">DefaultRolePermissionAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">RoleService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">role_action</span><span class="p">:</span> <span class="n">DefaultRoleAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_permission_action</span><span class="p">:</span> <span class="n">DefaultRolePermissionAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">permissions</span><span class="p">:</span> <span class="n">PermissionRegistry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.services.RoleService" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -10545,6 +10627,8 @@ when no check is registered for a dimension it needs.</p>
 
 
         <p>Role writes and role/permission resolution; constructible with no arguments.</p>
+<p><code>permissions</code> is the key registry it checks keys against (default:
+<code>PERMISSION_REGISTRY</code>).</p>
 
 
 
@@ -11407,7 +11491,7 @@ assignments this entry owns; <code>role_id</code> is None when the value implies
 
 
 <h4 id="msflib.authz.services.roles.RoleService" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">RoleService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">role_action</span><span class="p">:</span> <span class="n">DefaultRoleAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_permission_action</span><span class="p">:</span> <span class="n">DefaultRolePermissionAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">RoleService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">role_action</span><span class="p">:</span> <span class="n">DefaultRoleAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_permission_action</span><span class="p">:</span> <span class="n">DefaultRolePermissionAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">permissions</span><span class="p">:</span> <span class="n">PermissionRegistry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.services.roles.RoleService" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -11417,6 +11501,8 @@ assignments this entry owns; <code>role_id</code> is None when the value implies
 
 
         <p>Role writes and role/permission resolution; constructible with no arguments.</p>
+<p><code>permissions</code> is the key registry it checks keys against (default:
+<code>PERMISSION_REGISTRY</code>).</p>
 
 
 
