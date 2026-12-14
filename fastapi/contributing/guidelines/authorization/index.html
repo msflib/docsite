@@ -4399,9 +4399,10 @@ receives it and filters on <code>envelope.scope</code>.</p>
   and checks no grant (SVC-2); an empty result is not a denial.</li>
 <li><strong>Facets are read at stage 2b and checked at stage 3.</strong> A profile lists a
   <code>FacetMembershipConstraint</code>, which asks the check registered for each facet the
-  envelope holds. A facet with no registered check has no members (a tag that rows
-  are filtered by) and passes, so the module that registers a facet with members
-  registers its check in the same place. An internal facet (<code>is_internal=True</code>) is
+  envelope holds. A facet with no registered check is refused, unless its spec sets
+  <code>check_membership=False</code>, as a tag that rows are filtered by does; a registered
+  check is asked either way. So a facet whose module is imported but
+  whose check never registered fails closed. An internal facet (<code>is_internal=True</code>) is
   set only by the route, never read from a request, so it needs no check; one
   registered for it checks the route's value, as <code>is_own_account</code> does for
   <code>private_to_account_id</code>.</li>

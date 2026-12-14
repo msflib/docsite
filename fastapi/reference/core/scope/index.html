@@ -14248,7 +14248,7 @@ field even when it holds the same id.</p>
 
 
 <h3 id="msflib.scope.DimensionSpec" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">DimensionSpec</span><span class="p">(</span><span class="n">canonical_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">validators</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">key_alias</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">is_sensitive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">DimensionKind</span> <span class="o">=</span> <span class="n">DimensionKind</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">null_match</span><span class="p">:</span> <span class="n">NullMatch</span> <span class="o">=</span> <span class="n">NullMatch</span><span class="o">.</span><span class="n">exact</span><span class="p">,</span> <span class="n">parent_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_facet</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">is_internal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">DimensionSpec</span><span class="p">(</span><span class="n">canonical_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">validators</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">key_alias</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">is_sensitive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">DimensionKind</span> <span class="o">=</span> <span class="n">DimensionKind</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">null_match</span><span class="p">:</span> <span class="n">NullMatch</span> <span class="o">=</span> <span class="n">NullMatch</span><span class="o">.</span><span class="n">exact</span><span class="p">,</span> <span class="n">parent_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_facet</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">is_internal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">check_membership</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -14405,6 +14405,21 @@ tracks a facet, through <code>TenantScope.facets</code> and <code>TenantPlacemen
               <div class="doc-md-description">
                 <p>Whether only the server sets the facet: an operation's profile
 never reads it from a request, even one that allows every facet.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="msflib.scope.DimensionSpec.check_membership">check_membership</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether a request that names the facet needs a membership check
+(<code>FacetMembershipConstraint</code>). <code>False</code> for a facet with no members, such
+as a tag rows are filtered by, and always <code>False</code> for an internal facet,
+which no request names. A registered check is asked either way, so one
+registered for an internal facet still checks the value the route set.</p>
               </div>
             </td>
           </tr>
@@ -15820,11 +15835,11 @@ raised.</p>
 (<code>MEMBERSHIP_CHECK_REGISTRY</code> by default), looked up when the constraint runs. A module
 that stores rows on any facet lists this one constraint and names no facet, so a
 facet another module registers later is checked with no change here. A facet with
-no registered check has no members to ask about, such as a tag rows are filtered
-by, and passes; so does a scope that holds no facet. The module that registers a
-facet with members registers its check with it. It denies without a principal
-(<code>no_principal</code>) and without a session (<code>no_session</code>). The first facet denied
-decides.</p>
+no registered check passes when it is internal or its spec sets
+<code>check_membership=False</code>, as a tag rows are filtered by does; any other denies
+(<code>membership_unregistered</code>). A scope that holds no facet passes. It denies without
+a principal (<code>no_principal</code>) and without a session (<code>no_session</code>). The first
+facet denied decides.</p>
 
 
 
@@ -20936,7 +20951,7 @@ scope holds for it (a row outside any conversation).</p>
 
 
 <h4 id="msflib.scope.model.DimensionSpec" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">DimensionSpec</span><span class="p">(</span><span class="n">canonical_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">validators</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">key_alias</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">is_sensitive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">DimensionKind</span> <span class="o">=</span> <span class="n">DimensionKind</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">null_match</span><span class="p">:</span> <span class="n">NullMatch</span> <span class="o">=</span> <span class="n">NullMatch</span><span class="o">.</span><span class="n">exact</span><span class="p">,</span> <span class="n">parent_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_facet</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">is_internal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">DimensionSpec</span><span class="p">(</span><span class="n">canonical_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">validators</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">key_alias</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">is_sensitive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">DimensionKind</span> <span class="o">=</span> <span class="n">DimensionKind</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">null_match</span><span class="p">:</span> <span class="n">NullMatch</span> <span class="o">=</span> <span class="n">NullMatch</span><span class="o">.</span><span class="n">exact</span><span class="p">,</span> <span class="n">parent_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_facet</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">is_internal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">check_membership</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -21093,6 +21108,21 @@ tracks a facet, through <code>TenantScope.facets</code> and <code>TenantPlacemen
               <div class="doc-md-description">
                 <p>Whether only the server sets the facet: an operation's profile
 never reads it from a request, even one that allows every facet.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="msflib.scope.model.DimensionSpec.check_membership">check_membership</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether a request that names the facet needs a membership check
+(<code>FacetMembershipConstraint</code>). <code>False</code> for a facet with no members, such
+as a tag rows are filtered by, and always <code>False</code> for an internal facet,
+which no request names. A registered check is asked either way, so one
+registered for an internal facet still checks the value the route set.</p>
               </div>
             </td>
           </tr>
@@ -22941,11 +22971,11 @@ manages that id. A route with such a constraint is declared without the check.</
 (<code>MEMBERSHIP_CHECK_REGISTRY</code> by default), looked up when the constraint runs. A module
 that stores rows on any facet lists this one constraint and names no facet, so a
 facet another module registers later is checked with no change here. A facet with
-no registered check has no members to ask about, such as a tag rows are filtered
-by, and passes; so does a scope that holds no facet. The module that registers a
-facet with members registers its check with it. It denies without a principal
-(<code>no_principal</code>) and without a session (<code>no_session</code>). The first facet denied
-decides.</p>
+no registered check passes when it is internal or its spec sets
+<code>check_membership=False</code>, as a tag rows are filtered by does; any other denies
+(<code>membership_unregistered</code>). A scope that holds no facet passes. It denies without
+a principal (<code>no_principal</code>) and without a session (<code>no_session</code>). The first
+facet denied decides.</p>
 
 
 
