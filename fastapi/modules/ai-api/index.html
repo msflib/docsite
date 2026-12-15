@@ -835,6 +835,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#running-the-agent-outside-a-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the agent outside a request
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4148,6 +4159,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#running-the-agent-outside-a-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the agent outside a request
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4478,6 +4500,23 @@
 <span class="p">)</span>
 </code></pre></div>
 <p>Not run end to end, since it needs a working model and the knowledge and conversation tables; each name was checked against the source. See <a href="../knowledge/#agent-tools">Knowledge</a> and <a href="../conversation/#persisting-ai-agent-turns">Conversation</a>.</p>
+<h3 id="running-the-agent-outside-a-request">Running the agent outside a request<a class="headerlink" href="#running-the-agent-outside-a-request" title="Permanent link">&para;</a></h3>
+<p><code>AgentRunner</code> builds the agent on first use, with the same tools, checkpointer and store options as the router, and keeps it for the life of the process. The agent router builds one for its own endpoints. A process that has no HTTP request, such as a worker, builds its own and calls <code>run</code> with the messages and the envelope the work was queued with:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">msflib.ai_api.services.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgentRunner</span>
+
+<span class="n">runner</span> <span class="o">=</span> <span class="n">AgentRunner</span><span class="p">(</span>
+    <span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span>
+    <span class="n">get_knowledge_engine</span><span class="o">=</span><span class="n">knowledge_deps</span><span class="o">.</span><span class="n">get_knowledge_engine</span><span class="p">,</span>
+    <span class="n">get_model</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="s2">"openai:gpt-4.1-mini"</span><span class="p">,</span>
+    <span class="n">checkpoint_backend</span><span class="o">=</span><span class="s2">"postgres"</span><span class="p">,</span>
+    <span class="n">checkpoint_connection_string</span><span class="o">=</span><span class="n">DATABASE_URL</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Ada: what changed?"</span><span class="p">}]</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">envelope</span><span class="o">=</span><span class="n">envelope</span><span class="p">)</span>
+</code></pre></div>
+<p><code>run</code> returns the answer's text. The envelope decides what the tools may read. When it names a <code>conversation_id</code> the run resumes that conversation's checkpoint, so each call sends only the new messages; without one every run starts fresh. Pass <code>agent_id=</code> when several agents answer in one conversation, so each keeps its own history. <code>middleware=</code> takes LangChain agent middleware, for example <code>SummarizationMiddleware</code> to keep a long history within the model's context. <code>run</code> does not apply the tiered vector store or web search settings the router resolves per request: it uses the ones the tools were built with. The <code>"memory"</code> checkpoint backend lives in one process, so a worker that should remember across restarts uses <code>"postgres"</code>.</p>
+<p>Not run end to end, since it needs a working model; each name was checked against the source.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

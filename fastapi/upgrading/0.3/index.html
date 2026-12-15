@@ -3389,6 +3389,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#03x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.x
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ai-api-the-agent-is-built-by-a-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI API: the agent is built by a service
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4570,6 +4598,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#03x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.x
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ai-api-the-agent-is-built-by-a-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI API: the agent is built by a service
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5158,6 +5214,14 @@ a module's own subclass included, holds the facets the request is narrowed to.
 <ul>
 <li><strong>New</strong>: <code>PaymentData.coupon</code>, a code the payer entered, stored as <code>coupon</code> in the payment's <code>data</code>. A <code>coupon</code> key in the <code>metadata=</code> you pass to <code>process_payment</code> is dropped, as <code>currency</code> already was.</li>
 <li><strong>New</strong>: the <code>test</code> gateway takes no money and is available only when <code>ENVIRONMENT</code> is <code>development</code> or <code>test</code>.</li>
+</ul>
+<h2 id="03x">0.3.x<a class="headerlink" href="#03x" title="Permanent link">&para;</a></h2>
+<p>These notes cover moving from 0.3.0 to the 0.3.x release that ships them.</p>
+<h3 id="ai-api-the-agent-is-built-by-a-service">AI API: the agent is built by a service<a class="headerlink" href="#ai-api-the-agent-is-built-by-a-service" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>resolve_agent</code> moved</strong> from <code>msflib.ai_api.router.agent</code> to <code>msflib.ai_api.services.runner</code>, beside the new <code>AgentRunner</code> that the agent router now uses. A host or test that imported it, or patched <code>resolve_agent</code>, <code>build_langchain_agent</code>, <code>MCPToolRegistry</code>, <code>create_langgraph_checkpointer</code> or <code>create_langgraph_store</code> on <code>msflib.ai_api.router.agent</code>, uses <code>msflib.ai_api.services.runner</code>.</li>
+<li><strong><code>msflib.ai_api.router._default_tools</code> is now <code>msflib.ai_api.services.default_tools</code>.</strong></li>
+<li>The routes and <code>router(...)</code> parameters are unchanged.</li>
 </ul>
 
 
