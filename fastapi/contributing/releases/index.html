@@ -4182,7 +4182,7 @@
 
 
 <h1 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h1>
-<p><code>core</code> and every folder under <code>modules/</code> are versioned and released independently. There are no fixed or linked version groups. Each release is a version in that package's <code>pyproject.toml</code> plus a git tag named <code>&lt;dir&gt;-v&lt;version&gt;</code>, where <code>&lt;dir&gt;</code> is <code>core</code> or the folder name under <code>modules/</code>. Examples: <code>core-v0.2.1</code>, <code>auth-v0.2.2</code>, <code>ai_core-v0.2.2</code> (the folder name keeps its underscore even though the package is <code>msflib-ai-core</code>).</p>
+<p><code>core</code> and every folder under <code>modules/</code> are versioned and released independently. There are no fixed or linked version groups. Each release is a version in that package's <code>pyproject.toml</code> plus a git tag named <code>&lt;dir&gt;-v&lt;version&gt;</code>, where <code>&lt;dir&gt;</code> is <code>core</code> or the folder name under <code>modules/</code>. Examples: <code>core-v0.3.0</code>, <code>auth-v0.3.0</code>, <code>ai_core-v0.3.0</code> (the folder name keeps its underscore even though the package is <code>msflib-ai-core</code>).</p>
 <h2 id="what-triggers-a-release">What triggers a release<a class="headerlink" href="#what-triggers-a-release" title="Permanent link">&para;</a></h2>
 <p>Releases are driven by pull request labels and the workflows in <code>.github/workflows</code>. A <code>release:*</code> label on a merged pull request is what triggers the release. The planner also reads each selected module's <code>pyproject.toml</code> version and the pull request's patch for that file, and chooses a mode: if the version is unchanged it bumps it by the label's amount (<code>auto_bump</code>); if the pull request already bumped it by exactly that amount it only tags (<code>tag_only</code>); any other mismatch fails the run. A manual version edit in the pull request is therefore not ignored. A module that is new in the pull request (its <code>pyproject.toml</code> does not exist on the base branch) is always <code>tag_only</code>: the version it declares is tagged and the label's bump is neither applied nor checked.</p>
 <h2 id="release-labels">Release labels<a class="headerlink" href="#release-labels" title="Permanent link">&para;</a></h2>
@@ -4311,7 +4311,7 @@ Notes for the core release only.
 <div class="highlight"><pre><span></span><code><span class="k">[tool.poetry.dependencies.msflib]</span>
 <span class="n">git</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/msflib/fastapi.git"</span>
 <span class="n">subdirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core"</span>
-<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.2.1"</span>
+<span class="n">rev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core-v0.3.0"</span>
 </code></pre></div>
 <p>Rules:</p>
 <ul>
