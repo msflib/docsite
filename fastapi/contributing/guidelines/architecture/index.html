@@ -4585,11 +4585,16 @@ rows, or a table of the module's own. Five rules keep placements comparable:</p>
    <code>FacetKeyMixin</code> table.</li>
 <li>A new row's placement is <code>TenantPlacement.within(scope)</code> (or the module's own
    placement class), on a write path only. It takes every field the placement has,
-   facets included, from the scope.</li>
+   facets included, from the scope. <code>placement.build_columns(Model)</code> gives the
+   columns the row is stamped with, through <code>Model</code>'s converter.</li>
 <li>Code that handles another module's rows reads them with
    <code>TenantPlacement.of(row)</code>, which finds that module's converter (nearest class in
-   the row's MRO) and uses the row's own session when none is passed. A type with no
+   the row's MRO) and uses the row's own session when none is passed, or with
+   <code>TenantPlacement.of_many(rows)</code>, which reads each row type once. A type with no
    converter raises <code>LookupError</code>.</li>
+<li><code>of</code>, <code>of_many</code> and <code>build_columns</code> are the facade of
+   <code>PLACEMENT_CONVERTER_REGISTRY</code> (SDC-14): a module registers its converter at
+   import, and nothing else calls the registry.</li>
 </ol>
 <p>A converter's <code>build_columns</code> gives only what its table stores in columns; facets
 kept in other rows are written by the module itself (<code>FacetOwnerCreate.facets</code> for

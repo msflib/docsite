@@ -2822,17 +2822,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.auth.roles.is_registered_member" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        is_registered_member
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.auth.roles.build_role_evaluator" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5228,17 +5217,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.auth.roles.is_registered_member" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        is_registered_member
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.auth.roles.build_role_evaluator" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6041,7 +6019,7 @@
 
 
 <h3 id="msflib.auth.deps.get_account_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_account_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">AccountModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">oauth_token_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">secret_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">active_statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">BaseEnum</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'role'</span><span class="p">,</span> <span class="n">session_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">keystore_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+            <code class="highlight language-python"><span class="n">get_account_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">AccountModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">oauth_token_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">secret_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">active_statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">BaseEnum</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'role'</span><span class="p">,</span> <span class="n">session_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">keystore_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
 <a href="#msflib.auth.deps.get_account_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -6200,6 +6178,23 @@ tenant level, inside no workspace, so a host usually passes
                 <em>required</em>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>memberships</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MembershipCheckRegistry() (msflib.scope.MembershipCheckRegistry)" href="../core/scope/#msflib.scope.MembershipCheckRegistry">MembershipCheckRegistry</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The membership checks <code>role_lookup</code> asks whether the account belongs to the
+request's tenant (default <code>msflib.scope.MEMBERSHIP_CHECK_REGISTRY</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="msflib.scope.MEMBERSHIP_CHECK_REGISTRY">MEMBERSHIP_CHECK_REGISTRY</span></code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -6249,7 +6244,7 @@ tenant level, inside no workspace, so a host usually passes
 
 
 <h3 id="msflib.auth.deps.get_user_dependencies" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_user_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">UserModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">WorkspaceModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">session_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">account_dependencies</span><span class="p">:</span> <span class="n">DependencyNamespace</span><span class="p">,</span> <span class="n">user_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'type'</span><span class="p">,</span> <span class="n">current_workspace_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'current_workspace_id'</span><span class="p">,</span> <span class="n">workspace_resolver</span><span class="p">:</span> <span class="n">WorkspaceResolver</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
+            <code class="highlight language-python"><span class="n">get_user_dependencies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">UserModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">WorkspaceModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">session_dep</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">account_dependencies</span><span class="p">:</span> <span class="n">DependencyNamespace</span><span class="p">,</span> <span class="n">user_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'type'</span><span class="p">,</span> <span class="n">current_workspace_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'current_workspace_id'</span><span class="p">,</span> <span class="n">workspace_resolver</span><span class="p">:</span> <span class="n">WorkspaceResolver</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DependencyNamespace</span></code>
 
 <a href="#msflib.auth.deps.get_user_dependencies" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -6257,12 +6252,13 @@ tenant level, inside no workspace, so a host usually passes
     <div class="doc doc-contents ">
 
         <p>Return reusable dependencies for workspace+user identity &amp; authorization.</p>
-<p>Membership is the check registered in <code>msflib.scope.MEMBERSHIP_CHECK_REGISTRY</code> for
-<code>workspace_id</code> (the workspaces module registers <code>is_workspace_member</code> at startup).
-<code>get_current_user</code> answers 403 when it rejects the account, or when no check is
-registered, so a banned or kicked member reaches neither the route nor
-<code>WorkspaceRoleCheck</code>. With a custom <code>UserModel</code>, register a check bound to its
-action: <code>functools.partial(is_workspace_member, user_action=...)</code>.</p>
+<p>Membership is the check registered in <code>memberships</code> (default
+<code>msflib.scope.MEMBERSHIP_CHECK_REGISTRY</code>) for <code>workspace_id</code> (the workspaces module
+registers <code>is_workspace_member</code> at startup). <code>get_current_user</code> answers 403 when it
+rejects the account, or when no check is registered, so a banned or kicked member
+reaches neither the route nor <code>WorkspaceRoleCheck</code>. With a custom <code>UserModel</code>,
+register a check bound to its action: <code>functools.partial(is_workspace_member,
+user_action=...)</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7351,25 +7347,6 @@ resolver = HttpHeaderResolver(header_name="X-Active-Workspace")
 <div class="doc doc-object doc-function">
 
 
-<h3 id="msflib.auth.roles.is_registered_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_registered_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
-
-<a href="#msflib.auth.roles.is_registered_member" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Whether the check registered for <code>dimension</code> accepts the account; <code>False</code>, logged,
-when no check is registered.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h3 id="msflib.auth.roles.build_role_evaluator" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">build_role_evaluator</span><span class="p">(</span><span class="n">required</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">RoleKey</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ConstraintEvaluator</span> <span class="o">|</span> <span class="kc">None</span></code>
 
@@ -7398,7 +7375,7 @@ the check then denies. Without a registered, locked role lookup it raises <code>
 
 
 <h3 id="msflib.auth.roles.build_role_lookup" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">build_role_lookup</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">AccountModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">UserModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'role'</span><span class="p">,</span> <span class="n">user_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'type'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RoleLookup</span></code>
+            <code class="highlight language-python"><span class="n">build_role_lookup</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">AccountModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">UserModel</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">account_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'role'</span><span class="p">,</span> <span class="n">user_role_attr</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'type'</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RoleLookup</span></code>
 
 <a href="#msflib.auth.roles.build_role_lookup" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -7408,7 +7385,7 @@ the check then denies. Without a registered, locked role lookup it raises <code>
         <p>Return a <code>RoleLookup</code> reading the same attributes <code>RoleCheck</code> and
 <code>WorkspaceRoleCheck</code> read.</p>
 <p><code>root</code> counts everywhere. Any other account role counts at the request's tenant
-when the check registered in <code>MEMBERSHIP_CHECK_REGISTRY</code> for <code>tenant_id</code> accepts the
+when the check registered in <code>memberships</code> for <code>tenant_id</code> accepts the
 account there; without <code>AccountModel</code> no account role is read. The workspace
 user's type counts when the scope has a workspace, the account has a user row in it,
 and the check registered for <code>workspace_id</code> accepts it. A role whose check is not

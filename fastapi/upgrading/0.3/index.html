@@ -4568,8 +4568,8 @@ request is narrowed to.</p>
   converter its module registers in <code>msflib.scope.PLACEMENT_CONVERTER_REGISTRY</code>.
   A type with no converter raises <code>LookupError</code>; a row whose facets are in other
   rows needs a session (its own, or <code>session=</code>);</li>
-<li><code>PLACEMENT_CONVERTER_REGISTRY.get_for(Model).build_columns(placement)</code> for
-  the column values of a new row. It raises <code>TypeError</code> for a placement whose
+<li><code>placement.build_columns(Model)</code> for the column values of a new row, through
+  the converter registered for <code>Model</code>. It raises <code>TypeError</code> for a placement whose
   fields differ from the converter's placement class's, where <code>column_values()</code>
   dropped them, and for a value whose source is a callable; <code>ValueError</code> for a
   facet the table has no column for, so a job is queued with a placement that

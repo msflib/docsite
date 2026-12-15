@@ -3076,10 +3076,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.TenantPlacement.of_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        of_many
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.TenantPlacement.within" class="md-nav__link">
     <span class="md-ellipsis">
       
         within
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.TenantPlacement.build_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_columns
       
     </span>
   </a>
@@ -5375,10 +5397,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.placement.TenantPlacement.of_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        of_many
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.placement.TenantPlacement.within" class="md-nav__link">
     <span class="md-ellipsis">
       
         within
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.placement.TenantPlacement.build_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_columns
       
     </span>
   </a>
@@ -9090,10 +9134,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.TenantPlacement.of_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        of_many
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.TenantPlacement.within" class="md-nav__link">
     <span class="md-ellipsis">
       
         within
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.TenantPlacement.build_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_columns
       
     </span>
   </a>
@@ -11389,10 +11455,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#msflib.scope.placement.TenantPlacement.of_many" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        of_many
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#msflib.scope.placement.TenantPlacement.within" class="md-nav__link">
     <span class="md-ellipsis">
       
         within
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.scope.placement.TenantPlacement.build_columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build_columns
       
     </span>
   </a>
@@ -14118,7 +14206,7 @@ its checks once, at startup.</p>
 
 
 <h4 id="msflib.scope.MembershipCheckRegistry.is_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.MembershipCheckRegistry.is_member" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -14127,9 +14215,10 @@ its checks once, at startup.</p>
 
         <p>Whether the check registered for <code>dimension</code> accepts the account there.</p>
 <p>For code that checks an account other than the caller, such as one being added
-to a group, with the check <code>MembershipConstraint</code> checks the caller with. Raises
-<code>LookupError</code> when no check is registered and <code>TypeError</code> when the check
-answers anything but a <code>bool</code>.</p>
+to a group, with the check <code>MembershipConstraint</code> checks the caller with. When
+no check is registered it answers <code>default</code>, logged as an error, or raises
+<code>LookupError</code> without one. Raises <code>TypeError</code> when the check answers anything
+but a <code>bool</code>.</p>
 
 
     </div>
@@ -15377,6 +15466,31 @@ is placed as something other than this class (<code>AccountPlacement.of(job)</co
 <div class="doc doc-object doc-function">
 
 
+<h4 id="msflib.scope.TenantPlacement.of_many" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">of_many</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Session</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Self</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#msflib.scope.TenantPlacement.of_many" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where each of <code>rows</code> is placed, in order, with one read per row type.</p>
+<p>As <code>of</code>, for a list: rows whose facets are in other rows cost one query per
+type, not one per row. <code>session</code> falls back to the session of the first row
+of each type.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="msflib.scope.TenantPlacement.within" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">within</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
 
@@ -15392,6 +15506,26 @@ is placed as something other than this class (<code>AccountPlacement.of(job)</co
         <p>Where a new row written in <code>scope</code> is placed: its fields and its facets.</p>
 <p>For write paths only: a read compares rows with the scope itself. Raises
 <code>ValueError</code> when <code>scope</code> has no field for one of this placement's.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.scope.TenantPlacement.build_columns" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_columns</span><span class="p">(</span><span class="n">row_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span></code>
+
+<a href="#msflib.scope.TenantPlacement.build_columns" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The column values a new <code>row_type</code> row placed here stores.</p>
+<p>Written by the converter registered for <code>row_type</code>, as <code>of</code> reads with it.
+Raises <code>LookupError</code> for a row type with no converter.</p>
 
 
     </div>
@@ -20764,7 +20898,7 @@ its checks once, at startup.</p>
 
 
 <h5 id="msflib.scope.membership.MembershipCheckRegistry.is_member" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
+            <code class="highlight language-python"><span class="n">is_member</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">Session</span><span class="p">,</span> <span class="n">dimension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">account_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">container_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span></code>
 
 <a href="#msflib.scope.membership.MembershipCheckRegistry.is_member" class="headerlink" title="Permanent link">&para;</a></h5>
 
@@ -20773,9 +20907,10 @@ its checks once, at startup.</p>
 
         <p>Whether the check registered for <code>dimension</code> accepts the account there.</p>
 <p>For code that checks an account other than the caller, such as one being added
-to a group, with the check <code>MembershipConstraint</code> checks the caller with. Raises
-<code>LookupError</code> when no check is registered and <code>TypeError</code> when the check
-answers anything but a <code>bool</code>.</p>
+to a group, with the check <code>MembershipConstraint</code> checks the caller with. When
+no check is registered it answers <code>default</code>, logged as an error, or raises
+<code>LookupError</code> without one. Raises <code>TypeError</code> when the check answers anything
+but a <code>bool</code>.</p>
 
 
     </div>
@@ -22048,8 +22183,11 @@ one key per facet it holds.</p>
 <p>A placement belongs to a resource and is set when it is written; a request has a
 scope (<code>TenantScope</code>) instead. The two carry the same fields, facets included, but
 are not interchangeable.</p>
-<p>A row's placement is read with <code>of(row)</code>, through the converter its module
-registers (<code>msflib.scope.converters</code>); a new row's is <code>within(scope)</code>. A narrower
+<p>A row's placement is read with <code>of(row)</code> (<code>of_many(rows)</code> for a list), through
+the converter its module registers (<code>msflib.scope.converters</code>); a new row's is
+<code>within(scope)</code>, and <code>build_columns(Model)</code> writes it. These methods are the only
+readers of <code>PLACEMENT_CONVERTER_REGISTRY</code>: code that reads or writes a row's
+placement calls them, never the registry (SDC-14). A narrower
 placement is a subclass that adds its dimensions as fields; <code>within</code> covers them
 without being redefined.</p>
 
@@ -22193,6 +22331,31 @@ is placed as something other than this class (<code>AccountPlacement.of(job)</co
 <div class="doc doc-object doc-function">
 
 
+<h5 id="msflib.scope.placement.TenantPlacement.of_many" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">of_many</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Session</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Self</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#msflib.scope.placement.TenantPlacement.of_many" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where each of <code>rows</code> is placed, in order, with one read per row type.</p>
+<p>As <code>of</code>, for a list: rows whose facets are in other rows cost one query per
+type, not one per row. <code>session</code> falls back to the session of the first row
+of each type.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h5 id="msflib.scope.placement.TenantPlacement.within" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">within</span><span class="p">(</span><span class="n">scope</span><span class="p">:</span> <span class="n">TenantScope</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
 
@@ -22208,6 +22371,26 @@ is placed as something other than this class (<code>AccountPlacement.of(job)</co
         <p>Where a new row written in <code>scope</code> is placed: its fields and its facets.</p>
 <p>For write paths only: a read compares rows with the scope itself. Raises
 <code>ValueError</code> when <code>scope</code> has no field for one of this placement's.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="msflib.scope.placement.TenantPlacement.build_columns" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build_columns</span><span class="p">(</span><span class="n">row_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span></code>
+
+<a href="#msflib.scope.placement.TenantPlacement.build_columns" class="headerlink" title="Permanent link">&para;</a></h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The column values a new <code>row_type</code> row placed here stores.</p>
+<p>Written by the converter registered for <code>row_type</code>, as <code>of</code> reads with it.
+Raises <code>LookupError</code> for a row type with no converter.</p>
 
 
     </div>

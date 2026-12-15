@@ -4223,7 +4223,7 @@
 
 
 <h3 id="msflib.realtime_api.deps.ChannelGuard" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ChannelGuard</span><span class="p">(</span><span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span> <span class="o">=</span> <span class="n">PROFILE_REGISTRY</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">ChannelGuard</span><span class="p">(</span><span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span> <span class="o">=</span> <span class="n">PROFILE_REGISTRY</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="n">ChannelKindRegistry</span> <span class="o">=</span> <span class="n">CHANNEL_KIND_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.realtime_api.deps.ChannelGuard" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -4233,10 +4233,10 @@
 
 
         <p>Decides whether a request may be issued a ticket for the channels it names.</p>
-<p>It holds the channel kinds registered in <code>CHANNEL_KIND_REGISTRY</code> when it is
-built, and an evaluator for <code>realtime.access</code> and for each kind's subscribe
-operation. Building it raises <code>ValueError</code> when a kind's dimension has no
-registered membership check.</p>
+<p>It holds the channel kinds registered in <code>kinds</code> (default <code>CHANNEL_KIND_REGISTRY</code>)
+when it is built, and an evaluator for <code>realtime.access</code> and for each kind's subscribe
+operation. Building it raises <code>ValueError</code> when a kind's dimension has no registered
+membership check.</p>
 
 
 
@@ -4343,8 +4343,8 @@ app.include_router(
 </code></pre></div>
 
 <p>Endpoints: <code>POST /tickets</code>, <code>GET /stream?channel=&amp;ticket=</code> (SSE) and
-<code>WS /ws?ticket=</code>. The channel kinds are the ones registered in
-<code>CHANNEL_KIND_REGISTRY</code> when the router is built.</p>
+<code>WS /ws?ticket=</code>. The channel kinds are the ones the <code>kinds=</code> registry holds
+when the router is built; it defaults to <code>CHANNEL_KIND_REGISTRY</code>.</p>
 
 
 
@@ -4370,7 +4370,7 @@ app.include_router(
 
 
 <h3 id="msflib.realtime_api.router.router" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">hub</span><span class="p">:</span> <span class="n">RealtimeHub</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">signer</span><span class="p">:</span> <span class="n">TicketSigner</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">RealtimeSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span> <span class="o">=</span> <span class="n">PROFILE_REGISTRY</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
+            <code class="highlight language-python"><span class="n">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">hub</span><span class="p">:</span> <span class="n">RealtimeHub</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">signer</span><span class="p">:</span> <span class="n">TicketSigner</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">RealtimeSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n">ProfileRegistry</span> <span class="o">=</span> <span class="n">PROFILE_REGISTRY</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="n">ChannelKindRegistry</span> <span class="o">=</span> <span class="n">CHANNEL_KIND_REGISTRY</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">APIRouter</span></code>
 
 <a href="#msflib.realtime_api.router.router" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -4379,7 +4379,8 @@ app.include_router(
 
         <p><code>get_envelope</code> is <code>get_scope_dependencies(...).get_base_envelope</code>; tickets
 are issued from the envelope it builds, and each channel kind extends it. Raises
-<code>ValueError</code> when a registered channel kind's dimension has no membership check.</p>
+<code>ValueError</code> when a kind in <code>kinds</code> (default: the site's) has a dimension with
+no membership check.</p>
 
 
     </div>

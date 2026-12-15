@@ -10539,7 +10539,7 @@ commits once.</p>
 
 
 <h3 id="msflib.authz.services.GroupService" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">GroupService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_service</span><span class="p">:</span> <span class="n">RoleService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">GroupService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_service</span><span class="p">:</span> <span class="n">RoleService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.services.GroupService" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -10584,11 +10584,11 @@ commits once.</p>
 
         <p>Add the account <code>envelope.scope</code> names to a group; commits its own unit of work.</p>
 <p>The envelope's principal is the account adding it. The added account must be a
-member of the scope's tenant and, if it has one, its workspace, by the checks
-registered in <code>MEMBERSHIP_CHECK_REGISTRY</code>: the ones the operation's
-<code>MembershipConstraint</code> checks the caller with. Raises <code>NotFoundError</code> for a
-group that does not exist or an account that is not a member, and <code>LookupError</code>
-when no check is registered for a dimension it needs.</p>
+member of the scope's tenant and, if it has one, its workspace, by the checks in the
+service's <code>memberships</code> (default <code>MEMBERSHIP_CHECK_REGISTRY</code>): the ones the
+operation's <code>MembershipConstraint</code> checks the caller with. Raises
+<code>NotFoundError</code> for a group that does not exist or an account that is not a
+member, and <code>LookupError</code> when no check is registered for a dimension it needs.</p>
 
 
     </div>
@@ -11250,7 +11250,7 @@ do not commit; only methods in this package compose them.</p>
 
 
 <h4 id="msflib.authz.services.groups.GroupService" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">GroupService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_service</span><span class="p">:</span> <span class="n">RoleService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">GroupService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_assignment_action</span><span class="p">:</span> <span class="n">DefaultRoleAssignmentAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">role_service</span><span class="p">:</span> <span class="n">RoleService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.services.groups.GroupService" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -11295,11 +11295,11 @@ do not commit; only methods in this package compose them.</p>
 
         <p>Add the account <code>envelope.scope</code> names to a group; commits its own unit of work.</p>
 <p>The envelope's principal is the account adding it. The added account must be a
-member of the scope's tenant and, if it has one, its workspace, by the checks
-registered in <code>MEMBERSHIP_CHECK_REGISTRY</code>: the ones the operation's
-<code>MembershipConstraint</code> checks the caller with. Raises <code>NotFoundError</code> for a
-group that does not exist or an account that is not a member, and <code>LookupError</code>
-when no check is registered for a dimension it needs.</p>
+member of the scope's tenant and, if it has one, its workspace, by the checks in the
+service's <code>memberships</code> (default <code>MEMBERSHIP_CHECK_REGISTRY</code>): the ones the
+operation's <code>MembershipConstraint</code> checks the caller with. Raises
+<code>NotFoundError</code> for a group that does not exist or an account that is not a
+member, and <code>LookupError</code> when no check is registered for a dimension it needs.</p>
 
 
     </div>
@@ -12157,7 +12157,7 @@ service that adds a rule of its own (drivelink hides a trashed node from non-own
 
 
 <h3 id="msflib.authz.sharing.ResourceSharing" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ResourceSharing</span><span class="p">(</span><span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">ChainLoader</span><span class="p">,</span> <span class="n">account_exists</span><span class="p">:</span> <span class="n">AccountExists</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Resource'</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">ResourceSharing</span><span class="p">(</span><span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">ChainLoader</span><span class="p">,</span> <span class="n">account_exists</span><span class="p">:</span> <span class="n">AccountExists</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Resource'</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.sharing.ResourceSharing" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -12168,10 +12168,10 @@ service that adds a rule of its own (drivelink hides a trashed node from non-own
 
         <p>Access, shares and discovery for one resource type.</p>
 <p><code>chains(session, resources)</code> returns each resource's ancestor ids, nearest first, all
-of this resource type. <code>account_exists</code> and the membership checks registered in
-<code>MEMBERSHIP_CHECK_REGISTRY</code> validate a share target: a resource in a workspace shares within
-it, one outside any workspace shares within its tenant. <code>label</code> names the resource
-in error messages.</p>
+of this resource type. <code>account_exists</code> and the checks in <code>memberships</code> (default
+<code>MEMBERSHIP_CHECK_REGISTRY</code>) validate a share target: a resource in a workspace shares
+within it, one outside any workspace shares within its tenant. <code>label</code> names the
+resource in error messages.</p>
 
 
 
@@ -12863,7 +12863,7 @@ and its delete; it never queries <code>resource_access</code> itself.</p>
 
 
 <h4 id="msflib.authz.sharing.service.ResourceSharing" class="doc doc-heading">
-              <code class="highlight language-python"><span class="n">ResourceSharing</span><span class="p">(</span><span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">ChainLoader</span><span class="p">,</span> <span class="n">account_exists</span><span class="p">:</span> <span class="n">AccountExists</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Resource'</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span></code>
+              <code class="highlight language-python"><span class="n">ResourceSharing</span><span class="p">(</span><span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">chains</span><span class="p">:</span> <span class="n">ChainLoader</span><span class="p">,</span> <span class="n">account_exists</span><span class="p">:</span> <span class="n">AccountExists</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Resource'</span><span class="p">,</span> <span class="n">access_service</span><span class="p">:</span> <span class="n">AccessService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">access_action</span><span class="p">:</span> <span class="n">DefaultResourceAccessAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_action</span><span class="p">:</span> <span class="n">DefaultGroupAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">group_member_action</span><span class="p">:</span> <span class="n">DefaultGroupMemberAction</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">memberships</span><span class="p">:</span> <span class="n">MembershipCheckRegistry</span> <span class="o">=</span> <span class="n">MEMBERSHIP_CHECK_REGISTRY</span><span class="p">)</span></code>
 
 <a href="#msflib.authz.sharing.service.ResourceSharing" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -12874,10 +12874,10 @@ and its delete; it never queries <code>resource_access</code> itself.</p>
 
         <p>Access, shares and discovery for one resource type.</p>
 <p><code>chains(session, resources)</code> returns each resource's ancestor ids, nearest first, all
-of this resource type. <code>account_exists</code> and the membership checks registered in
-<code>MEMBERSHIP_CHECK_REGISTRY</code> validate a share target: a resource in a workspace shares within
-it, one outside any workspace shares within its tenant. <code>label</code> names the resource
-in error messages.</p>
+of this resource type. <code>account_exists</code> and the checks in <code>memberships</code> (default
+<code>MEMBERSHIP_CHECK_REGISTRY</code>) validate a share target: a resource in a workspace shares
+within it, one outside any workspace shares within its tenant. <code>label</code> names the
+resource in error messages.</p>
 
 
 
