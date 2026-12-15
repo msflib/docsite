@@ -692,7 +692,7 @@
 <h1 id="extending-the-template">Extending the template<a class="headerlink" href="#extending-the-template" title="Permanent link">&para;</a></h1>
 <p>The template is meant to be edited. This page lists the usual changes and points to the MSFLib guide that explains each.</p>
 <h2 id="add-a-route-of-your-own">Add a route of your own<a class="headerlink" href="#add-a-route-of-your-own" title="Permanent link">&para;</a></h2>
-<p>Create a router in <code>app/api/api_v1/endpoints/</code>, using <code>deps.get_session</code> and <code>deps.get_current_active_account</code>, and include it in <code>app/api/api_v1/api.py</code>. See <a href="https://msflib.github.io/docsite/fastapi/quick-start/endpoints-and-routers/">Endpoints and routers</a> and <a href="https://msflib.github.io/docsite/fastapi/integration/mounting-routes/">Mounting routes</a>.</p>
+<p>Create a router in <code>app/api/api_v1/endpoints/</code>, using <code>deps.get_session</code> and <code>deps.get_current_active_account</code>, and include it in <code>build_api_router()</code> in <code>app/api/api_v1/api.py</code>. A router module exposes a function that builds its router, like <code>admin.build_router()</code>, not a router built at import: building a router checks the registries, which are filled only when the app starts. See <a href="https://msflib.github.io/docsite/fastapi/quick-start/endpoints-and-routers/">Endpoints and routers</a> and <a href="https://msflib.github.io/docsite/fastapi/integration/mounting-routes/">Mounting routes</a>.</p>
 <h2 id="add-your-own-model">Add your own model<a class="headerlink" href="#add-your-own-model" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Define the table model and its create, update and read schemas.</li>
@@ -708,11 +708,12 @@
 <li>Add the package to <code>pyproject.toml</code> with a release tag (see <a href="../getting-started/#msflib-releases">MSFLib releases</a>).</li>
 <li>Add its settings class to the bases of <code>AppSettings</code> in <code>app/core/config.py</code>.</li>
 <li>Import its models in <code>app/models/__init__.py</code> so its tables are created.</li>
-<li>Mount its router in <code>api.py</code>, and register its event hooks if it has any.</li>
+<li>Mount its router in <code>build_api_router()</code> in <code>api.py</code>, and register its event hooks if it has any.</li>
+<li>Nothing to register for its scope: <code>bootstrap_registries()</code> loads the module's dimensions, membership checks and profiles once step 2 composes its settings. If its routes need permissions, map them to roles in <code>app/api/rbac.py</code> (see <a href="../wiring/#startup">Startup</a>).</li>
 </ol>
 <p>The <a href="https://msflib.github.io/docsite/fastapi/modules/">module catalogue</a> shows each module's settings, tables and routers, and <a href="https://msflib.github.io/docsite/fastapi/integration/extending-msflib/">How to extend MSFLib</a> walks through the steps in detail.</p>
 <h2 id="add-the-workspaces-routes">Add the workspaces routes<a class="headerlink" href="#add-the-workspaces-routes" title="Permanent link">&para;</a></h2>
-<p>The template includes the workspaces models and actions but mounts no workspace routes. The router factories (<code>router</code>, <code>user_me_router</code>, <code>user_workspace_router</code> in <code>msflib.workspaces.router</code>) and the tenant dependencies they need are shown on the <a href="https://msflib.github.io/docsite/fastapi/modules/workspaces/">workspaces page</a>. Include them in <code>api.py</code> the same way as the account routers.</p>
+<p>The template includes the workspaces models and actions but mounts no workspace routes. The router factories (<code>router</code>, <code>user_me_router</code>, <code>user_workspace_router</code> in <code>msflib.workspaces.router</code>) and the tenant dependencies they need are shown on the <a href="https://msflib.github.io/docsite/fastapi/modules/workspaces/">workspaces page</a>. Include them in <code>build_api_router()</code> in <code>api.py</code> the same way as the account routers.</p>
 <h2 id="register-hooks-for-another-module">Register hooks for another module<a class="headerlink" href="#register-hooks-for-another-module" title="Permanent link">&para;</a></h2>
 <p>If a module you add exposes <code>register_event_hooks</code>, call it in <code>bootstrap_module_hooks</code> in <code>app/bootstrap.py</code> with the emitter it receives. See <a href="../wiring/#events-and-startup-hooks">Events and startup hooks</a>.</p>
 <h2 id="customise-the-emails">Customise the emails<a class="headerlink" href="#customise-the-emails" title="Permanent link">&para;</a></h2>
