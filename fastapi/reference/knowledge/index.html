@@ -5800,17 +5800,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#msflib.knowledge.scope_profiles.get_profile_registry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_profile_registry
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -10555,17 +10544,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;create_profile_registry
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.knowledge.scope_profiles.get_profile_registry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_profile_registry
       
     </span>
   </a>
@@ -20010,7 +19988,7 @@ must raise the version; after <code>remove</code> the record must load as <code>
 
     <div class="doc doc-contents first">
 
-        <p>Knowledge's operation profiles, built from the facets the registry holds.</p>
+        <p>Knowledge's operation profiles: each allows every registered facet.</p>
 
 
 
@@ -20040,37 +20018,17 @@ must raise the version; after <code>remove</code> the record must load as <code>
 
 
 <a href="#msflib.knowledge.scope_profiles.create_profile_registry" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">create_profile_registry</span><span class="p">(</span><span class="n">facets</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">create_profile_registry</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
         <p>The <code>knowledge.query</code> and <code>knowledge.write</code> profiles; each allows every facet.</p>
 <p>Knowledge names no facet of its own: a conversation, a sub-thread or a host app's
-project is whatever <code>DIMENSION_REGISTRY</code> holds. <code>facets</code> defaults to those
-registered now. Knowledge checks a placement against <code>knowledge.write</code> before a
-write; <code>knowledge.query</code> is for a host's own checks, as a read's scope is typed.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="msflib.knowledge.scope_profiles.get_profile_registry" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">get_profile_registry</span>
-
-
-<a href="#msflib.knowledge.scope_profiles.get_profile_registry" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get_profile_registry</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>The profile registry for the facets registered now, built once per set of facets.</p>
-<p>A facet registered after knowledge was first used is in the next registry returned.</p>
+project is whatever <code>DIMENSION_REGISTRY</code> holds when a profile is read, a facet
+registered later included. Knowledge checks a placement against <code>knowledge.write</code>
+before a write; <code>knowledge.query</code> is for a host's own checks, as a read's scope is
+typed.</p>
 
 
     </div>
