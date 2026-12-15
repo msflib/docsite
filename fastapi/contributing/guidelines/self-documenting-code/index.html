@@ -3750,6 +3750,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#sdc-12-make-dependencies-visible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-12 · Make dependencies visible
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sdc-13-near-copies-of-a-private-helper-point-to-a-missing-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-13 · Near-copies of a private helper point to a missing method
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sdc-14-a-registrys-facade-may-read-it-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-14 · A registry's facade may read it directly
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4151,6 +4184,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#sdc-12-make-dependencies-visible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-12 · Make dependencies visible
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sdc-13-near-copies-of-a-private-helper-point-to-a-missing-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-13 · Near-copies of a private helper point to a missing method
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sdc-14-a-registrys-facade-may-read-it-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDC-14 · A registry's facade may read it directly
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4337,6 +4403,27 @@ docstring describing a dict.</p>
 <p>Add a short docstring to a public function or class when its contract isn't
 obvious from the name and types: what it raises, whether it commits, which
 events it emits, what it returns on a miss. Don't restate the signature.</p>
+<h3 id="sdc-12-make-dependencies-visible">SDC-12 · Make dependencies visible<a class="headerlink" href="#sdc-12-make-dependencies-visible" title="Permanent link">&para;</a></h3>
+<p>A function that reads a module-level registry, holder or client hides that
+dependency, and a test must patch it in every module that imported it. Prefer,
+in order: a method of the object's class (MOD-13); the object as a parameter or
+constructor argument; reading the instance once at the edge (a dependency, a
+constructor default, startup) and passing it on. SDC-14 is the one exception.
+Change code when you next touch it (STY-6), not in bulk.</p>
+<p>Reference: <code>DimensionCompiler(registry=...)</code> falls back to <code>DIMENSION_REGISTRY</code>
+once, in its constructor.</p>
+<h3 id="sdc-13-near-copies-of-a-private-helper-point-to-a-missing-method">SDC-13 · Near-copies of a private helper point to a missing method<a class="headerlink" href="#sdc-13-near-copies-of-a-private-helper-point-to-a-missing-method" title="Permanent link">&para;</a></h3>
+<p>When private helpers in two or more modules do nearly the same thing with one
+object, add that behaviour to the object's class once and call it from each
+place. A helper used by one function in one file is fine (MOD-4); a gap no
+single class owns follows ARC-6.</p>
+<h3 id="sdc-14-a-registrys-facade-may-read-it-directly">SDC-14 · A registry's facade may read it directly<a class="headerlink" href="#sdc-14-a-registrys-facade-may-read-it-directly" title="Permanent link">&para;</a></h3>
+<p>A method that is a registry's single entry point may read the module-level
+instance without taking it, so call sites stay short. Nothing else calls the
+registry; registering at import is not a call. A test registers an entry under
+its own key and removes it after, rather than replacing the registry.</p>
+<p>Reference: <code>TenantPlacement.of(row)</code>, <code>TenantPlacement.of_many(rows)</code> and
+<code>placement.build_columns(Model)</code> are the facade of <code>PLACEMENT_CONVERTER_REGISTRY</code>.</p>
 
 
 
