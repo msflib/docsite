@@ -9504,12 +9504,8 @@ acts as a permanent code-level override of the module default.  A value
 set under the namespaced name (<code>AUTH__ENABLE_SSO_AUTH</code> in the
 environment, or <code>AUTH={...}</code> passed to the constructor) is more specific
 and wins over the root field.</p>
-<p><code>request_override_allowlist</code> (optional) is a set of configuration keys that
-are allowed to be overridden in per-request contexts via <code>ScopedConfigService</code>.
-If not set (None), all keys are allowed. Set it to a non-empty set to constrain
-which keys can be mutated via untrusted request paths (e.g., to prevent setting
-secrets or critical config). The service validates overrides against this allowlist
-before applying them.</p>
+<p><code>request_override_allowlist</code> is the set of keys a request override may set
+(None allows any); another key raises <code>RequestOverrideError</code>.</p>
 
 
 
@@ -15238,6 +15234,23 @@ Defaults to 11520 minutes (8 days).</p>
             </td>
             <td>
                   <code>11520</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>claims</code>
+            </td>
+            <td>
+                  <code>Optional[<span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Extra claims; they cannot
+replace <code>typ</code> or <code>iat</code>, nor <code>exp</code> when an expiry is set.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>

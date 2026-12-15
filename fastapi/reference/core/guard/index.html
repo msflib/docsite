@@ -4611,13 +4611,17 @@ operation's profile lists are checked (membership, permission, role)::</p>
 )
 
 @router.get("")
-def list_items(envelope: ScopeEnvelope = Depends(get_operation_envelope("items.read"))): ...
+def list_items(
+    envelope: ScopeEnvelope = Depends(get_operation_envelope("items.read")),
+): ...
 </code></pre></div>
 
 <p>A route that needs one permission and has no operation of its own names the key::</p>
 <div class="codehilite"><pre><span></span><code>guard = build_guard(get_envelope=..., get_session=...)
 
-@router.get("", dependencies=[Depends(guard("notifications.manage", tier=RoleTier.tenant))])
+manage = guard("notifications.manage", tier=RoleTier.tenant)
+
+@router.get("", dependencies=[Depends(manage)])
 def list_items(): ...
 </code></pre></div>
 
@@ -4630,6 +4634,9 @@ level::</p>
     get_session=get_session,
     load_resource=node_action.get,
 )
+
+def read_node_id(node_id: int) -&gt; int:  # the path parameter
+    return node_id
 
 get_readable_node = node_guard("nodes.read", get_resource_id=read_node_id)
 

@@ -12838,6 +12838,55 @@ scope_map = compiler.compile_map(envelope, operation="items.search")
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>string_delimiter</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Separator between parts of a string key.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;/&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>string_style</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"key_value_pairs"</code> or <code>"values_only"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;key_value_pairs&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sentinel</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stands for a null value in a string key; it and
+<code>string_delimiter</code> may not contain each other.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="msflib.scope.compiler._NONE_SENTINEL">_NONE_SENTINEL</span></code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -18337,8 +18386,10 @@ answers 404. The account a row lives in is not compared: a grant decides it
         <p>A request's envelope, in the form that is saved with queued work.</p>
 <p>A job has no request. The request that queues it captures its envelope, the job's
 own row stores the text, and the job restores it::</p>
-<div class="codehilite"><pre><span></span><code>row.stored_envelope = StoredEnvelope.capture(envelope).dump()        # in the request
-envelope = StoredEnvelope.load(row.stored_envelope).restore(TenantScope)  # in the job
+<div class="codehilite"><pre><span></span><code># in the request
+row.stored_envelope = StoredEnvelope.capture(envelope).dump()
+# in the job
+envelope = StoredEnvelope.load(row.stored_envelope).restore(TenantScope)
 </code></pre></div>
 
 <p>It has the envelope's shape, less what only the request needs. <code>scope</code> holds every
@@ -19414,6 +19465,55 @@ deterministic and derived from the same canonical ordered shape.</p>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>string_delimiter</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Separator between parts of a string key.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;/&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>string_style</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"key_value_pairs"</code> or <code>"values_only"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;key_value_pairs&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sentinel</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stands for a null value in a string key; it and
+<code>string_delimiter</code> may not contain each other.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="msflib.scope.compiler._NONE_SENTINEL">_NONE_SENTINEL</span></code>
             </td>
           </tr>
       </tbody>
@@ -25257,9 +25357,8 @@ members or their values.</p>
     <div class="doc doc-contents ">
 
         <p>Dimension registry for the unified scope system.</p>
-<p>Scope dimensions are registered at application start-up.  The registry can
-be locked (via :meth:<code>lock</code>) to prevent further registrations at runtime;
-locking is optional and caller-controlled.</p>
+<p>Scope dimensions are registered at start-up, then <code>register_dimensions</code> locks
+the registry; <code>DimensionCompiler</code> compiles keys only against a locked one.</p>
 
 
 
@@ -26542,8 +26641,10 @@ call is kept.</p>
         <p>A request's envelope, in the form that is saved with queued work.</p>
 <p>A job has no request. The request that queues it captures its envelope, the job's
 own row stores the text, and the job restores it::</p>
-<div class="codehilite"><pre><span></span><code>row.stored_envelope = StoredEnvelope.capture(envelope).dump()        # in the request
-envelope = StoredEnvelope.load(row.stored_envelope).restore(TenantScope)  # in the job
+<div class="codehilite"><pre><span></span><code># in the request
+row.stored_envelope = StoredEnvelope.capture(envelope).dump()
+# in the job
+envelope = StoredEnvelope.load(row.stored_envelope).restore(TenantScope)
 </code></pre></div>
 
 <p>It has the envelope's shape, less what only the request needs. <code>scope</code> holds every

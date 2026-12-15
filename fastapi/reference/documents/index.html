@@ -7111,7 +7111,8 @@ loads the composed modules' dimensions itself: in a worker process,
 
     <div class="doc doc-contents ">
 
-        <p>dispatch_task: a <code>.delay(job_id)</code>-compatible handle used to dispatch
+        <p>Build the documents router: upload, list, read, download, delete and reindex.</p>
+<p>dispatch_task: a <code>.delay(job_id)</code>-compatible handle used to dispatch
 ingestion jobs to Celery. Defaults to
 <code>msflib.ingestion.celery.build_dispatch_task(settings)</code> (a
 producer-only Celery app -- no session_factory/task body needed, since
@@ -7130,8 +7131,10 @@ row. Required; a site without tenancy passes the default
 <code>RolePermissionResolver()</code> over <code>ROLE_PERMISSION_MAP</code>.</p>
 <p>The caller must be a member of the request's tenant and, when it has one, its
 workspace: the <code>documents.access</code> profile checks both with the checks registered
-in <code>MEMBERSHIP_CHECK_REGISTRY</code> (403 for a non-member). Declaring the router raises
-<code>ValueError</code> when either has no registered check.</p>
+in <code>MEMBERSHIP_CHECK_REGISTRY</code> (403 for a non-member). Declaring the router
+raises <code>ValueError</code> when either has no registered check. Upload and list also
+check the conversation and sub-thread the request names (<code>documents.upload</code>,
+<code>documents.list</code>).</p>
 
 
     </div>

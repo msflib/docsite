@@ -7049,8 +7049,7 @@ single process-wide app instance.</p>
 <p>session_factory: zero-argument context-manager factory returning a
 Session (e.g. <code>lambda: Session(engine)</code>). The worker is a separate
 process from the FastAPI app, so no request-scoped session dependency
-exists here -- this mirrors documents.router()'s make_background_session
-override for the same reason.</p>
+exists here.</p>
 
 
     </div>
@@ -10277,10 +10276,9 @@ them (<code>None</code> for work no request queued).</p>
         <p>Registry of pipeline stage chains, one per <code>pipeline_kind</code>.</p>
 <p>Follows the register/resolve/list pattern from
 <code>ai_core.services.chunking.registry.ChunkingRegistry</code>. Empty by default --
-this module owns the queue/registry mechanism only; concrete kinds
-(<code>text_document</code>, <code>graph_extraction</code>, <code>structured_record</code>) are
-registered by the consuming modules (documents, knowledge, others) as
-they migrate onto it.</p>
+this module owns the queue/registry mechanism only; concrete kinds are
+registered by the consuming modules: <code>text_document</code> by documents,
+<code>knowledge_extraction</code> and <code>knowledge_record</code> by knowledge.</p>
 
 
 
