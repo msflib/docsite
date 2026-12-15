@@ -4598,6 +4598,7 @@
 <li>Every process holds the same dimensions, so the application and its workers build the same keys.</li>
 </ul>
 <p>Tests lock the registry too, once registrations are done: <code>DIMENSION_REGISTRY.lock()</code> in a session fixture, or <code>registry.lock()</code> on a private one.</p>
+<p>A test that needs one more dimension registers it in <code>DIMENSION_REGISTRY</code> with <code>with msflib.tests.scope.scopes.with_dimensions(spec):</code>, and a test that needs one fewer uses <code>without_dimensions(name)</code>. <code>with_dimensions</code> lifts the lock for the block, and both restore the registry after. Every reader then sees the same registry, so a test does not replace <code>DIMENSION_REGISTRY</code> in the modules that import it.</p>
 </div>
 <h3 id="a-module-with-a-dimension-of-its-own">A module with a dimension of its own<a class="headerlink" href="#a-module-with-a-dimension-of-its-own" title="Permanent link">&para;</a></h3>
 <p>A module registers its dimensions at module scope in its <code>scope_profiles.py</code>, beside its profiles:</p>
