@@ -4035,17 +4035,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.scope.get_scope_ids" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_scope_ids
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.scope.no_workspace" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4615,17 +4604,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;check_workspace_tenant
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.scope.deps.get_scope_ids" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_scope_ids
       
     </span>
   </a>
@@ -10093,17 +10071,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#msflib.scope.get_scope_ids" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_scope_ids
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#msflib.scope.no_workspace" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10673,17 +10640,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;check_workspace_tenant
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#msflib.scope.deps.get_scope_ids" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_scope_ids
       
     </span>
   </a>
@@ -18856,65 +18812,6 @@ and <code>get_visitor_envelope</code> when <code>get_current_account_or_none</co
 <div class="doc doc-object doc-function">
 
 
-<h3 id="msflib.scope.get_scope_ids" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">get_scope_ids</span>
-
-
-<a href="#msflib.scope.get_scope_ids" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get_scope_ids</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            DependencyNamespace (msflib.api.DependencyNamespace)" href="../api/#msflib.api.DependencyNamespace">DependencyNamespace</a></span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Return dependencies that yield the caller's ids as plain ints.</p>
-<p>.. deprecated:: 0.3.0
-    Use <code>get_scope_dependencies</code> and read the typed scope from <code>envelope.scope</code>.
-    Removed in 0.4.0.</p>
-<p>One dependency per callable passed, so a router declares <code>tenant_id: int =
-Depends(ids.tenant_id)</code> instead of unpacking <code>tenant.id</code> in each endpoint. Each
-resolver is required to identify the caller: no account is answered with 401 and no
-tenant with 404, so an endpoint never filters on a missing id. A workspace that
-resolves to <code>None</code> is the workspace-less bucket, not "any workspace".</p>
-<p>A workspace of another tenant than the request's is answered with 404.</p>
-<p><code>get_current_workspace</code> comes with <code>get_current_tenant</code>: a workspace id never
-leaves this factory unpaired with its tenant, so passing one without the other
-raises <code>ValueError</code>.</p>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code>    DependencyNamespace exposing, for each callable given:</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <ul>
-<li><code>account_id</code> — <code>int</code>.</li>
-<li><code>tenant_id</code> — <code>int</code>.</li>
-<li><code>workspace_id</code> — <code>int | None</code>.</li>
-</ul>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h3 id="msflib.scope.no_workspace" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">no_workspace</span>
 
@@ -20462,65 +20359,6 @@ workspace-less bucket, not "any workspace".</p>
 <p>The workspace resolvers select by slug without a tenant, so every boundary that pairs
 the two calls this. 404 rather than 403 keeps other tenants' workspaces from being
 enumerated. A request with no workspace passes.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="msflib.scope.deps.get_scope_ids" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">get_scope_ids</span>
-
-
-<a href="#msflib.scope.deps.get_scope_ids" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get_scope_ids</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">get_current_tenant</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">get_current_workspace</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            DependencyNamespace (msflib.api.DependencyNamespace)" href="../api/#msflib.api.DependencyNamespace">DependencyNamespace</a></span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Return dependencies that yield the caller's ids as plain ints.</p>
-<p>.. deprecated:: 0.3.0
-    Use <code>get_scope_dependencies</code> and read the typed scope from <code>envelope.scope</code>.
-    Removed in 0.4.0.</p>
-<p>One dependency per callable passed, so a router declares <code>tenant_id: int =
-Depends(ids.tenant_id)</code> instead of unpacking <code>tenant.id</code> in each endpoint. Each
-resolver is required to identify the caller: no account is answered with 401 and no
-tenant with 404, so an endpoint never filters on a missing id. A workspace that
-resolves to <code>None</code> is the workspace-less bucket, not "any workspace".</p>
-<p>A workspace of another tenant than the request's is answered with 404.</p>
-<p><code>get_current_workspace</code> comes with <code>get_current_tenant</code>: a workspace id never
-leaves this factory unpaired with its tenant, so passing one without the other
-raises <code>ValueError</code>.</p>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code>    DependencyNamespace exposing, for each callable given:</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <ul>
-<li><code>account_id</code> — <code>int</code>.</li>
-<li><code>tenant_id</code> — <code>int</code>.</li>
-<li><code>workspace_id</code> — <code>int | None</code>.</li>
-</ul>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
 
 
     </div>
