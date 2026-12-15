@@ -4311,9 +4311,14 @@
 <td><code>false</code></td>
 <td>When <code>true</code>, each document's vector store is resolved through the AI vector-store profiles for the scope its ingestion job was queued with, instead of one process-wide store.</td>
 </tr>
+<tr>
+<td><code>COST_BEARING_ACCOUNT</code></td>
+<td><code>caller</code></td>
+<td>Whose account a job on a document works in, for its AI settings and its per-request vector store. <code>caller</code> is whoever asked for the work, the default. <code>owner</code> is the document's owner, so a shared document is indexed and extracted with the owner's settings even when a member it is shared with changed it. With bring-your-own-key settings, <code>owner</code> means the owner pays for work they did not start. The caller stays the job's principal either way, and the job keeps the facets it was queued with, such as its conversation. Knowledge's document extraction reads it too. With per-request vector stores, a replace or delete cleans the store of the account it resolves now, so set it before documents are indexed: chunks indexed under the other account's store stay there</td>
+</tr>
 </tbody>
 </table>
-<p>Flat aliases exist for all four keys. With subclassed settings use the flat names (<code>QUEUE_ENABLED=false</code>, <code>MAX_INGEST_BYTES=...</code>); <code>DOCUMENTS__QUEUE_ENABLED</code> is only read when you declare <code>DOCUMENTS: DocumentsSettings = DocumentsSettings()</code> as a field. Both were checked. The flat alias <code>ENABLED</code> is shared with the other modules that declare it, so with documents and drivelink both composed as nested fields <code>DOCUMENTS__ENABLED=false</code> was ignored while <code>DRIVELINK__ENABLED=false</code> switched off both; set the field in code instead, for example <code>DocumentsSettings(ENABLED=False)</code>.</p>
+<p>Flat aliases exist for all five keys. With subclassed settings use the flat names (<code>QUEUE_ENABLED=false</code>, <code>MAX_INGEST_BYTES=...</code>); <code>DOCUMENTS__QUEUE_ENABLED</code> is only read when you declare <code>DOCUMENTS: DocumentsSettings = DocumentsSettings()</code> as a field. Both were checked. The flat alias <code>ENABLED</code> is shared with the other modules that declare it, so with documents and drivelink both composed as nested fields <code>DOCUMENTS__ENABLED=false</code> was ignored while <code>DRIVELINK__ENABLED=false</code> switched off both; set the field in code instead, for example <code>DocumentsSettings(ENABLED=False)</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Behaviour may change (<a href="https://github.com/msflib/fastapi/issues/280">#280</a>)</p>
 <p>The <code>NAMESPACE__KEY</code> environment variable style only works for settings composed as a field, not for subclassed hosts. This may change.</p>

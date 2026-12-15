@@ -3186,6 +3186,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-choose-whose-account-works-on-a-shared-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: choose whose account works on a shared document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4235,6 +4246,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#documents-choose-whose-account-works-on-a-shared-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents: choose whose account works on a shared document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documents-the-upload-service-commits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4510,6 +4532,11 @@
 <li><strong>Reserved keys</strong>: <code>source_metadata</code> may not name any registered facet. A facet may not be named like a key written on a chunk: ai_core's (<code>CHUNK_METADATA_KEYS</code> in <code>msflib.ai_core.scope_profiles</code>: <code>document_type</code>, <code>source_id</code>, <code>chunk_index</code> and the like) or documents' (<code>DOCUMENT_METADATA_KEYS</code> in <code>msflib.documents.scope_profiles</code>: <code>path</code>, <code>mime_type</code> and the like). Both modules reserve them with the new <code>DIMENSION_REGISTRY.reserve_facet_names(names, holder=...)</code>, so registering such a facet raises <code>DimensionConflictError</code> at startup.</li>
 <li><strong>Profiles</strong>: <code>aicore.retrieval</code> and <code>aicore.caller</code> allow every registered facet (<code>ALL_FACETS</code>), including one registered after ai_core was imported.</li>
 <li><strong>Backends without native missing-key filters</strong> (Chroma, Pinecone, Milvus): the <code>__null__</code> marker is written for every registered facet, and writing <code>__null__</code> as a facet value raises <code>ValueError</code> on every backend. Content indexed before a facet was registered has no marker for it, and a search on these backends then finds none of it. <strong>Re-index</strong> documents and other content after upgrading, and again after registering a new facet. On pgvector, Qdrant, Weaviate and FAISS such content reads as general on the new facet, unless the facet's <code>null_match</code> is <code>exact</code>: then only a request that holds no value on the facet reads it, until it is re-indexed.</li>
+</ul>
+<h2 id="documents-choose-whose-account-works-on-a-shared-document">Documents: choose whose account works on a shared document<a class="headerlink" href="#documents-choose-whose-account-works-on-a-shared-document" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>New</strong>: <code>DOCUMENTS.COST_BEARING_ACCOUNT</code> (<code>caller</code> by default, or <code>owner</code>). With <code>owner</code>, a document's job, and knowledge's extraction of it, use the owner's account for AI settings and the per-request vector store, not the account of the member who changed it. Nothing changes with the default. Knowledge's document extraction now reads <code>DOCUMENTS</code> settings, so a host that registers it declares <code>DocumentsSettings</code> (it already does when it runs documents).</li>
+<li><strong>Choose it before indexing</strong>: with <code>RESOLVE_VECTOR_STORE_PER_REQUEST</code> on, a document's later replace or delete cleans the vector store of the account the setting resolves at that time. Chunks indexed while it named the other account stay in that account's store and stay searchable there; switching it on a site with indexed documents leaves those chunks behind.</li>
 </ul>
 <h2 id="documents-the-upload-service-commits">Documents: the upload service commits<a class="headerlink" href="#documents-the-upload-service-commits" title="Permanent link">&para;</a></h2>
 <ul>
