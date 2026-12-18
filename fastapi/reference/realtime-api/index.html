@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -4229,7 +4229,11 @@
 
 
 <a href="#msflib.realtime_api.deps.ChannelGuard" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ChannelGuard</span><span class="p">(</span><span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime_api.scope_profiles.PROFILE_REGISTRY">PROFILE_REGISTRY</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ChannelKindRegistry (msflib.realtime.channels.ChannelKindRegistry)" href="../core/realtime/#msflib.realtime.channels.ChannelKindRegistry">ChannelKindRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime.channels.CHANNEL_KIND_REGISTRY">CHANNEL_KIND_REGISTRY</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ChannelGuard</span><span class="p">(</span>
+    <span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime_api.scope_profiles.PROFILE_REGISTRY">PROFILE_REGISTRY</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">kinds</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ChannelKindRegistry (msflib.realtime.channels.ChannelKindRegistry)" href="../core/realtime/#msflib.realtime.channels.ChannelKindRegistry">ChannelKindRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime.channels.CHANNEL_KIND_REGISTRY">CHANNEL_KIND_REGISTRY</span></span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4271,12 +4275,16 @@ membership check.</p>
 
 
 <a href="#msflib.realtime_api.deps.ChannelGuard.check" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../core/scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+   (msflib.scope.ScopeEnvelope)" href="../core/scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span>
+    <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4387,7 +4395,16 @@ when the router is built; it defaults to <code>CHANNEL_KIND_REGISTRY</code>.</p>
 
 
 <a href="#msflib.realtime_api.router.router" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">hub</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RealtimeHub (msflib.realtime.hub.RealtimeHub)" href="../core/realtime/#msflib.realtime.hub.RealtimeHub">RealtimeHub</a></span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">signer</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TicketSigner (msflib.realtime.auth.TicketSigner)" href="../core/realtime/#msflib.realtime.auth.TicketSigner">TicketSigner</a></span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n"><span title="msflib.realtime.config.RealtimeSettings">RealtimeSettings</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime_api.scope_profiles.PROFILE_REGISTRY">PROFILE_REGISTRY</span></span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ChannelKindRegistry (msflib.realtime.channels.ChannelKindRegistry)" href="../core/realtime/#msflib.realtime.channels.ChannelKindRegistry">ChannelKindRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime.channels.CHANNEL_KIND_REGISTRY">CHANNEL_KIND_REGISTRY</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="fastapi.APIRouter">APIRouter</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">router</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">hub</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RealtimeHub (msflib.realtime.hub.RealtimeHub)" href="../core/realtime/#msflib.realtime.hub.RealtimeHub">RealtimeHub</a></span><span class="p">,</span>
+    <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">signer</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TicketSigner (msflib.realtime.auth.TicketSigner)" href="../core/realtime/#msflib.realtime.auth.TicketSigner">TicketSigner</a></span><span class="p">,</span>
+    <span class="n">settings</span><span class="p">:</span> <span class="n"><span title="msflib.realtime.config.RealtimeSettings">RealtimeSettings</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime_api.scope_profiles.PROFILE_REGISTRY">PROFILE_REGISTRY</span></span><span class="p">,</span>
+    <span class="n">kinds</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ChannelKindRegistry (msflib.realtime.channels.ChannelKindRegistry)" href="../core/realtime/#msflib.realtime.channels.ChannelKindRegistry">ChannelKindRegistry</a></span> <span class="o">=</span> <span class="n"><span title="msflib.realtime.channels.CHANNEL_KIND_REGISTRY">CHANNEL_KIND_REGISTRY</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="fastapi.APIRouter">APIRouter</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4537,7 +4554,9 @@ names in <code>dimension</code>.</p>
 
 
 <a href="#msflib.realtime_api.scope_profiles.register_subscribe_profile" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">register_subscribe_profile</span><span class="p">(</span><span class="n">dimension</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">register_subscribe_profile</span><span class="p">(</span>
+    <span class="n">dimension</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../core/scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">

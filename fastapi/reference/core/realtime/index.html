@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -5154,7 +5154,12 @@ open, so a membership that ends mid-stream takes effect on the next ticket.</p>
   </span>
 
 <a href="#msflib.realtime.auth.Ticket" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Ticket</span><span class="p">(</span><span class="n">account_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n">tenant_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="frozenset">frozenset</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span> <span class="n">expires_at</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">Ticket</span><span class="p">(</span>
+    <span class="n">account_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span>
+    <span class="n">tenant_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span>
+    <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="frozenset">frozenset</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+    <span class="n">expires_at</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5201,7 +5206,11 @@ open, so a membership that ends mid-stream takes effect on the next ticket.</p>
 
 
 <a href="#msflib.realtime.auth.TicketSigner" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">TicketSigner</span><span class="p">(</span><span class="n">secret</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span> <span class="n">algorithm</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'HS256'</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">TicketSigner</span><span class="p">(</span>
+    <span class="n">secret</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">ttl_seconds</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">60</span><span class="p">,</span>
+    <span class="n">algorithm</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"HS256"</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5241,12 +5250,14 @@ short and send them only over TLS.</p>
 
 
 <a href="#msflib.realtime.auth.TicketSigner.issue" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">issue</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">issue</span><span class="p">(</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
+   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5352,12 +5363,17 @@ channel no kind claims is denied.</p>
   </span>
 
 <a href="#msflib.realtime.channels.ChannelKind" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ChannelKind</span><span class="p">(</span><span class="n">prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">scope_class</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            TenantScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ChannelKind</span><span class="p">(</span>
+    <span class="n">prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">scope_class</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            TenantScope
 
 
   
       dataclass
-   (msflib.scope.TenantScope)" href="../scope/#msflib.scope.TenantScope">TenantScope</a></span><span class="p">],</span> <span class="n">dimension</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">is_in_scope</span><span class="p">:</span> <span class="n"><span title="msflib.realtime.channels.ScopeCheck">ScopeCheck</span></span><span class="p">)</span>
+   (msflib.scope.TenantScope)" href="../scope/#msflib.scope.TenantScope">TenantScope</a></span><span class="p">],</span>
+    <span class="n">dimension</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">is_in_scope</span><span class="p">:</span> <span class="n"><span title="msflib.realtime.channels.ScopeCheck">ScopeCheck</span></span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5418,12 +5434,14 @@ names is inside its scope, the check the module's HTTP selector runs (SCP-3).</p
 
 
 <a href="#msflib.realtime.channels.ChannelKind.select" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">select</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">select</span><span class="p">(</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
@@ -5767,7 +5785,11 @@ names is inside its scope, the check the module's HTTP selector runs (SCP-3).</p
 
 
 <a href="#msflib.realtime.events.EventBackend.subscribe" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">subscribe</span><span class="p">(</span><span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">last_event_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">replay_only</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.AsyncIterator">AsyncIterator</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            StoredEvent
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">subscribe</span><span class="p">(</span>
+    <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">last_event_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">replay_only</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.AsyncIterator">AsyncIterator</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            StoredEvent
 
 
   
@@ -5918,7 +5940,9 @@ names is inside its scope, the check the module's HTTP selector runs (SCP-3).</p
 
 
 <a href="#msflib.realtime.hub.RealtimeHub.emit" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">emit</span><span class="p">(</span><span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">emit</span><span class="p">(</span>
+    <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6233,7 +6257,15 @@ Callable from sync code and from any thread.</p>
 
 
 <a href="#msflib.realtime.redis.RedisBackend" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RedisBackend</span><span class="p">(</span><span class="n">host</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">password</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">history</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">block_ms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">15000</span><span class="p">,</span> <span class="n">approximate_trim</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">key_prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'realtime:'</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RedisBackend</span><span class="p">(</span>
+    <span class="n">host</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">port</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">password</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">history</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="n">block_ms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">15000</span><span class="p">,</span>
+    <span class="n">approximate_trim</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">key_prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"realtime:"</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6367,7 +6399,14 @@ before each request, or from an autouse fixture.</p>
 
 
 <a href="#msflib.realtime.testing.read_sse_events" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_sse_events</span><span class="p">(</span><span class="n">client</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">headers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_sse_events</span><span class="p">(</span>
+    <span class="n">client</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+    <span class="n">url</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">params</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">headers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6464,7 +6503,15 @@ read an endless stream); skips keep-alive comments and the initial <code>retry</
 
 
 <a href="#msflib.realtime.transports.sse.sse_response" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sse_response</span><span class="p">(</span><span class="n">hub</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RealtimeHub (msflib.realtime.hub.RealtimeHub)" href="#msflib.realtime.hub.RealtimeHub">RealtimeHub</a></span><span class="p">,</span> <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">last_event_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">replay_only</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">retry_ms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">3000</span><span class="p">,</span> <span class="n">ping_seconds</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">15</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="sse_starlette.sse.EventSourceResponse">EventSourceResponse</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sse_response</span><span class="p">(</span>
+    <span class="n">hub</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RealtimeHub (msflib.realtime.hub.RealtimeHub)" href="#msflib.realtime.hub.RealtimeHub">RealtimeHub</a></span><span class="p">,</span>
+    <span class="n">channel</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">last_event_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">replay_only</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">retry_ms</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">3000</span><span class="p">,</span>
+    <span class="n">ping_seconds</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">15</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="sse_starlette.sse.EventSourceResponse">EventSourceResponse</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">

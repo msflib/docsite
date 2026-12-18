@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -4818,7 +4818,17 @@ stage on an envelope an endpoint already holds, and answers as the dependency do
 
 
 <a href="#msflib.guard.deps.ResourceGuard" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ResourceGuard</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_operation_envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            OperationEnvelopeFactory (msflib.guard.deps.OperationEnvelopeFactory)" href="#msflib.guard.deps.OperationEnvelopeFactory">OperationEnvelopeFactory</a></span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">load_resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.RowLoader">RowLoader</span></span><span class="p">,</span> <span class="n">bind_constraint</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ResourceGuard</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">get_operation_envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            OperationEnvelopeFactory (msflib.guard.deps.OperationEnvelopeFactory)" href="#msflib.guard.deps.OperationEnvelopeFactory">OperationEnvelopeFactory</a></span><span class="p">,</span>
+    <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">load_resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.RowLoader">RowLoader</span></span><span class="p">,</span>
+    <span class="n">bind_constraint</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[</span>
+        <span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span>
+    <span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4887,12 +4897,18 @@ a constraint left without its source (<code>SourcedConstraint.check_ready</code>
 
 
 <a href="#msflib.guard.deps.ResourceGuard.check" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check</span><span class="p">(</span><span class="n">operation</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check</span><span class="p">(</span>
+    <span class="n">operation</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span>
+   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span>
+    <span class="n">resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4924,7 +4940,9 @@ as its dependency would, then <code>resource</code> as <code>check_resource</cod
 
 
 <a href="#msflib.guard.deps.check_constraint_sources" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check_constraint_sources</span><span class="p">(</span><span class="n">constraint</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check_constraint_sources</span><span class="p">(</span>
+    <span class="n">constraint</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4951,7 +4969,13 @@ for its dimension, unless the constraint is <code>owner_optional</code>.</p>
 
 
 <a href="#msflib.guard.deps.build_operation_envelope_factory" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_operation_envelope_factory</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            OperationEnvelopeFactory (msflib.guard.deps.OperationEnvelopeFactory)" href="#msflib.guard.deps.OperationEnvelopeFactory">OperationEnvelopeFactory</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_operation_envelope_factory</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">profile_registry</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ProfileRegistry (msflib.scope.ProfileRegistry)" href="../scope/#msflib.scope.ProfileRegistry">ProfileRegistry</a></span><span class="p">,</span>
+    <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            OperationEnvelopeFactory (msflib.guard.deps.OperationEnvelopeFactory)" href="#msflib.guard.deps.OperationEnvelopeFactory">OperationEnvelopeFactory</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5022,7 +5046,12 @@ built once per envelope source and facet sources.</p>
 
 
 <a href="#msflib.guard.deps.build_guard" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_guard</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            Guard (msflib.guard.deps.Guard)" href="#msflib.guard.deps.Guard">Guard</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_guard</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">get_envelope</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            Guard (msflib.guard.deps.Guard)" href="#msflib.guard.deps.Guard">Guard</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5058,12 +5087,18 @@ registered, locked role lookup.</p>
 
 
 <a href="#msflib.guard.deps.check_resource" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check_resource</span><span class="p">(</span><span class="n">evaluator</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConstraintEvaluator (msflib.scope.ConstraintEvaluator)" href="../scope/#msflib.scope.ConstraintEvaluator">ConstraintEvaluator</a></span><span class="p">,</span> <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">check_resource</span><span class="p">(</span>
+    <span class="n">evaluator</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConstraintEvaluator (msflib.scope.ConstraintEvaluator)" href="../scope/#msflib.scope.ConstraintEvaluator">ConstraintEvaluator</a></span><span class="p">,</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="n">resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span>
+   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span>
+    <span class="n">resource</span><span class="p">:</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.guard.deps.Row">Row</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5132,7 +5167,16 @@ for <code>ScopeEnvelope.with_facets</code>. It decides no access: the profile's 
 
 
 <a href="#msflib.guard.facets.find_facet_values" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">find_facet_values</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n"><span title="starlette.requests.Request">Request</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span> <span class="n">sources</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            FacetSource (msflib.scope.profiles.FacetSource)" href="../scope/#msflib.scope.profiles.FacetSource">FacetSource</a></span><span class="p">],</span> <span class="n">form</span><span class="p">:</span> <span class="n"><span title="starlette.datastructures.FormData">FormData</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="n"><span title="bytes">bytes</span></span> <span class="o">=</span> <span class="sa">b</span><span class="s1">''</span><span class="p">,</span> <span class="n">listed</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">where</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'a request'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="msflib.scope.facets.FacetValue">FacetValue</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">find_facet_values</span><span class="p">(</span>
+    <span class="n">request</span><span class="p">:</span> <span class="n"><span title="starlette.requests.Request">Request</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+    <span class="n">sources</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            FacetSource (msflib.scope.profiles.FacetSource)" href="../scope/#msflib.scope.profiles.FacetSource">FacetSource</a></span><span class="p">],</span>
+    <span class="n">form</span><span class="p">:</span> <span class="n"><span title="starlette.datastructures.FormData">FormData</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">body</span><span class="p">:</span> <span class="n"><span title="bytes">bytes</span></span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="p">,</span>
+    <span class="n">listed</span><span class="p">:</span> <span class="n"><span title="collections.abc.Collection">Collection</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">where</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"a request"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="msflib.scope.facets.FacetValue">FacetValue</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5327,7 +5371,11 @@ ROLE_PERMISSION_MAP.register(
 
 
 <a href="#msflib.guard.resolvers.RolePermissionResolver" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RolePermissionResolver</span><span class="p">(</span><span class="n">role_permission_map</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RolePermissionMap (msflib.guard.registry.RolePermissionMap)" href="#msflib.guard.registry.RolePermissionMap">RolePermissionMap</a></span> <span class="o">=</span> <span class="n"><span title="msflib.guard.registry.ROLE_PERMISSION_MAP">ROLE_PERMISSION_MAP</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">role_lookup_holder</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleLookupHolder (msflib.scope.RoleLookupHolder)" href="../scope/#msflib.scope.RoleLookupHolder">RoleLookupHolder</a></span> <span class="o">=</span> <span class="n"><span title="msflib.scope.ROLE_LOOKUP_HOLDER">ROLE_LOOKUP_HOLDER</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RolePermissionResolver</span><span class="p">(</span>
+    <span class="n">role_permission_map</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RolePermissionMap (msflib.guard.registry.RolePermissionMap)" href="#msflib.guard.registry.RolePermissionMap">RolePermissionMap</a></span> <span class="o">=</span> <span class="n"><span title="msflib.guard.registry.ROLE_PERMISSION_MAP">ROLE_PERMISSION_MAP</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">role_lookup_holder</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleLookupHolder (msflib.scope.RoleLookupHolder)" href="../scope/#msflib.scope.RoleLookupHolder">RoleLookupHolder</a></span> <span class="o">=</span> <span class="n"><span title="msflib.scope.ROLE_LOOKUP_HOLDER">ROLE_LOOKUP_HOLDER</span></span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5552,7 +5600,9 @@ role passes where there is no tenant, or no workspace to hold a workspace role.<
 
 
 <a href="#msflib.guard.scope.TierGrantConstraint" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">TierGrantConstraint</span><span class="p">(</span><span class="n">tier</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleTier (msflib.scope.RoleTier)" href="../scope/#msflib.scope.RoleTier">RoleTier</a></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">grant</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">TierGrantConstraint</span><span class="p">(</span>
+    <span class="n">tier</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleTier (msflib.scope.RoleTier)" href="../scope/#msflib.scope.RoleTier">RoleTier</a></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">grant</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5622,7 +5672,11 @@ one that denied or allowed, under that constraint's name.</p>
 
 
 <a href="#msflib.guard.scope.build_check_evaluator" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_check_evaluator</span><span class="p">(</span><span class="n">constraints</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConstraintEvaluator (msflib.scope.ConstraintEvaluator)" href="../scope/#msflib.scope.ConstraintEvaluator">ConstraintEvaluator</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">build_check_evaluator</span><span class="p">(</span>
+    <span class="n">constraints</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ScopeConstraint (msflib.scope.ScopeConstraint)" href="../scope/#msflib.scope.ScopeConstraint">ScopeConstraint</a></span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">enforcement</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConstraintEvaluator (msflib.scope.ConstraintEvaluator)" href="../scope/#msflib.scope.ConstraintEvaluator">ConstraintEvaluator</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5643,12 +5697,14 @@ one that denied or allowed, under that constraint's name.</p>
 
 
 <a href="#msflib.guard.scope.narrow_envelope" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">narrow_envelope</span><span class="p">(</span><span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">narrow_envelope</span><span class="p">(</span>
+    <span class="n">envelope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   
       dataclass
-   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tier</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleTier (msflib.scope.RoleTier)" href="../scope/#msflib.scope.RoleTier">RoleTier</a></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
+   (msflib.scope.ScopeEnvelope)" href="../scope/#msflib.scope.ScopeEnvelope">ScopeEnvelope</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tier</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            RoleTier (msflib.scope.RoleTier)" href="../scope/#msflib.scope.RoleTier">RoleTier</a></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            ScopeEnvelope
 
 
   

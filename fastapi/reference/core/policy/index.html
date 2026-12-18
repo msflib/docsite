@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -4577,7 +4577,11 @@ but this default envelope gives a consistent baseline contract.</p>
 
 
 <a href="#msflib.policy.PolicyResolutionService" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">tier_reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TierValuesReader (msflib.policy.resolution.TierValuesReader)" href="#msflib.policy.resolution.TierValuesReader">TierValuesReader</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">decision_logger</span><span class="p">:</span> <span class="n"><span title="msflib.policy.logging.PolicyDecisionLogger">PolicyDecisionLogger</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionService</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">tier_reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TierValuesReader (msflib.policy.resolution.TierValuesReader)" href="#msflib.policy.resolution.TierValuesReader">TierValuesReader</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">decision_logger</span><span class="p">:</span> <span class="n"><span title="msflib.policy.logging.PolicyDecisionLogger">PolicyDecisionLogger</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4616,12 +4620,20 @@ but this default envelope gives a consistent baseline contract.</p>
 
 
 <a href="#msflib.policy.PolicyResolutionService.resolve_module_settings" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_module_settings</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_module_settings</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">trace_policy_field</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">trace_policy_field</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
 
 
   
@@ -4652,7 +4664,14 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.PolicyResolutionService.load_policy_field" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load_policy_field</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load_policy_field</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4672,12 +4691,23 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.PolicyResolutionService.resolve_policy_field" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_policy_field</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_policy_field</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
 
 
   
@@ -4715,12 +4745,16 @@ settings class lacks when a decision is logged.</p>
   </span>
 
 <a href="#msflib.policy.PolicyResolutionTrace" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionTrace</span><span class="p">(</span><span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">winning_layers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">],</span> <span class="n">rejected_overrides</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            RejectedOverride
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionTrace</span><span class="p">(</span>
+    <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">winning_layers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">],</span>
+    <span class="n">rejected_overrides</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            RejectedOverride
 
 
   
       dataclass
-   (msflib.policy.resolution.RejectedOverride)" href="#msflib.policy.resolution.RejectedOverride">RejectedOverride</a></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">())</span>
+   (msflib.policy.resolution.RejectedOverride)" href="#msflib.policy.resolution.RejectedOverride">RejectedOverride</a></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4771,7 +4805,9 @@ settings class lacks when a decision is logged.</p>
   </span>
 
 <a href="#msflib.policy.RejectedOverride" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RejectedOverride</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RejectedOverride</span><span class="p">(</span>
+    <span class="n">source</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n"><span title="str">str</span></span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4857,12 +4893,14 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.TierValuesReader.read_tier_values" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_tier_values</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_tier_values</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            SettingsLayer
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            SettingsLayer
 
 
   
@@ -4896,7 +4934,14 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.validate_policy_mapping" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_policy_mapping</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_policy_mapping</span><span class="p">(</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5043,7 +5088,9 @@ but this default envelope gives a consistent baseline contract.</p>
   </span>
 
 <a href="#msflib.policy.resolution.RejectedOverride" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RejectedOverride</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RejectedOverride</span><span class="p">(</span>
+    <span class="n">source</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="n"><span title="str">str</span></span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5094,12 +5141,16 @@ but this default envelope gives a consistent baseline contract.</p>
   </span>
 
 <a href="#msflib.policy.resolution.PolicyResolutionTrace" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionTrace</span><span class="p">(</span><span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">winning_layers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">],</span> <span class="n">rejected_overrides</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            RejectedOverride
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionTrace</span><span class="p">(</span>
+    <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">winning_layers</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConfigLayer (msflib.core.config.ConfigLayer)" href="../core/#msflib.core.config.ConfigLayer">ConfigLayer</a></span><span class="p">],</span>
+    <span class="n">rejected_overrides</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            RejectedOverride
 
 
   
       dataclass
-   (msflib.policy.resolution.RejectedOverride)" href="#msflib.policy.resolution.RejectedOverride">RejectedOverride</a></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">())</span>
+   (msflib.policy.resolution.RejectedOverride)" href="#msflib.policy.resolution.RejectedOverride">RejectedOverride</a></span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="list">list</span></span><span class="p">(),</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5185,12 +5236,14 @@ but this default envelope gives a consistent baseline contract.</p>
 
 
 <a href="#msflib.policy.resolution.TierValuesReader.read_tier_values" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_tier_values</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">read_tier_values</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            SettingsLayer
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            SettingsLayer
 
 
   
@@ -5224,7 +5277,11 @@ but this default envelope gives a consistent baseline contract.</p>
 
 
 <a href="#msflib.policy.resolution.PolicyResolutionService" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionService</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">tier_reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TierValuesReader (msflib.policy.resolution.TierValuesReader)" href="#msflib.policy.resolution.TierValuesReader">TierValuesReader</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">decision_logger</span><span class="p">:</span> <span class="n"><span title="msflib.policy.logging.PolicyDecisionLogger">PolicyDecisionLogger</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PolicyResolutionService</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">tier_reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TierValuesReader (msflib.policy.resolution.TierValuesReader)" href="#msflib.policy.resolution.TierValuesReader">TierValuesReader</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">decision_logger</span><span class="p">:</span> <span class="n"><span title="msflib.policy.logging.PolicyDecisionLogger">PolicyDecisionLogger</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5263,12 +5320,20 @@ but this default envelope gives a consistent baseline contract.</p>
 
 
 <a href="#msflib.policy.resolution.PolicyResolutionService.resolve_module_settings" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_module_settings</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_module_settings</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">trace_policy_field</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">trace_policy_field</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
 
 
   
@@ -5299,7 +5364,14 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.resolution.PolicyResolutionService.load_policy_field" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load_policy_field</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">load_policy_field</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5319,12 +5391,23 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.resolution.PolicyResolutionService.resolve_policy_field" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_policy_field</span><span class="p">(</span><span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_policy_field</span><span class="p">(</span>
+    <span class="n">module_settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ModuleSettingsBase (msflib.core.config.ModuleSettingsBase)" href="../core/#msflib.core.config.ModuleSettingsBase">ModuleSettingsBase</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scope</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AccountScope
 
 
   
       dataclass
-   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
+   (msflib.scope.AccountScope)" href="../scope/#msflib.scope.AccountScope">AccountScope</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_override</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">request_id</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n"><a class="autorefs autorefs-internal" title="            PolicyResolutionTrace
 
 
   
@@ -5358,7 +5441,14 @@ settings class lacks when a decision is logged.</p>
 
 
 <a href="#msflib.policy.resolution.validate_policy_mapping" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_policy_mapping</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">validate_policy_mapping</span><span class="p">(</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="n"><span title="type">type</span></span><span class="p">[</span><span class="n"><span title="pydantic.BaseModel">BaseModel</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="n"><span title="pydantic.TypeAdapter">TypeAdapter</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">

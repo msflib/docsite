@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -2689,6 +2689,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.db.transactions.is_serialization_failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;is_serialization_failure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.db.transactions.raise_on_serialization_failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;raise_on_serialization_failure
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5166,6 +5188,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#msflib.db.transactions.is_serialization_failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;is_serialization_failure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#msflib.db.transactions.raise_on_serialization_failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;raise_on_serialization_failure
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5275,7 +5319,9 @@ of unknown length goes through <code>select_in</code> (or <code>split</code> whe
 
 
 <a href="#msflib.db.batching.split" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">split</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="msflib.db.batching.Value">Value</span></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.batching.BATCH_SIZE">BATCH_SIZE</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="msflib.db.batching.Value">Value</span></span><span class="p">]]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">split</span><span class="p">(</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="msflib.db.batching.Value">Value</span></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.batching.BATCH_SIZE">BATCH_SIZE</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="msflib.db.batching.Value">Value</span></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5295,7 +5341,14 @@ of unknown length goes through <code>select_in</code> (or <code>split</code> whe
 
 
 <a href="#msflib.db.batching.select_in" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">select_in</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span> <span class="n">stmt</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.sql.Select">Select</span></span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.batching.BATCH_SIZE">BATCH_SIZE</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">select_in</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span>
+    <span class="n">stmt</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.sql.Select">Select</span></span><span class="p">,</span>
+    <span class="n">column</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.batching.BATCH_SIZE">BATCH_SIZE</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5383,12 +5436,22 @@ exit code 0 means there is nothing to do, 3 means changes are pending.</p>
 
 
 <a href="#msflib.db.cli.run_initial_data_cli" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_initial_data_cli</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_initial_data_cli</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
 
 
   
       dataclass
-   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">environment</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">argv</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Migrate the database and seed the initial data.'</span><span class="p">,</span> <span class="n">reset</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">],</span> <span class="n"><span title="object">object</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="n">environment</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">argv</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">description</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"Migrate the database and seed the initial data."</span><span class="p">,</span>
+    <span class="n">reset</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">],</span> <span class="n"><span title="object">object</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5450,7 +5513,12 @@ it must still call :func:<code>~msflib.db.reset.reset_database</code>.</p>
 
 
 <a href="#msflib.db.init_db.init_db" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">init_db</span><span class="p">(</span><span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlmodel.MetaData">MetaData</span></span><span class="p">,</span> <span class="n">create_tables</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seeder_config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            SeederConfig (msflib.seed.schema.SeederConfig)" href="../seed/#msflib.seed.schema.SeederConfig">SeederConfig</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">init_db</span><span class="p">(</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlmodel.MetaData">MetaData</span></span><span class="p">,</span>
+    <span class="n">create_tables</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">seeder_config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            SeederConfig (msflib.seed.schema.SeederConfig)" href="../seed/#msflib.seed.schema.SeederConfig">SeederConfig</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5543,7 +5611,9 @@ from a query parameter or an environment variable) go through
 
 
 <a href="#msflib.db.limits.resolve_integer_bounds" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_integer_bounds</span><span class="p">(</span><span class="n">column_type</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.types.TypeEngine">TypeEngine</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_integer_bounds</span><span class="p">(</span>
+    <span class="n">column_type</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.types.TypeEngine">TypeEngine</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="n"><span title="str">str</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5680,7 +5750,15 @@ not wrapped: they propagate unchanged, after the migration has been rolled back.
   </span>
 
 <a href="#msflib.db.migrations.MigrationConfig" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">MigrationConfig</span><span class="p">(</span><span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span><span class="p">,</span> <span class="n">script_location</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span> <span class="n">baseline_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fresh_database</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s1">'create_all'</span><span class="p">,</span> <span class="s1">'upgrade'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'create_all'</span><span class="p">,</span> <span class="n">advisory_lock_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.migrations.DEFAULT_ADVISORY_LOCK_ID">DEFAULT_ADVISORY_LOCK_ID</span></span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">MigrationConfig</span><span class="p">(</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span><span class="p">,</span>
+    <span class="n">script_location</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">baseline_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fresh_database</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span>
+        <span class="s2">"create_all"</span><span class="p">,</span> <span class="s2">"upgrade"</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="s2">"create_all"</span><span class="p">,</span>
+    <span class="n">advisory_lock_id</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="msflib.db.migrations.DEFAULT_ADVISORY_LOCK_ID">DEFAULT_ADVISORY_LOCK_ID</span></span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5795,7 +5873,15 @@ used by standalone <code>alembic</code> commands.</p>
   </span>
 
 <a href="#msflib.db.migrations.DatabaseReport" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">DatabaseReport</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n"><span title="msflib.db.migrations.SchemaState">SchemaState</span></span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span><span class="p">,</span> <span class="n">current_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">head_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">pending</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">drift</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">needs_baseline</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">DatabaseReport</span><span class="p">(</span>
+    <span class="n">state</span><span class="p">:</span> <span class="n"><span title="msflib.db.migrations.SchemaState">SchemaState</span></span><span class="p">,</span>
+    <span class="n">action</span><span class="p">:</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span><span class="p">,</span>
+    <span class="n">current_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">head_revision</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">pending</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">drift</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">needs_baseline</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5866,12 +5952,14 @@ used by standalone <code>alembic</code> commands.</p>
 
 
 <a href="#msflib.db.migrations.alembic_config" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">alembic_config</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">alembic_config</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
 
 
   
       dataclass
-   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="alembic.config.Config">Config</span></span>
+   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="n">connection</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="alembic.config.Config">Config</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5891,7 +5979,9 @@ used by standalone <code>alembic</code> commands.</p>
 
 
 <a href="#msflib.db.migrations.log_drift" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">log_drift</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">log_drift</span><span class="p">(</span>
+    <span class="n">connection</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5940,12 +6030,17 @@ deploy would succeed without the migrations. Only an existing Alembic project wh
 
 
 <a href="#msflib.db.migrations.inspect_database" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">inspect_database</span><span class="p">(</span><span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">inspect_database</span><span class="p">(</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
 
 
   
       dataclass
-   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            DatabaseReport
+   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            DatabaseReport
 
 
   
@@ -5970,12 +6065,17 @@ deploy would succeed without the migrations. Only an existing Alembic project wh
 
 
 <a href="#msflib.db.migrations.migrate" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">migrate</span><span class="p">(</span><span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">migrate</span><span class="p">(</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
 
 
   
       dataclass
-   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span>
+   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5997,7 +6097,14 @@ is managed with <code>create_all</code>.</p>
 
 
 <a href="#msflib.db.migrations.run_alembic_env" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_alembic_env</span><span class="p">(</span><span class="n">context</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">target_metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">database_url</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">compare_type</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">configure_kwargs</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_alembic_env</span><span class="p">(</span>
+    <span class="n">context</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+    <span class="n">target_metadata</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.MetaData">MetaData</span></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">database_url</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">compare_type</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">configure_kwargs</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6096,7 +6203,12 @@ revision that needs a database (it queries one) cannot be rendered and raises.</
 
 
 <a href="#msflib.db.offline.render_upgrade_sql" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">render_upgrade_sql</span><span class="p">(</span><span class="n">script</span><span class="p">:</span> <span class="n"><span title="alembic.script.ScriptDirectory">ScriptDirectory</span></span><span class="p">,</span> <span class="n">revisions</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">render_upgrade_sql</span><span class="p">(</span>
+    <span class="n">script</span><span class="p">:</span> <span class="n"><span title="alembic.script.ScriptDirectory">ScriptDirectory</span></span><span class="p">,</span>
+    <span class="n">revisions</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">dialect_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="str">str</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6116,7 +6228,9 @@ revision that needs a database (it queries one) cannot be rendered and raises.</
 
 
 <a href="#msflib.db.offline.statements_by_revision" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">statements_by_revision</span><span class="p">(</span><span class="n">sql</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">statements_by_revision</span><span class="p">(</span>
+    <span class="n">sql</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6276,12 +6390,18 @@ CASCADE and SQLite runs with enforcement switched off.</p>
 
 
 <a href="#msflib.db.reset.reset_database" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reset_database</span><span class="p">(</span><span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">reset_database</span><span class="p">(</span>
+    <span class="n">engine</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MigrationConfig
 
 
   
       dataclass
-   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">environment</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span>
+   (msflib.db.migrations.MigrationConfig)" href="#msflib.db.migrations.MigrationConfig">MigrationConfig</a></span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">environment</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">use_alembic</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.db.migrations.MigrationAction">MigrationAction</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6365,7 +6485,9 @@ CASCADE and SQLite runs with enforcement switched off.</p>
 
 
 <a href="#msflib.db.sqlite.sqlite_savepoints_enabled" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sqlite_savepoints_enabled</span><span class="p">(</span><span class="n">bind</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span> <span class="o">|</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">sqlite_savepoints_enabled</span><span class="p">(</span>
+    <span class="n">bind</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.engine.Engine">Engine</span></span> <span class="o">|</span> <span class="n"><span title="sqlalchemy.engine.Connection">Connection</span></span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6580,7 +6702,9 @@ without anything inside parentheses.</p>
 
 
 <a href="#msflib.db.sqltext.walk" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">walk</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">walk</span><span class="p">(</span>
+    <span class="n">tokens</span><span class="p">:</span> <span class="n"><span title="collections.abc.Iterable">Iterable</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="str">str</span></span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6673,7 +6797,8 @@ at (a parenthesis is at the depth outside it), and every quoted piece or comment
 
     <div class="doc doc-contents ">
 
-        <p>Transaction helpers: <code>atomic</code>, <code>commit_and_refresh</code> and <code>run_after_commit</code>.</p>
+        <p>Transaction helpers: <code>atomic</code>, <code>commit_and_refresh</code>, <code>run_after_commit</code> and
+<code>raise_on_serialization_failure</code>.</p>
 <p><code>atomic</code> runs a block in a savepoint and <code>commit_and_refresh</code> ends a unit of
 work. <code>run_after_commit</code> runs work only when a session's <em>outermost</em>
 transaction commits.</p>
@@ -6721,7 +6846,10 @@ unless the session is closed first.</p>
 
 
 <a href="#msflib.db.transactions.OuterCommitQueue" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">OuterCommitQueue</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">on_commit</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span> <span class="kc">None</span><span class="p">])</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">OuterCommitQueue</span><span class="p">(</span>
+    <span class="n">key</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">on_commit</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6795,7 +6923,9 @@ unless the session is closed first.</p>
 
 
 <a href="#msflib.db.transactions.run_after_commit" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_after_commit</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">run_after_commit</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6821,7 +6951,9 @@ run from <code>after_commit</code>: they must not emit SQL on <code>session</cod
 
 
 <a href="#msflib.db.transactions.is_after_commit_pending" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">is_after_commit_pending</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">is_after_commit_pending</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="sqlalchemy.orm.Session">Session</span></span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6919,6 +7051,53 @@ unit of work deleted.</p>
 keeping large batches cheap. Every row must be persistent in <code>session</code> (a
 detached or foreign-session row raises <code>ValueError</code>); a model with a composite
 primary key is refreshed row by row.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.db.transactions.is_serialization_failure" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">is_serialization_failure</span>
+
+
+<a href="#msflib.db.transactions.is_serialization_failure" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">is_serialization_failure</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="n"><span title="sqlalchemy.exc.DBAPIError">DBAPIError</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Whether the database aborted a transaction that lost a race (SQLSTATE 40001).</p>
+<p>PostgreSQL raises it above READ COMMITTED when a concurrent transaction changed
+the rows this one read or wrote.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="msflib.db.transactions.raise_on_serialization_failure" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">raise_on_serialization_failure</span>
+
+
+<a href="#msflib.db.transactions.raise_on_serialization_failure" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">raise_on_serialization_failure</span><span class="p">(</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n"><span title="sqlmodel.Session">Session</span></span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="collections.abc.Iterator">Iterator</span></span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Run a block; on a serialization failure, roll back <code>session</code> and raise <code>error</code>.</p>
+<p>Wrap the whole unit of work, its commit included: under SERIALIZABLE the failure
+can come at commit. The rollback is of the session's whole transaction, which the
+database lets no part of continue. Any other database error passes through.</p>
 
 
     </div>

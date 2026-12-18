@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -4793,7 +4793,14 @@
 
 
 <a href="#msflib.payments.router.router" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">router</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">get_current_account</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            SettingsBase (msflib.core.config.SettingsBase)" href="../core/core/#msflib.core.config.SettingsBase">SettingsBase</a></span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'/payments'</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">router</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">get_session</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">get_current_account</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">,</span>
+    <span class="n">settings</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            SettingsBase (msflib.core.config.SettingsBase)" href="../core/core/#msflib.core.config.SettingsBase">SettingsBase</a></span><span class="p">,</span>
+    <span class="n">prefix</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"/payments"</span><span class="p">,</span>
+    <span class="n">tags</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5020,7 +5027,10 @@ Handles DB sessions, authentication, and signing logic internally.</p>
 
 
 <a href="#msflib.payments.services.base_gateway.BasePaymentGateway.convert_amount" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">convert_amount</span><span class="p">(</span><span class="n">amount</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="decimal.Decimal">Decimal</span></span><span class="p">,</span> <span class="n">currency</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">convert_amount</span><span class="p">(</span>
+    <span class="n">amount</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="decimal.Decimal">Decimal</span></span><span class="p">,</span>
+    <span class="n">currency</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5217,7 +5227,9 @@ rounding half up.</p>
 
 
 <a href="#msflib.payments.services.error.PaymentConnectionError" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentConnectionError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentConnectionError</span><span class="p">(</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5266,7 +5278,9 @@ rounding half up.</p>
 
 
 <a href="#msflib.payments.services.error.PaymentResponseError" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentResponseError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentResponseError</span><span class="p">(</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5315,7 +5329,9 @@ rounding half up.</p>
 
 
 <a href="#msflib.payments.services.error.PaymentStatusError" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentStatusError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentStatusError</span><span class="p">(</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5364,7 +5380,9 @@ rounding half up.</p>
 
 
 <a href="#msflib.payments.services.error.PaymentGatewayError" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentGatewayError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentGatewayError</span><span class="p">(</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5413,7 +5431,9 @@ rounding half up.</p>
 
 
 <a href="#msflib.payments.services.error.PaymentAmountError" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentAmountError</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">PaymentAmountError</span><span class="p">(</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="n"><span title="Exception">Exception</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5544,7 +5564,9 @@ rounding half up.</p>
   </span>
 
 <a href="#msflib.payments.services.paystack_gateway.PaystackGateway.initiate" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">initiate</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n"><span title="msflib.payments.services.paystack_gateway.AccountType">AccountType</span></span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n"><span title="msflib.payments.models.PaymentData">PaymentData</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.payments.models.PaymentInfo">PaymentInfo</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">initiate</span><span class="p">(</span>
+    <span class="n">account</span><span class="p">:</span> <span class="n"><span title="msflib.payments.services.paystack_gateway.AccountType">AccountType</span></span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n"><span title="msflib.payments.models.PaymentData">PaymentData</span></span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.payments.models.PaymentInfo">PaymentInfo</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5655,7 +5677,12 @@ rounding half up.</p>
   </span>
 
 <a href="#msflib.payments.services.stripe_gateway.StripeGateway.initiate" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">initiate</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n"><span title="msflib.payments.services.stripe_gateway.AccountType">AccountType</span></span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n"><span title="msflib.payments.models.PaymentData">PaymentData</span></span><span class="p">,</span> <span class="n">payment_method</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="msflib.payments.services.stripe_gateway.StripePaymentMethod">StripePaymentMethod</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">ui_mode</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s1">'embedded'</span><span class="p">,</span> <span class="s1">'hosted'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'embedded'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.payments.models.PaymentInfo">PaymentInfo</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">initiate</span><span class="p">(</span>
+    <span class="n">account</span><span class="p">:</span> <span class="n"><span title="msflib.payments.services.stripe_gateway.AccountType">AccountType</span></span><span class="p">,</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n"><span title="msflib.payments.models.PaymentData">PaymentData</span></span><span class="p">,</span>
+    <span class="n">payment_method</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="msflib.payments.services.stripe_gateway.StripePaymentMethod">StripePaymentMethod</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ui_mode</span><span class="p">:</span> <span class="n"><span title="typing.Literal">Literal</span></span><span class="p">[</span><span class="s2">"embedded"</span><span class="p">,</span> <span class="s2">"hosted"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"embedded"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="msflib.payments.models.PaymentInfo">PaymentInfo</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
