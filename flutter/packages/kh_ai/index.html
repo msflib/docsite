@@ -577,6 +577,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -3316,13 +3346,13 @@ typed, undo, failures, and a wait that doesn't look frozen.</p>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">git</span><span class="p">:</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/msflib/flutter.git</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">packages/kh_ai</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.14.0</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.15.0</span>
 </code></pre></div>
 <h2 id="whats-included">What's included<a class="headerlink" href="#whats-included" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>KhAiClient</code> and <code>KhAiRequest</code>: what the app asks its backend for</li>
-<li><code>KhPromptTemplate</code>: <code>{{name}}</code> placeholders, for apps that build the
-  prompt themselves</li>
+<li><code>KhPromptTemplate</code>: deprecated. Build prompts on the backend and send
+  <code>input</code> instead</li>
 <li><code>KhAiAssistButton</code>: "Write it for me" for a <code>TextEditingController</code></li>
 <li><code>KhThinkingReveal</code>: staged "thinking" messages that give way to an
   answer the app already loads</li>
@@ -3345,24 +3375,16 @@ typed, undo, failures, and a wait that doesn't look frozen.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">);</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
 </code></pre></div>
-<p>The backend maps each <code>task</code> to its prompt and model. When the app
-builds the prompt itself, keep the template next to the feature:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">const</span><span class="w"> </span><span class="n">describeClaim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhPromptTemplate</span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="s1">'Describe this expense claim in one sentence: {{title}}, {{amount}}.'</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">);</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">ai</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span><span class="n">KhAiRequest</span><span class="p">(</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="s1">'claim.describe'</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nl">prompt:</span><span class="w"> </span><span class="n">describeClaim</span><span class="p">.</span><span class="n">render</span><span class="p">({</span><span class="s1">'title'</span><span class="o">:</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s1">'amount'</span><span class="o">:</span><span class="w"> </span><span class="n">amount</span><span class="p">}),</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">));</span>
+<p>The backend maps each <code>task</code> to its prompt and model, so a prompt can be
+improved without an app update:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">ai</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span><span class="n">KhAiRequest</span><span class="p">(</span><span class="s1">'order.describe'</span><span class="p">,</span><span class="w"> </span><span class="nl">input:</span><span class="w"> </span><span class="p">{</span><span class="s1">'id'</span><span class="o">:</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">id</span><span class="p">}));</span>
 </code></pre></div>
-<p>A placeholder without a value throws, so a typo fails in a test rather
-than reaching the model.</p>
 <h3 id="write-it-for-me">Write it for me<a class="headerlink" href="#write-it-for-me" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">KhTextField</span><span class="p">(</span><span class="nl">controller:</span><span class="w"> </span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="nl">maxLines:</span><span class="w"> </span><span class="m">4</span><span class="p">);</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">KhAiAssistButton</span><span class="p">(</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nl">controller:</span><span class="w"> </span><span class="n">description</span><span class="p">,</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nl">generate:</span><span class="w"> </span><span class="p">(</span><span class="n">current</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ai</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">KhAiRequest</span><span class="p">(</span><span class="s1">'claim.describe'</span><span class="p">,</span><span class="w"> </span><span class="nl">input:</span><span class="w"> </span><span class="p">{</span><span class="s1">'title'</span><span class="o">:</span><span class="w"> </span><span class="n">title</span><span class="p">.</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="s1">'draft'</span><span class="o">:</span><span class="w"> </span><span class="n">current</span><span class="p">}),</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">KhAiRequest</span><span class="p">(</span><span class="s1">'order.describe'</span><span class="p">,</span><span class="w"> </span><span class="nl">input:</span><span class="w"> </span><span class="p">{</span><span class="s1">'title'</span><span class="o">:</span><span class="w"> </span><span class="n">title</span><span class="p">.</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="s1">'draft'</span><span class="o">:</span><span class="w"> </span><span class="n">current</span><span class="p">}),</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">),</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">);</span>
 </code></pre></div>
@@ -3376,8 +3398,8 @@ than reaching the model.</p>
 <h3 id="cards-and-summaries">Cards and summaries<a class="headerlink" href="#cards-and-summaries" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">KhAiCard</span><span class="p">(</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nl">title:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="s1">'Summary'</span><span class="p">),</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nl">load:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ai</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span><span class="n">KhAiRequest</span><span class="p">(</span><span class="s1">'claim.summarise'</span><span class="p">,</span><span class="w"> </span><span class="nl">input:</span><span class="w"> </span><span class="n">claim</span><span class="p">.</span><span class="n">toJson</span><span class="p">())),</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nl">stages:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="s1">'Reading the claim…'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Checking the receipts…'</span><span class="p">],</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nl">load:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ai</span><span class="p">.</span><span class="n">generate</span><span class="p">(</span><span class="n">KhAiRequest</span><span class="p">(</span><span class="s1">'order.summarise'</span><span class="p">,</span><span class="w"> </span><span class="nl">input:</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">toJson</span><span class="p">())),</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nl">stages:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="s1">'Reading the order…'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Checking the items…'</span><span class="p">],</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">);</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">KhAiSummarySheet</span><span class="p">.</span><span class="n">show</span><span class="p">(</span>

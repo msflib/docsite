@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Move an existing Flutter app onto khflutterlib one package at a time, with RMS as the worked example.">
+        <meta name="description" content="Move an existing Flutter app onto khflutterlib one package at a time.">
       
       
       
@@ -743,6 +743,8 @@
       
         
       
+        
+      
     
     
     
@@ -840,6 +842,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -3332,9 +3362,9 @@
 ships: it has its own <code>Result</code>, its own colours and spacing, its own
 failures and its own router, and it can't stop for a rewrite.</p>
 <p>The approach is the same throughout: <strong>adopt one package at a time,
-behind a shim, and keep the app releasable after every step.</strong> RMS
-(KodeHauz's claims app: Riverpod, go_router, Supabase, Dio) is the
-worked example.</p>
+behind a shim, and keep the app releasable after every step.</strong> The
+examples use a typical app built on Riverpod, go_router, Supabase and
+Dio.</p>
 <h2 id="the-order">The order<a class="headerlink" href="#the-order" title="Permanent link">&para;</a></h2>
 <p>Each package only needs the ones before it, so this order never asks
 you to adopt two things at once:</p>
@@ -3408,8 +3438,8 @@ reach its step.</p>
 <h2 id="1-kh_core-forward-your-result">1. kh_core: forward your Result<a class="headerlink" href="#1-kh_core-forward-your-result" title="Permanent link">&para;</a></h2>
 <p>Don't rename every <code>Result</code> in one go. Make the app's types aliases of
 kh_core's, then migrate call sites whenever you touch them.</p>
-<p>RMS's <code>Result</code> is the same shape as <code>KhResult</code> (<code>valueOrNull</code>,
-<code>failureOrNull</code>, <code>fold</code>, <code>map</code>), so it can become an alias:</p>
+<p>If your <code>Result</code> has the same shape as <code>KhResult</code> (<code>valueOrNull</code>,
+<code>failureOrNull</code>, <code>fold</code>, <code>map</code>), it can become an alias:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// lib/core/utils/result.dart</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">import</span><span class="w"> </span><span class="s1">'package:kh_core/kh_core.dart'</span><span class="p">;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -3440,7 +3470,7 @@ right message:</p>
 <table>
 <thead>
 <tr>
-<th>RMS</th>
+<th>Your app</th>
 <th>kh_core</th>
 </tr>
 </thead>
@@ -3483,8 +3513,8 @@ right message:</p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
 </code></pre></div>
 <p>Once the aliases are in, new code returns kh_core failures directly
-and the extension can go. A failure's <code>code</code> (RMS keeps Supabase's
-error codes there) belongs in <code>cause</code>, or in <code>userMessage</code> when it's
+and the extension can go. A failure's <code>code</code> (Supabase's error
+codes, for example) belongs in <code>cause</code>, or in <code>userMessage</code> when it's
 meant for the user.</p>
 <p>For new datasources, catch at the edge with
 <code>KhResult.guardAsync(() =&gt; ...)</code>; it maps <code>KhException</code>s and wraps
@@ -3513,14 +3543,14 @@ library's so existing widgets keep compiling:</p>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">space24</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhSpacing</span><span class="p">.</span><span class="n">lg</span><span class="p">;</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nd">@Deprecated</span><span class="p">(</span><span class="s1">'Use KhSpacing.xl'</span><span class="p">)</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">space32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhSpacing</span><span class="p">.</span><span class="n">xl</span><span class="p">;</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="c1">// Sizes kh_theme has no token for (RMS's space12, space20, space40)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="c1">// Sizes kh_theme has no token for (here space12)</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="c1">// stay as they are until the screens using them are redone.</span>
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">space12</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">12</span><span class="p">;</span>
 <a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">}</span>
 </code></pre></div>
 <p>Colours are different: kh_ui widgets read <code>Theme.of(context)</code>, not
 constants. Keep <code>AppColors</code> for the brand seed and anything the colour
-scheme doesn't cover (RMS's Overview <code>purple</code>), and move semantic
+scheme doesn't cover (a one-off accent, say), and move semantic
 colours to <code>KhSemanticColor</code> as screens move to kh_ui. A hard-coded
 <code>AppColors.grey500</code> in a migrated screen is a bug: it ignores dark mode
 and the user's contrast setting.</p>
@@ -3589,12 +3619,12 @@ decide auth routing inside your existing go_router first:</p>
 has moved into <code>KhAuthRoutes</code> and <code>KhAccessGuard</code>, swap the
 <code>GoRouter</code> for <code>KhRouter.build</code> with the same routes, and the shell for
 <code>KhShell</code>.</p>
-<p>RMS's <code>route_access.dart</code> maps routes to roles; that becomes a
+<p>A file that maps routes to roles becomes a
 <code>KhAccessGuard</code> over <code>KhAccess</code> permissions, so a role rename no longer
 touches routing.</p>
 <h2 id="10-kh_state">10. kh_state<a class="headerlink" href="#10-kh_state" title="Permanent link">&para;</a></h2>
 <p><code>kh_state</code> is state-management agnostic, and <code>kh_state_riverpod</code>
-bridges it to Riverpod. A Riverpod app like RMS keeps its providers:
+bridges it to Riverpod. A Riverpod app keeps its providers:
 wrap kh_state controllers in providers as screens move to
 <code>KhListController</code> and <code>KhMutation</code>, and use <code>KhSessionScope</code>
 so per-user providers reset on sign-out.</p>

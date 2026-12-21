@@ -577,6 +577,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -3425,13 +3455,16 @@ too, so your screens line up with the library's.</p>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">git</span><span class="p">:</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/msflib/flutter.git</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">packages/kh_theme</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.14.0</span><span class="w"> </span><span class="c1"># use the same release tag for every kh_* package</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.15.0</span><span class="w"> </span><span class="c1"># use the same release tag for every kh_* package</span>
 </code></pre></div>
 <h2 id="whats-included">What's included<a class="headerlink" href="#whats-included" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>KhColors</code> — <code>brandSeed</code> (the default seed color for <code>ColorScheme.fromSeed</code>) and fixed semantic <code>success</code>/<code>warning</code>/<code>info</code> colors (light + dark variants of each)</li>
 <li><code>KhTypography</code> — the Material 3 type scale (<code>displayLarge</code> … <code>labelSmall</code>), set in Inter (bundled local asset), plus <code>KhTypography.all</code></li>
-<li><code>KhSpacing</code> — 4px-based spacing scale (<code>xxs</code> … <code>xxxl</code>)</li>
+<li><code>KhSpacing</code> — 4px-based spacing scale (<code>xxs</code> … <code>xxxl</code>), with a few
+  in-between sizes</li>
+<li><code>KhGap</code> — ready-made gaps in those sizes: <code>KhGap.vertSm</code> in a <code>Column</code>,
+  <code>KhGap.horizSm</code> in a <code>Row</code></li>
 <li><code>KhRadius</code> — corner-radius scale (<code>none</code> … <code>xl</code>, plus <code>full</code> for pill/stadium shapes)</li>
 <li><code>KhElevation</code> — Material 3's six elevation levels (<code>level0</code> … <code>level5</code>)</li>
 <li><code>KhBreakpoints</code> / <code>KhWindowSize</code> — Material 3 window size classes (<code>compact</code> under 600dp, <code>medium</code>, <code>expanded</code> from 840dp, <code>large</code>, <code>extraLarge</code>); <code>KhWindowSize.of(context)</code> for responsive layouts</li>
@@ -3488,37 +3521,150 @@ where each one came from.</p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">Card</span><span class="p">(</span><span class="nl">elevation:</span><span class="w"> </span><span class="n">KhElevation</span><span class="p">.</span><span class="n">level1</span><span class="p">,</span><span class="w"> </span><span class="nl">child:</span><span class="w"> </span><span class="p">...);</span>
 </code></pre></div>
+<p>For the space between widgets, use <code>KhGap</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">Column</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nl">children:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="s1">'Email'</span><span class="p">),</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">KhGap</span><span class="p">.</span><span class="n">vertXs</span><span class="p">,</span><span class="w"> </span><span class="c1">// the same as SizedBox(height: KhSpacing.xs)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">emailField</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">KhGap</span><span class="p">.</span><span class="n">vertMd</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="n">signInButton</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">);</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Between</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Widgets in a <code>Column</code></td>
+<td><code>KhGap.vertXxs</code> … <code>KhGap.vertXxxl</code></td>
+</tr>
+<tr>
+<td>Widgets in a <code>Row</code></td>
+<td><code>KhGap.horizXxs</code> … <code>KhGap.horizXxxl</code></td>
+</tr>
+<tr>
+<td>Every child, all the same</td>
+<td><code>Column(spacing: KhSpacing.md)</code></td>
+</tr>
+<tr>
+<td>A widget and its edge (padding)</td>
+<td><code>EdgeInsets.all(KhSpacing.md)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The sizes, for both <code>KhSpacing</code> and <code>KhGap</code> (<code>none</code> is only in
+<code>KhSpacing</code>, for a side of the padding that has no space):</p>
+<table>
+<thead>
+<tr>
+<th>Main size</th>
+<th>Pixels</th>
+<th>In-between size</th>
+<th>Pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>xxs</code></td>
+<td>2</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>xs</code></td>
+<td>4</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>sm</code></td>
+<td>8</td>
+<td><code>smPlus</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>mdMinus</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>md</code></td>
+<td>16</td>
+<td><code>mdPlus</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>lg</code></td>
+<td>24</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>xl</code></td>
+<td>32</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>xxl</code></td>
+<td>48</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>xxxl</code></td>
+<td>64</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Start with a main size, and use an in-between one when the design asks for
+it. Keeping to a few sizes is what makes screens look alike.</p>
 <p><code>KhThemeExtension</code> carries semantic colors <code>ColorScheme</code> has no slot for.
 <code>KhTheme.light</code>/<code>KhTheme.dark</code> register <code>.light</code>/<code>.dark</code> via
 <code>ThemeData(extensions: [...])</code>; widget code reads them through the
 theme, not by importing <code>KhColors</code> directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">success</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Theme</span><span class="p">.</span><span class="n">of</span><span class="p">(</span><span class="n">context</span><span class="p">).</span><span class="n">extension</span><span class="o">&lt;</span><span class="n">KhThemeExtension</span><span class="o">&gt;</span><span class="p">()</span><span class="o">!</span><span class="p">.</span><span class="n">success</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">success</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Theme</span><span class="p">.</span><span class="n">of</span><span class="p">(</span><span class="n">context</span><span class="p">).</span><span class="n">extension</span><span class="o">&lt;</span><span class="n">KhThemeExtension</span><span class="o">&gt;</span><span class="p">()</span><span class="o">!</span><span class="p">.</span><span class="n">success</span><span class="p">;</span>
 </code></pre></div>
 <p><code>KhTheme.light</code>/<code>KhTheme.dark</code> assemble everything above — this is the
 only class most apps touch directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(),</span><span class="w">       </span><span class="c1">// or KhTheme.light(seedColor: myBrandColor)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(),</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(),</span><span class="w">       </span><span class="c1">// or KhTheme.light(seedColor: myBrandColor)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(),</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">);</span>
 </code></pre></div>
 <p>A seed generates every color role for you, so the palette is always
 harmonious and correctly contrasted, but it can only <em>approximate</em> a
 brand color. When a brand has exact hex values, pass a full
 <code>ColorScheme</code> instead. Start from a seed and pin only the roles the
 brand specifies, so everything else stays generated:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColorScheme</span><span class="p">.</span><span class="n">fromSeed</span><span class="p">(</span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">).</span><span class="n">copyWith</span><span class="p">(</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">primary:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nl">secondary:</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">,</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">);</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="kd">final</span><span class="w"> </span><span class="n">dark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColorScheme</span><span class="p">.</span><span class="n">fromSeed</span><span class="p">(</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nl">brightness:</span><span class="w"> </span><span class="n">Brightness</span><span class="p">.</span><span class="n">dark</span><span class="p">,</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">).</span><span class="n">copyWith</span><span class="p">(</span><span class="nl">primary:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span><span class="w"> </span><span class="nl">secondary:</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">);</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">light</span><span class="p">),</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">dark</span><span class="p">),</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColorScheme</span><span class="p">.</span><span class="n">fromSeed</span><span class="p">(</span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">).</span><span class="n">copyWith</span><span class="p">(</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nl">primary:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nl">secondary:</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">);</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kd">final</span><span class="w"> </span><span class="n">dark</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColorScheme</span><span class="p">.</span><span class="n">fromSeed</span><span class="p">(</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="nl">brightness:</span><span class="w"> </span><span class="n">Brightness</span><span class="p">.</span><span class="n">dark</span><span class="p">,</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">).</span><span class="n">copyWith</span><span class="p">(</span><span class="nl">primary:</span><span class="w"> </span><span class="n">brandBlue</span><span class="p">,</span><span class="w"> </span><span class="nl">secondary:</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">);</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">light</span><span class="p">),</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">dark</span><span class="p">),</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">);</span>
 </code></pre></div>
 <p>With an exact scheme, your app owns contrast for every role it sets.
 Pass <code>seedColor</code> <em>or</em> <code>colorScheme</code>, not both, and the scheme's
@@ -3526,10 +3672,10 @@ brightness must match the method you call. <code>KhTheme.fromColorScheme(scheme)
 picks light or dark from the scheme itself.</p>
 <p>An app that already ships its own brand typeface can override Inter
 without forking <code>kh_theme</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Roboto'</span><span class="p">),</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Roboto'</span><span class="p">),</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Roboto'</span><span class="p">),</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Roboto'</span><span class="p">),</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">);</span>
 </code></pre></div>
 <p><code>fontFamily</code> only threads the family name through <code>TextTheme.apply</code> —
 the named font must already be resolvable by the Flutter engine
@@ -3542,8 +3688,8 @@ app's behalf.</p>
 <code>TextStyle(fontFamily: 'Inter')</code> won't find it and silently falls back to
 the platform font. Use the constant instead, or start from a
 <code>KhTypography</code> style:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">const</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="n">KhTypography</span><span class="p">.</span><span class="n">fontFamily</span><span class="p">,</span><span class="w"> </span><span class="nl">fontSize:</span><span class="w"> </span><span class="m">40</span><span class="p">);</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">KhTypography</span><span class="p">.</span><span class="n">displaySmall</span><span class="p">.</span><span class="n">copyWith</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w800</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">const</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontFamily:</span><span class="w"> </span><span class="n">KhTypography</span><span class="p">.</span><span class="n">fontFamily</span><span class="p">,</span><span class="w"> </span><span class="nl">fontSize:</span><span class="w"> </span><span class="m">40</span><span class="p">);</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">KhTypography</span><span class="p">.</span><span class="n">displaySmall</span><span class="p">.</span><span class="n">copyWith</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w800</span><span class="p">);</span>
 </code></pre></div>
 <p>(Before 0.4.2, <code>kh_theme</code> itself made this mistake, so apps rendered the
 platform font instead of Inter.)</p>
@@ -3551,14 +3697,14 @@ platform font instead of Inter.)</p>
 <p><code>textTheme</code> overrides individual <code>KhTypography</code> styles. Each style is
 merged field by field, so you only set what changes; size, letter
 spacing and line height carry over:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nl">textTheme:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">TextTheme</span><span class="p">(</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">      </span><span class="nl">displaySmall:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w800</span><span class="p">),</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">      </span><span class="nl">headlineMedium:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w700</span><span class="p">),</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="p">),</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nl">textTheme:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">TextTheme</span><span class="p">(</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">      </span><span class="nl">displaySmall:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w800</span><span class="p">),</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">      </span><span class="nl">headlineMedium:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">fontWeight:</span><span class="w"> </span><span class="n">FontWeight</span><span class="p">.</span><span class="n">w700</span><span class="p">),</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="p">),</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="p">);</span>
 </code></pre></div>
 <p>Inter is bundled at weights 400, 500, 600, 700 and 800, so heavy headings
 render with a real face. <code>KhTypography</code>'s own styles still use only 400
@@ -3575,14 +3721,14 @@ dialogs, bottom sheets, chips and snackbars. There are two presets:</p>
   rounded cards, inputs and modal surfaces.</li>
 </ul>
 <p>Use a preset as is, or adjust individual tokens:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">shapes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhShapeTokens</span><span class="p">.</span><span class="n">rounded</span><span class="p">.</span><span class="n">copyWith</span><span class="p">(</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nl">card:</span><span class="w"> </span><span class="n">BorderRadius</span><span class="p">.</span><span class="n">circular</span><span class="p">(</span><span class="m">20</span><span class="p">),</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">);</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">shapes:</span><span class="w"> </span><span class="n">shapes</span><span class="p">),</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">shapes:</span><span class="w"> </span><span class="n">shapes</span><span class="p">),</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">shapes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhShapeTokens</span><span class="p">.</span><span class="n">rounded</span><span class="p">.</span><span class="n">copyWith</span><span class="p">(</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nl">card:</span><span class="w"> </span><span class="n">BorderRadius</span><span class="p">.</span><span class="n">circular</span><span class="p">(</span><span class="m">20</span><span class="p">),</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="p">);</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span><span class="nl">shapes:</span><span class="w"> </span><span class="n">shapes</span><span class="p">),</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">dark</span><span class="p">(</span><span class="nl">shapes:</span><span class="w"> </span><span class="n">shapes</span><span class="p">),</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">);</span>
 </code></pre></div>
 <p>Every token is a <code>BorderRadius</code>. For a pill, use <code>KhRadius.full</code>. The
 tokens are applied to the matching Material component themes, so plain
@@ -3621,22 +3767,22 @@ no slot for. Each is meant to carry content in a specific colour role:</p>
 <p>By default they're derived from the theme's <code>ColorScheme</code>, so they follow a
 custom seed or exact scheme automatically. To use a brand's own, pass them
 to each theme (they can be linear, radial or sweep):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">brandLight</span><span class="p">,</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nl">gradients:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">KhGradients</span><span class="p">(</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">      </span><span class="nl">primary:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">brandBlue</span><span class="p">,</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">]),</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">      </span><span class="nl">hero:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFDCE6FF</span><span class="p">),</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFB4C8FF</span><span class="p">)]),</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">      </span><span class="nl">surface:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">Colors</span><span class="p">.</span><span class="n">white</span><span class="p">,</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFEAF0FF</span><span class="p">)]),</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="p">),</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">KhTheme</span><span class="p">.</span><span class="n">light</span><span class="p">(</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="nl">colorScheme:</span><span class="w"> </span><span class="n">brandLight</span><span class="p">,</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nl">gradients:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">KhGradients</span><span class="p">(</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">      </span><span class="nl">primary:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">brandBlue</span><span class="p">,</span><span class="w"> </span><span class="n">brandNavy</span><span class="p">]),</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">      </span><span class="nl">hero:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFDCE6FF</span><span class="p">),</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFB4C8FF</span><span class="p">)]),</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">      </span><span class="nl">surface:</span><span class="w"> </span><span class="n">LinearGradient</span><span class="p">(</span><span class="nl">colors:</span><span class="w"> </span><span class="p">[</span><span class="n">Colors</span><span class="p">.</span><span class="n">white</span><span class="p">,</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFFEAF0FF</span><span class="p">)]),</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">    </span><span class="p">),</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="p">);</span>
 </code></pre></div>
 <p>Widgets read them with <code>KhGradients.of(context)</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">DecoratedBox</span><span class="p">(</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="n">BoxDecoration</span><span class="p">(</span><span class="nl">gradient:</span><span class="w"> </span><span class="n">KhGradients</span><span class="p">.</span><span class="n">of</span><span class="p">(</span><span class="n">context</span><span class="p">).</span><span class="n">hero</span><span class="p">),</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nl">child:</span><span class="w"> </span><span class="p">...,</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">DecoratedBox</span><span class="p">(</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="n">BoxDecoration</span><span class="p">(</span><span class="nl">gradient:</span><span class="w"> </span><span class="n">KhGradients</span><span class="p">.</span><span class="n">of</span><span class="p">(</span><span class="n">context</span><span class="p">).</span><span class="n">hero</span><span class="p">),</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nl">child:</span><span class="w"> </span><span class="p">...,</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="p">);</span>
 </code></pre></div>
 <p>If you pass custom gradients, pass a separate set to <code>KhTheme.dark</code> that
 suits a dark background. Otherwise the dark theme uses gradients derived
@@ -3644,18 +3790,18 @@ from its own scheme.</p>
 <h3 id="brands-and-high-contrast">Brands and high contrast<a class="headerlink" href="#brands-and-high-contrast" title="Permanent link">&para;</a></h3>
 <p><code>KhBrand</code> keeps a brand's look in one place and builds every theme an app
 needs from it, so light, dark and high-contrast themes can't drift apart:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">const</span><span class="w"> </span><span class="n">shopBrand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhBrand</span><span class="p">(</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFF0B5FFF</span><span class="p">),</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Poppins'</span><span class="p">,</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nl">shapes:</span><span class="w"> </span><span class="n">KhShapeTokens</span><span class="p">.</span><span class="n">rounded</span><span class="p">,</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="p">);</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">MaterialApp</span><span class="p">(</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">light</span><span class="p">(),</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">dark</span><span class="p">(),</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span><span class="nl">highContrastTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">highContrastLight</span><span class="p">(),</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">  </span><span class="nl">highContrastDarkTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">highContrastDark</span><span class="p">(),</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">const</span><span class="w"> </span><span class="n">shopBrand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhBrand</span><span class="p">(</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nl">seedColor:</span><span class="w"> </span><span class="n">Color</span><span class="p">(</span><span class="mh">0xFF0B5FFF</span><span class="p">),</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nl">fontFamily:</span><span class="w"> </span><span class="s1">'Poppins'</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nl">shapes:</span><span class="w"> </span><span class="n">KhShapeTokens</span><span class="p">.</span><span class="n">rounded</span><span class="p">,</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="p">);</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">MaterialApp</span><span class="p">(</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="nl">theme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">light</span><span class="p">(),</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span><span class="nl">darkTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">dark</span><span class="p">(),</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span><span class="nl">highContrastTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">highContrastLight</span><span class="p">(),</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">  </span><span class="nl">highContrastDarkTheme:</span><span class="w"> </span><span class="n">shopBrand</span><span class="p">.</span><span class="n">highContrastDark</span><span class="p">(),</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="p">);</span>
 </code></pre></div>
 <p>A white-label app keeps one <code>KhBrand</code> per client and picks one at
 startup. A brand takes either a <code>seedColor</code> or exact <code>lightColorScheme</code>
@@ -3681,11 +3827,11 @@ checked against Flutter's accessibility guidelines under all four themes.</p>
 <p><code>KhComponentThemes</code> sets defaults for individual widgets, once, in the
 brand. Every widget resolves a value in the same order: its constructor,
 then the component theme, then the library's default.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">const</span><span class="w"> </span><span class="n">shopBrand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhBrand</span><span class="p">(</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nl">components:</span><span class="w"> </span><span class="n">KhComponentThemes</span><span class="p">(</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="nl">emptyState:</span><span class="w"> </span><span class="n">KhEmptyStateThemeData</span><span class="p">(</span><span class="nl">spacing:</span><span class="w"> </span><span class="m">24</span><span class="p">,</span><span class="w"> </span><span class="nl">scrollable:</span><span class="w"> </span><span class="kc">true</span><span class="p">),</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">const</span><span class="w"> </span><span class="n">shopBrand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KhBrand</span><span class="p">(</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nl">components:</span><span class="w"> </span><span class="n">KhComponentThemes</span><span class="p">(</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="nl">emptyState:</span><span class="w"> </span><span class="n">KhEmptyStateThemeData</span><span class="p">(</span><span class="nl">spacing:</span><span class="w"> </span><span class="m">24</span><span class="p">,</span><span class="w"> </span><span class="nl">scrollable:</span><span class="w"> </span><span class="kc">true</span><span class="p">),</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">);</span>
 </code></pre></div>
 <p><code>components</code> applies to all of a brand's themes. Set <code>darkComponents</code> when
 values differ in dark mode. Without <code>KhBrand</code>, pass <code>components:</code> to
@@ -3697,11 +3843,11 @@ background, the light <code>success</code> green and <code>warning</code> amber 
 4.5:1 contrast WCAG AA asks of normal text. <code>KhContrast.ensure</code> returns
 the same hue, darkened (or, on a dark background, lightened) just enough
 to read:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">background</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Color</span><span class="p">.</span><span class="n">alphaBlend</span><span class="p">(</span><span class="n">success</span><span class="p">.</span><span class="n">withValues</span><span class="p">(</span><span class="nl">alpha:</span><span class="w"> </span><span class="m">0.16</span><span class="p">),</span><span class="w"> </span><span class="n">surface</span><span class="p">);</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">Text</span><span class="p">(</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="s1">'Delivered'</span><span class="p">,</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nl">style:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">color:</span><span class="w"> </span><span class="n">KhContrast</span><span class="p">.</span><span class="n">ensure</span><span class="p">(</span><span class="n">success</span><span class="p">,</span><span class="w"> </span><span class="kd">on</span><span class="o">:</span><span class="w"> </span><span class="n">background</span><span class="p">)),</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">background</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Color</span><span class="p">.</span><span class="n">alphaBlend</span><span class="p">(</span><span class="n">success</span><span class="p">.</span><span class="n">withValues</span><span class="p">(</span><span class="nl">alpha:</span><span class="w"> </span><span class="m">0.16</span><span class="p">),</span><span class="w"> </span><span class="n">surface</span><span class="p">);</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">Text</span><span class="p">(</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="s1">'Delivered'</span><span class="p">,</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="nl">style:</span><span class="w"> </span><span class="n">TextStyle</span><span class="p">(</span><span class="nl">color:</span><span class="w"> </span><span class="n">KhContrast</span><span class="p">.</span><span class="n">ensure</span><span class="p">(</span><span class="n">success</span><span class="p">,</span><span class="w"> </span><span class="kd">on</span><span class="o">:</span><span class="w"> </span><span class="n">background</span><span class="p">)),</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="p">);</span>
 </code></pre></div>
 <p><code>KhContrast.ratio(a, b)</code> gives the WCAG ratio (1 to 21), and
 <code>KhContrast.mostReadableOf([Colors.white, Colors.black], on: color)</code> picks

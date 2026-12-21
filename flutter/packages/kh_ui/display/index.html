@@ -577,6 +577,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -3313,6 +3343,8 @@
   and upcoming states, each read with its state by screen readers.</li>
 <li><code>KhAnimatedCount</code> — a number that counts to its new value; screen
   readers read only the final value.</li>
+<li><code>KhHaptics</code> — short vibrations named by meaning: <code>selection</code>, <code>tap</code>,
+  <code>success</code> and <code>warning</code>. <code>KhHaptics.enabled = false</code> turns them off.</li>
 <li><code>KhEntrance</code> — fades and slides a child in once, staggered by <code>index</code>
   in lists.</li>
 </ul>
@@ -3363,43 +3395,43 @@ instance:</p>
 </code></pre></div>
 <p>A row with no value shows "—". Label and value each wrap in their own
 column, so long values and 200% text don't overflow. <code>KhCopyText</code> copies
-on a tap anywhere on the text; <code>KhInfoTooltip(term: 'Imprest', message:
+on a tap anywhere on the text; <code>KhInfoTooltip(term: 'Lead time', message:
 ...)</code> explains a word on a form. Their tooltips ("Copy", "Copied",
-"About Imprest") come from kh_l10n.</p>
+"About Lead time") come from kh_l10n.</p>
 <h2 id="lists-of-records">Lists of records<a class="headerlink" href="#lists-of-records" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">KhStatusStyle</span><span class="w"> </span><span class="n">claimStatusStyle</span><span class="p">(</span><span class="n">ClaimStatus</span><span class="w"> </span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="n">ClaimStatus</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">KhStatusStyle</span><span class="w"> </span><span class="n">orderStatusStyle</span><span class="p">(</span><span class="n">OrderStatus</span><span class="w"> </span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="n">OrderStatus</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=&gt;</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">KhStatusStyle</span><span class="p">(</span><span class="s1">'Pending'</span><span class="p">,</span><span class="w"> </span><span class="nl">color:</span><span class="w"> </span><span class="n">KhSemanticColor</span><span class="p">.</span><span class="n">warning</span><span class="p">),</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="n">ClaimStatus</span><span class="p">.</span><span class="n">approved</span><span class="w"> </span><span class="o">=&gt;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="n">OrderStatus</span><span class="p">.</span><span class="n">approved</span><span class="w"> </span><span class="o">=&gt;</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">KhStatusStyle</span><span class="p">(</span><span class="s1">'Approved'</span><span class="p">,</span><span class="w"> </span><span class="nl">color:</span><span class="w"> </span><span class="n">KhSemanticColor</span><span class="p">.</span><span class="n">success</span><span class="p">),</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="n">ClaimStatus</span><span class="p">.</span><span class="n">rejected</span><span class="w"> </span><span class="o">=&gt;</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="n">OrderStatus</span><span class="p">.</span><span class="n">rejected</span><span class="w"> </span><span class="o">=&gt;</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">KhStatusStyle</span><span class="p">(</span><span class="s1">'Rejected'</span><span class="p">,</span><span class="w"> </span><span class="nl">color:</span><span class="w"> </span><span class="n">KhSemanticColor</span><span class="p">.</span><span class="n">error</span><span class="p">),</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">};</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">KhListItemCard</span><span class="p">(</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nl">title:</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="n">claim</span><span class="p">.</span><span class="n">title</span><span class="p">),</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="nl">subtitle:</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="n">claim</span><span class="p">.</span><span class="n">requester</span><span class="p">),</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="nl">status:</span><span class="w"> </span><span class="n">KhStatusBadge</span><span class="p">.</span><span class="n">fromStyle</span><span class="p">(</span><span class="n">claimStatusStyle</span><span class="p">(</span><span class="n">claim</span><span class="p">.</span><span class="n">status</span><span class="p">)),</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nl">title:</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="n">order</span><span class="p">.</span><span class="n">title</span><span class="p">),</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="nl">subtitle:</span><span class="w"> </span><span class="n">Text</span><span class="p">(</span><span class="n">order</span><span class="p">.</span><span class="n">customer</span><span class="p">),</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="nl">status:</span><span class="w"> </span><span class="n">KhStatusBadge</span><span class="p">.</span><span class="n">fromStyle</span><span class="p">(</span><span class="n">orderStatusStyle</span><span class="p">(</span><span class="n">order</span><span class="p">.</span><span class="n">status</span><span class="p">)),</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="nl">meta:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="n">KhListItemMeta</span><span class="p">(</span><span class="nl">icon:</span><span class="w"> </span><span class="n">Icons</span><span class="p">.</span><span class="n">event_outlined</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="n">claim</span><span class="p">.</span><span class="n">date</span><span class="p">),</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span><span class="n">KhListItemMeta</span><span class="p">(</span><span class="nl">icon:</span><span class="w"> </span><span class="n">Icons</span><span class="p">.</span><span class="n">payments_outlined</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="n">claim</span><span class="p">.</span><span class="n">amount</span><span class="p">),</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="n">KhListItemMeta</span><span class="p">(</span><span class="nl">icon:</span><span class="w"> </span><span class="n">Icons</span><span class="p">.</span><span class="n">event_outlined</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">date</span><span class="p">),</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span><span class="n">KhListItemMeta</span><span class="p">(</span><span class="nl">icon:</span><span class="w"> </span><span class="n">Icons</span><span class="p">.</span><span class="n">payments_outlined</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">amount</span><span class="p">),</span>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">  </span><span class="p">],</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="nl">menu:</span><span class="w"> </span><span class="n">KhActionMenu</span><span class="o">&lt;</span><span class="n">ClaimAction</span><span class="o">&gt;</span><span class="p">(</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="nl">menu:</span><span class="w"> </span><span class="n">KhActionMenu</span><span class="o">&lt;</span><span class="n">OrderAction</span><span class="o">&gt;</span><span class="p">(</span>
 <a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">    </span><span class="nl">actions:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">      </span><span class="k">const</span><span class="w"> </span><span class="n">KhAction</span><span class="p">(</span><span class="nl">value:</span><span class="w"> </span><span class="n">ClaimAction</span><span class="p">.</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="s1">'Edit'</span><span class="p">),</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">      </span><span class="k">const</span><span class="w"> </span><span class="n">KhAction</span><span class="p">(</span><span class="nl">value:</span><span class="w"> </span><span class="n">OrderAction</span><span class="p">.</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="nl">label:</span><span class="w"> </span><span class="s1">'Edit'</span><span class="p">),</span>
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">canDelete</span><span class="p">)</span>
 <a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">KhAction</span><span class="p">(</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">          </span><span class="nl">value:</span><span class="w"> </span><span class="n">ClaimAction</span><span class="p">.</span><span class="n">delete</span><span class="p">,</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">          </span><span class="nl">value:</span><span class="w"> </span><span class="n">OrderAction</span><span class="p">.</span><span class="n">delete</span><span class="p">,</span>
 <a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">          </span><span class="nl">label:</span><span class="w"> </span><span class="s1">'Delete'</span><span class="p">,</span>
 <a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">          </span><span class="nl">destructive:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">        </span><span class="p">),</span>
 <a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">    </span><span class="p">],</span>
 <a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="w">    </span><span class="nl">onSelected:</span><span class="w"> </span><span class="n">onAction</span><span class="p">,</span>
 <a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">  </span><span class="nl">onTap:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">claim</span><span class="p">),</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">  </span><span class="nl">onTap:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">order</span><span class="p">),</span>
 <a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="p">);</span>
 </code></pre></div>
-<p>On the details screen, <code>KhStatusTimeline</code> shows where the claim is:</p>
+<p>On the details screen, <code>KhStatusTimeline</code> shows where the order is:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">KhStatusTimeline</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">stages:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="n">KhTimelineStage</span><span class="p">(</span><span class="s1">'Submitted'</span><span class="p">,</span><span class="w"> </span><span class="nl">time:</span><span class="w"> </span><span class="s1">'2 Nov'</span><span class="p">),</span>

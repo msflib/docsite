@@ -577,6 +577,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -1266,10 +1296,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-from-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing from a list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calendar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calendar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#amounts-passwords-phone-numbers-and-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
         Amounts, passwords, phone numbers and codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-pad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PIN pad
       
     </span>
   </a>
@@ -3172,10 +3235,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-from-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing from a list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calendar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calendar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#amounts-passwords-phone-numbers-and-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
         Amounts, passwords, phone numbers and codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-pad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PIN pad
       
     </span>
   </a>
@@ -3229,6 +3325,15 @@
   <code>InputDecoration.applyDefaults</code>.</li>
 <li><code>KhDropdown&lt;T&gt;</code> — a themed <code>DropdownButtonFormField</code> taking standard
   <code>DropdownMenuItem&lt;T&gt;</code>s, with <code>validator</code>/<code>onSaved</code> form support.</li>
+<li><code>KhMultiSelect&lt;T&gt;</code> — a form field that shows the chosen items as chips
+  and opens <code>KhMultiSelectSheet</code>, a searchable list to tick, with an
+  optional limit.</li>
+<li><code>KhAutocompleteField&lt;T&gt;</code> — suggestions as the user types, from the
+  backend or, with <code>.items</code>, from a list.</li>
+<li><code>KhCalendar</code> — a month calendar that stays on the page, with dots on the
+  days that have something on them.</li>
+<li><code>KhPinPad</code> — a number pad with a dot per digit, and an optional
+  fingerprint key, for unlocking or approving.</li>
 <li><code>KhDatePicker</code> — a <code>FormField&lt;DateTime&gt;</code> that opens the Material date
   picker between <code>firstDate</code> and <code>lastDate</code>.</li>
 <li><code>KhFieldLabel</code> — a label shown above a field, with an optional
@@ -3295,26 +3400,113 @@ suggested by the platform keyboard — set either explicitly to override:</p>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nl">maxLines:</span><span class="w"> </span><span class="m">1</span><span class="p">,</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">);</span><span class="w"> </span><span class="c1">// autocorrect/enableSuggestions default to false here</span>
 </code></pre></div>
+<h2 id="choosing-from-a-list">Choosing from a list<a class="headerlink" href="#choosing-from-a-list" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>To choose</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One of a few</td>
+<td><code>KhDropdown</code>, <code>KhRadioGroup</code> or <code>KhSegmentedControl</code></td>
+</tr>
+<tr>
+<td>One of many</td>
+<td><code>KhSearchablePickerSheet</code></td>
+</tr>
+<tr>
+<td>Several</td>
+<td><code>KhMultiSelect</code>, or <code>KhSelectableChip</code>s when they all fit</td>
+</tr>
+<tr>
+<td>One of thousands, found by the backend</td>
+<td><code>KhAutocompleteField</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">KhMultiSelect</span><span class="o">&lt;</span><span class="n">Branch</span><span class="o">&gt;</span><span class="p">(</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nl">items:</span><span class="w"> </span><span class="n">branches</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nl">labelOf:</span><span class="w"> </span><span class="p">(</span><span class="n">branch</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">branch</span><span class="p">.</span><span class="n">name</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nl">keyOf:</span><span class="w"> </span><span class="p">(</span><span class="n">branch</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">branch</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="c1">// when == isn't enough</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nl">maxSelected:</span><span class="w"> </span><span class="m">3</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">InputDecoration</span><span class="p">(</span><span class="nl">labelText:</span><span class="w"> </span><span class="s1">'Branches'</span><span class="p">),</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nl">onChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">setState</span><span class="p">(()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_branches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chosen</span><span class="p">),</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">);</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">KhAutocompleteField</span><span class="o">&lt;</span><span class="n">Customer</span><span class="o">&gt;</span><span class="p">(</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nl">search:</span><span class="w"> </span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">customers</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="n">text</span><span class="p">),</span><span class="w"> </span><span class="c1">// returns a KhResult</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nl">labelOf:</span><span class="w"> </span><span class="p">(</span><span class="n">customer</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">customer</span><span class="p">.</span><span class="n">name</span><span class="p">,</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">InputDecoration</span><span class="p">(</span><span class="nl">labelText:</span><span class="w"> </span><span class="s1">'Customer'</span><span class="p">),</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="nl">onSelected:</span><span class="w"> </span><span class="p">(</span><span class="n">customer</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">setState</span><span class="p">(()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_customer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">customer</span><span class="p">),</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nl">validator:</span><span class="w"> </span><span class="p">(</span><span class="n">customer</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">      </span><span class="n">customer</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'Pick a customer from the list.'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">);</span>
+</code></pre></div>
+<p><code>KhAutocompleteField</code> searches once typing pauses, drops answers for older
+text, and shows a failed search in the list. Editing the text after a pick
+calls <code>onSelected</code> with <code>null</code>, so an old pick is never sent under new text.</p>
+<h2 id="calendar">Calendar<a class="headerlink" href="#calendar" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">KhCalendar</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nl">firstDate:</span><span class="w"> </span><span class="n">DateTime</span><span class="p">(</span><span class="m">2026</span><span class="p">),</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nl">lastDate:</span><span class="w"> </span><span class="n">DateTime</span><span class="p">(</span><span class="m">2027</span><span class="p">,</span><span class="w"> </span><span class="m">12</span><span class="p">,</span><span class="w"> </span><span class="m">31</span><span class="p">),</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nl">selected:</span><span class="w"> </span><span class="n">_day</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nl">onSelected:</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">setState</span><span class="p">(()</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">day</span><span class="p">),</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nl">countOf:</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_deliveries</span><span class="p">[</span><span class="n">day</span><span class="p">]</span><span class="o">?</span><span class="p">.</span><span class="n">length</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="c1">// dots</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nl">isEnabled:</span><span class="w"> </span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">day</span><span class="p">.</span><span class="n">weekday</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">DateTime</span><span class="p">.</span><span class="n">sunday</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nl">onMonthChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">month</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_loadDeliveries</span><span class="p">(</span><span class="n">month</span><span class="p">),</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>Days are given to you as midnight local time, so they work as map keys.</li>
+<li><code>onMonthChanged</code> isn't called for the month it opens at: load that one
+  yourself.</li>
+<li>The week starts on the day the user's language uses.</li>
+<li>To only ask for a date in a form, use <code>KhDatePicker</code>.</li>
+</ul>
 <h2 id="amounts-passwords-phone-numbers-and-codes">Amounts, passwords, phone numbers and codes<a class="headerlink" href="#amounts-passwords-phone-numbers-and-codes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">KhAmountField</span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nl">currencySymbol:</span><span class="w"> </span><span class="s1">'₦'</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">InputDecoration</span><span class="p">(</span><span class="nl">labelText:</span><span class="w"> </span><span class="s1">'Amount'</span><span class="p">),</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nl">onChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="c1">// a num, or null</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">);</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">KhPasswordField</span><span class="p">(</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nl">showStrength:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nl">showGenerator:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nl">autofillHints:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="n">AutofillHints</span><span class="p">.</span><span class="n">newPassword</span><span class="p">],</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nl">validator:</span><span class="w"> </span><span class="n">KhValidators</span><span class="p">.</span><span class="n">password</span><span class="p">(),</span><span class="w"> </span><span class="c1">// kh_utils</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">);</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">KhPhoneField</span><span class="p">(</span><span class="nl">onChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">e164</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_phone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e164</span><span class="p">);</span><span class="w"> </span><span class="c1">// "+2348031234567"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">KhOtpField</span><span class="p">(</span><span class="nl">length:</span><span class="w"> </span><span class="m">6</span><span class="p">,</span><span class="w"> </span><span class="nl">onCompleted:</span><span class="w"> </span><span class="n">verify</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">KhAmountField</span><span class="p">(</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nl">currencySymbol:</span><span class="w"> </span><span class="s1">'₦'</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nl">decoration:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">InputDecoration</span><span class="p">(</span><span class="nl">labelText:</span><span class="w"> </span><span class="s1">'Amount'</span><span class="p">),</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nl">onChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="c1">// a num, or null</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">);</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">KhPasswordField</span><span class="p">(</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nl">showStrength:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nl">showGenerator:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nl">autofillHints:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">[</span><span class="n">AutofillHints</span><span class="p">.</span><span class="n">newPassword</span><span class="p">],</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nl">validator:</span><span class="w"> </span><span class="n">KhValidators</span><span class="p">.</span><span class="n">password</span><span class="p">(),</span><span class="w"> </span><span class="c1">// kh_utils</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">);</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">KhPhoneField</span><span class="p">(</span><span class="nl">onChanged:</span><span class="w"> </span><span class="p">(</span><span class="n">e164</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_phone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e164</span><span class="p">);</span><span class="w"> </span><span class="c1">// "+2348031234567"</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">KhOtpField</span><span class="p">(</span><span class="nl">length:</span><span class="w"> </span><span class="m">6</span><span class="p">,</span><span class="w"> </span><span class="nl">onCompleted:</span><span class="w"> </span><span class="n">verify</span><span class="p">);</span>
 </code></pre></div>
 <p>The strength meter is a hint for the user; enforce your backend's rules
 with validators.</p>
+<h2 id="pin-pad">PIN pad<a class="headerlink" href="#pin-pad" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">KhPinPad</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">title:</span><span class="w"> </span><span class="s1">'Enter your PIN'</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nl">onCompleted:</span><span class="w"> </span><span class="p">(</span><span class="n">pin</span><span class="p">)</span><span class="w"> </span><span class="kd">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">wallet</span><span class="p">.</span><span class="n">approve</span><span class="p">(</span><span class="n">paymentId</span><span class="p">,</span><span class="w"> </span><span class="nl">pin:</span><span class="w"> </span><span class="n">pin</span><span class="p">);</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">isSuccess</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="n">showReceipt</span><span class="p">();</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s1">'That PIN is not right.'</span><span class="p">;</span><span class="w"> </span><span class="c1">// shown over the keys</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nl">onBiometrics:</span><span class="w"> </span><span class="n">_approveWithFingerprint</span><span class="p">,</span><span class="w"> </span><span class="c1">// adds the fingerprint key</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>The pad waits for <code>onCompleted</code>, then clears.</li>
+<li>It only collects the PIN. The backend checks it and decides how many tries
+  are allowed. Don't keep it on the phone.</li>
+<li>After too many tries, set <code>enabled: false</code> and say why in <code>message</code>.</li>
+<li>For a code sent by SMS, use <code>KhOtpField</code>.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">kh_ui overview</a></li>

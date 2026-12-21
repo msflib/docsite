@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://msflib.github.io/docsite/flutter/packages/kh_core/">
       
       
-        <link rel="prev" href="../../guides/your-brand/">
+        <link rel="prev" href="../../guides/app-and-backend/">
       
       
         <link rel="next" href="../kh_utils/">
@@ -577,6 +577,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
     
   
     Make it look like your brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/app-and-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App or backend?
   
 
     
@@ -3511,7 +3541,7 @@ how to show, and read environment settings from one place.</p>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">git</span><span class="p">:</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/msflib/flutter.git</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">packages/kh_core</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.14.0</span><span class="w"> </span><span class="c1"># use the same release tag for every kh_* package</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">khflutterlib-v0.15.0</span><span class="w"> </span><span class="c1"># use the same release tag for every kh_* package</span>
 </code></pre></div>
 <h2 id="whats-included">What's included<a class="headerlink" href="#whats-included" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3664,9 +3694,9 @@ refusal, pass it as <code>userMessage</code>. Every failure type takes it, and
 <code>kh_ui</code>'s <code>KhErrorState</code> shows it as is instead of the generic copy for
 the failure's type:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">KhServerFailure</span><span class="p">(</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="s1">'POST /claims -&gt; 403'</span><span class="p">,</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="s1">'POST /orders -&gt; 403'</span><span class="p">,</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nl">statusCode:</span><span class="w"> </span><span class="m">403</span><span class="p">,</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nl">userMessage:</span><span class="w"> </span><span class="s1">'This claim is above your approval limit.'</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nl">userMessage:</span><span class="w"> </span><span class="s1">'This order is above your approval limit.'</span><span class="p">,</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">);</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">failure</span><span class="p">.</span><span class="n">isUserFacing</span><span class="p">;</span><span class="w"> </span><span class="c1">// true when userMessage is set</span>
@@ -3823,14 +3853,14 @@ both.</p>
 <p><code>KhUseCase&lt;T, P&gt;</code> is one business operation in a feature's domain layer,
 between the presentation layer and the repositories. Implement <code>call</code>,
 and the use case is invoked like a function:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kd">final</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">SubmitClaim</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">KhUseCase</span><span class="o">&lt;</span><span class="n">Claim</span><span class="p">,</span><span class="w"> </span><span class="n">SubmitClaimParams</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">SubmitClaim</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="n">_claims</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kd">final</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">SubmitOrder</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">KhUseCase</span><span class="o">&lt;</span><span class="n">Order</span><span class="p">,</span><span class="w"> </span><span class="n">SubmitOrderParams</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">SubmitOrder</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="n">_orders</span><span class="p">);</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">ClaimRepository</span><span class="w"> </span><span class="n">_claims</span><span class="p">;</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">OrderRepository</span><span class="w"> </span><span class="n">_orders</span><span class="p">;</span>
 <a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
 <a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span><span class="nd">@override</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="n">Future</span><span class="o">&lt;</span><span class="n">KhResult</span><span class="o">&lt;</span><span class="n">Claim</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">call</span><span class="p">(</span><span class="n">SubmitClaimParams</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">      </span><span class="n">_claims</span><span class="p">.</span><span class="n">submit</span><span class="p">(</span><span class="n">params</span><span class="p">.</span><span class="n">draft</span><span class="p">);</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="n">Future</span><span class="o">&lt;</span><span class="n">KhResult</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">call</span><span class="p">(</span><span class="n">SubmitOrderParams</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">      </span><span class="n">_orders</span><span class="p">.</span><span class="n">submit</span><span class="p">(</span><span class="n">params</span><span class="p">.</span><span class="n">draft</span><span class="p">);</span>
 <a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="p">}</span>
 <a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
 <a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="kd">final</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">LoadProfile</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">KhUseCase</span><span class="o">&lt;</span><span class="n">Profile</span><span class="p">,</span><span class="w"> </span><span class="n">KhNoParams</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
@@ -3842,7 +3872,7 @@ and the use case is invoked like a function:</p>
 <a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">  </span><span class="n">Future</span><span class="o">&lt;</span><span class="n">KhResult</span><span class="o">&lt;</span><span class="n">Profile</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">call</span><span class="p">(</span><span class="n">KhNoParams</span><span class="w"> </span><span class="n">params</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">_profiles</span><span class="p">.</span><span class="n">current</span><span class="p">();</span>
 <a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="p">}</span>
 <a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="kd">final</span><span class="w"> </span><span class="n">claim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">submitClaim</span><span class="p">(</span><span class="n">SubmitClaimParams</span><span class="p">(</span><span class="n">draft</span><span class="p">));</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="kd">final</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">submitOrder</span><span class="p">(</span><span class="n">SubmitOrderParams</span><span class="p">(</span><span class="n">draft</span><span class="p">));</span>
 <a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="kd">final</span><span class="w"> </span><span class="n">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">loadProfile</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">KhNoParams</span><span class="p">());</span>
 </code></pre></div>
 <p>A use case reports failure through its <code>KhResult</code> and doesn't throw;
