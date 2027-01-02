@@ -1,0 +1,1 @@
+import{S as a,f as r,p as s,P as p}from"./index-NuqfbLgc.js";const e=Symbol("msf-modal-reopen-token");function f(n){const o=r(0);return s(n,t=>{t&&(o.value+=1)}),p(e,o),o}function u(){return a(e,void 0)}export{f as p,u};
